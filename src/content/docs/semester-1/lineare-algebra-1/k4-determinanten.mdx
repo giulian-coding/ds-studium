@@ -1,0 +1,167 @@
+---
+title: 'Kapitel 4: Determinanten'
+description: 2- und 3-reihige Determinanten (Sarrus), die Eigenschaften 1–8, Unterdeterminanten, Laplacescher Entwicklungssatz, n-reihige Determinanten, Äquivalenzsatz und Cramersche Regel für n×n-Systeme.
+sidebar:
+  order: 6
+  label: 'K4 · Determinanten'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Die Determinante ist **eine Zahl**, die einer quadratischen Matrix zugeordnet wird. Sie entscheidet auf einen Blick, ob $A$ invertierbar ist, ob Vektoren unabhängig sind und ob $A\vec x = \vec b$ eindeutig lösbar ist. Geometrisch ist sie eine (orientierte) Fläche bzw. ein Volumen.
+:::
+
+## 1. 2- und 3-reihige Determinanten
+
+$$
+\begin{vmatrix} a&b\\c&d\end{vmatrix} = ad - bc
+$$
+
+**Regel von Sarrus** (nur 3×3!): die ersten zwei Spalten rechts anhängen, Hauptdiagonalen addieren, Nebendiagonalen subtrahieren:
+
+$$
+\begin{vmatrix} a_{11}&a_{12}&a_{13}\\ a_{21}&a_{22}&a_{23}\\ a_{31}&a_{32}&a_{33}\end{vmatrix} = a_{11}a_{22}a_{33} + a_{12}a_{23}a_{31} + a_{13}a_{21}a_{32} - a_{13}a_{22}a_{31} - a_{11}a_{23}a_{32} - a_{12}a_{21}a_{33}
+$$
+
+## 2. Eigenschaften (wie in der Vorlesung nummeriert)
+
+| Nr. | Eigenschaft |
+| --- | --- |
+| 1 | $\det(A^T) = \det(A)$ ⇒ alles für Zeilen gilt auch für Spalten |
+| 2 | Zwei Zeilen **vertauschen** ⇒ Vorzeichen wechselt |
+| 3 | Gemeinsamer **Faktor** einer Zeile darf vor die Determinante. Folgerung: $\det(\lambda A) = \lambda^n\det(A)$ |
+| 4 | $\det = 0$, wenn eine Nullzeile existiert, zwei Zeilen gleich sind oder eine Zeile Linearkombination der anderen ist |
+| 5 | Vielfaches einer Zeile zu einer **anderen addieren** ändert $\det$ **nicht** |
+| 6 | **Produktsatz:** $\det(AB) = \det(A)\det(B)$. Folgerung: $\det(A^k) = \det(A)^k$ |
+| 7 | **Dreiecksmatrix:** $\det$ = Produkt der Diagonalelemente |
+| 8 | $\det(A^{-1}) = \frac{1}{\det(A)}$ |
+
+:::caution[Achtung]
+$\det(A + B) \ne \det(A) + \det(B)$. Und $\det(2A) = 2^n\det(A)$, nicht $2\det(A)$!
+:::
+
+## 3. Laplacescher Entwicklungssatz
+
+<Box typ="definition" titel="Unterdeterminante, Kofaktor">
+
+$A_{ij}$ entsteht aus $A$ durch Streichen der $i$-ten Zeile und $j$-ten Spalte. $\det(A_{ij})$ heisst **Unterdeterminante**, $(-1)^{i+j}\det(A_{ij})$ **Kofaktor** (algebraisches Komplement).
+
+</Box>
+
+<Box typ="satz" titel="Laplace">
+
+Entwicklung nach der $i$-ten **Zeile** bzw. $j$-ten **Spalte**:
+
+$$
+\det(A) = \sum_{j=1}^n(-1)^{i+j}a_{ij}\det(A_{ij}) = \sum_{i=1}^n(-1)^{i+j}a_{ij}\det(A_{ij})
+$$
+
+**Vorzeichenschachbrett:** $\begin{pmatrix}+&-&+&\cdots\\-&+&-\\+&-&+\\\vdots\end{pmatrix}$
+
+</Box>
+
+**Effizient rechnen (n-reihig):**
+
+1. Mit Eigenschaft 5 in einer Zeile oder Spalte möglichst viele **Nullen** erzeugen.
+2. Nach dieser Zeile/Spalte entwickeln ⇒ nur **eine** $(n-1)$-reihige Unterdeterminante bleibt.
+3. Wiederholen bis 3×3 (Sarrus) oder 2×2.
+
+Ohne Nullen explodiert der Aufwand: Eine 5×5-Determinante führt auf $5\cdot4\cdot3 = 60$ Determinanten 2×2.
+
+<Box typ="beispiel" titel="4×4 mit Nullen">
+
+$$
+\begin{vmatrix}1&0&2&1\\0&3&0&0\\2&1&1&0\\1&0&0&1\end{vmatrix} \overset{\text{Zeile 2}}{=} 3\cdot(-1)^{2+2}\begin{vmatrix}1&2&1\\2&1&0\\1&0&1\end{vmatrix} = 3\big(1(1-0) - 2(2-0) + 1(0-1)\big) = 3\cdot(-4) = -12
+$$
+
+</Box>
+
+## 4. Determinanten und LGS
+
+<Box typ="satz" titel="Äquivalenzsatz">
+
+Für eine $n\times n$-Matrix $A$ sind **äquivalent**:
+
+$$
+\det(A) \ne 0 \iff \text{Spalten (Zeilen) linear unabhängig} \iff \operatorname{rang}(A) = n \iff A \text{ invertierbar} \iff A\vec x = \vec b \text{ eindeutig lösbar: } \vec x = A^{-1}\vec b
+$$
+
+</Box>
+
+<Box typ="satz" titel="Cramersche Regel (n×n)">
+
+Ist $\det(A) \ne 0$, dann gilt
+
+$$
+x_k = \frac{\det(A_k)}{\det(A)}, \qquad k = 1, \dots, n
+$$
+
+wobei in $A_k$ die $k$-te Spalte durch $\vec b$ ersetzt ist. Praktisch, wenn nur **eine** Unbekannte gesucht ist. Für das ganze System ist Gauss schneller.
+
+</Box>
+
+## Aufgaben
+
+<Aufgabe nr="4.1" titel="Sarrus" level="leicht">
+
+$\det\begin{pmatrix}2&1&3\\0&-1&4\\1&2&0\end{pmatrix}$
+
+<Check client:load loesung={[-9]} />
+
+<Fragment slot="loesung">
+
+$2\cdot(-1)\cdot0 + 1\cdot4\cdot1 + 3\cdot0\cdot2 - 3\cdot(-1)\cdot1 - 2\cdot4\cdot2 - 1\cdot0\cdot0 = 0 + 4 + 0 + 3 - 16 - 0 = -9$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.2" titel="Eigenschaften nutzen" level="mittel">
+
+$A$, $B$ sind $3\times3$ mit $\det A = 5$, $\det B = -2$. Berechne $\det(2A)$, $\det(A^T)$, $\det(A^{-1})$, $\det(AB)$, $\det(A^2B^{-1})$.
+
+<Check client:load frage="\det(2A) =" loesung={[40]} />
+
+<Fragment slot="loesung">
+
+$2^3\cdot5 = 40$; $5$; $\frac15$; $-10$; $\frac{25}{-2} = -12.5$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.3" titel="Parameter" level="mittel">
+
+Für welche $t$ ist $\begin{pmatrix}t&1\\4&t\end{pmatrix}$ nicht invertierbar?
+
+<Check client:load frage="t =" loesung={[2, -2]} />
+
+<Fragment slot="loesung">
+
+$\det = t^2 - 4 = 0 \iff t = \pm 2$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.4" titel="Cramer für eine Unbekannte" level="mittel">
+
+Bestimme nur $y$ aus $x + y + z = 6$, $x + 2y + 3z = 14$, $2x + y - z = 1$.
+
+<Check client:load frage="y =" loesung={[2]} />
+
+<Fragment slot="loesung">
+
+$\det A = \begin{vmatrix}1&1&1\\1&2&3\\2&1&-1\end{vmatrix} = 1(-2-3) - 1(-1-6) + 1(1-4) = -5 + 7 - 3 = -1$.
+
+$\det A_2 = \begin{vmatrix}1&6&1\\1&14&3\\2&1&-1\end{vmatrix} = 1(-14-3) - 6(-1-6) + 1(1-28) = -17 + 42 - 27 = -2$ ⇒ $y = \frac{-2}{-1} = 2$.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- 2×2: $ad - bc$; 3×3: Sarrus oder Laplace; grösser: Nullen erzeugen, dann entwickeln.
+- Vertauschen: Vorzeichen; Faktor herausziehen; Vielfaches addieren: unverändert; Dreieck: Diagonalprodukt.
+- $\det(AB) = \det A\det B$, $\det(\lambda A) = \lambda^n\det A$, $\det(A^{-1}) = 1/\det A$.
+- $\det A \ne 0 \iff$ invertierbar $\iff$ rang $n$ $\iff$ eindeutig lösbar. Cramer: $x_k = \det A_k/\det A$.

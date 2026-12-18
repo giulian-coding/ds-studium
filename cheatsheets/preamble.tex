@@ -1,0 +1,99 @@
+% Seitenlimit: wird pro Dokument vor \input{preamble.tex} gesetzt (\newcommand{\maxseiten}{N})
+\providecommand{\maxseiten}{8}
+% Gemeinsame Präambel für die Cheat Sheets (xelatex)
+\usepackage[a4paper,margin=9mm,top=12mm,bottom=12mm,headsep=3mm,footskip=6mm]{geometry}
+\usepackage{fontspec}
+% Statische Schnitte (die variablen Noto-Fonts kann xdvipdfmx nicht einbetten)
+\setmainfont{NotoSans}[Path=/usr/share/fonts/google-noto/,Extension=.ttf,
+  UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic]
+\setmonofont{NotoSansMono}[Path=/usr/share/fonts/google-noto/,Extension=.ttf,
+  UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Regular,BoldItalicFont=*-Bold,Scale=0.92]
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,array,colortbl}
+\usepackage{titlesec}
+\usepackage{paralist}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{akzent}{HTML}{2F5BE0}
+\definecolor{defc}{HTML}{2F5BE0}
+\definecolor{satzc}{HTML}{7A3FD1}
+\definecolor{bspc}{HTML}{1E8A68}
+\definecolor{warnc}{HTML}{C2410C}
+\definecolor{grau}{HTML}{6B7280}
+\definecolor{hell}{HTML}{EEF2FF}
+\definecolor{codebg}{HTML}{F4F5F7}
+
+\setlength{\columnsep}{5mm}
+\setlength{\columnseprule}{0.3pt}
+\def\columnseprulecolor{\color{grau!40}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.5pt}
+\linespread{1.08}
+\raggedcolumns
+\sloppy
+\AtBeginDocument{\raggedright}
+
+% Überschriften: farbiger Balken
+\newcommand{\secbar}[1]{\colorbox{akzent}{\parbox{\dimexpr\linewidth-2\fboxsep}{\strut\thesection\hspace{0.5em}#1}}}
+\newcommand{\topbar}[1]{{\normalfont\bfseries\color{white}\colorbox{akzent}{\parbox{\dimexpr\linewidth-2\fboxsep}{\strut #1}}}}
+\titleformat{\section}{\normalfont\bfseries\color{white}}{}{0pt}{\secbar}
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+\newcommand{\subsecline}[1]{#1\hspace{0.3em}\textcolor{akzent!30}{\leaders\hrule height 0.4pt depth -0.0pt\hfill}\mbox{}}
+\titleformat{\subsection}{\normalfont\bfseries\color{akzent}}{}{0pt}{\subsecline}
+\titlespacing*{\subsection}{0pt}{4pt}{1.5pt}
+
+% Kompakte Listen
+\setdefaultleftmargin{1em}{1em}{}{}{}{}
+\let\itemize\compactitem
+\let\enditemize\endcompactitem
+\let\enumerate\compactenum
+\let\endenumerate\endcompactenum
+
+% Labels für Definition / Satz / Beispiel / Achtung
+\newcommand{\lbl}[3]{\textcolor{#1}{\textbf{#2\if\relax\detokenize{#3}\relax\else\ #3\fi:}}~}
+\newcommand{\Def}[1]{\lbl{defc}{Def.}{#1}}
+\newcommand{\Satz}[1]{\lbl{satzc}{Satz}{#1}}
+\newcommand{\Bsp}[1]{\lbl{bspc}{Bsp.}{#1}}
+\newcommand{\Achtung}{\textcolor{warnc}{\textbf{Achtung:}}~}
+\newcommand{\Tipp}{\textcolor{bspc}{\textbf{Tipp:}}~}
+\newcommand{\R}[1]{\texttt{#1}}
+
+% Hervorgehobene Formel-Box
+\newcommand{\fbx}[1]{\colorbox{hell}{\parbox{\dimexpr\linewidth-2\fboxsep}{\centering$\displaystyle #1$}}}
+
+% Tabellen kompakt
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+% R-Code
+\lstdefinestyle{rcode}{language=R,basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},
+  keywordstyle=\color{akzent}\bfseries,commentstyle=\color{grau}\itshape,stringstyle=\color{bspc},
+  columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false,
+  frame=none,xleftmargin=2pt,xrightmargin=2pt,aboveskip=2pt,belowskip=2pt,
+  morekeywords={TRUE,FALSE,NA,NULL},literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {→}{{$\to$}}1 {≤}{{$\le$}}1}
+\lstset{style=rcode}
+
+% Mini-Funktionsgraph: \miniplot{Ausdruck in \x}{xmin:xmax}{ymin}{ymax}{Beschriftung}
+\newcommand{\miniplot}[5]{%
+\begin{tikzpicture}[x=4.2mm,y=4.2mm,baseline=(current bounding box.north)]
+  \draw[grau!25,very thin] (-3,#3) grid (3,#4);
+  \draw[grau,->,>=stealth] (-3.2,0)--(3.3,0); \draw[grau,->,>=stealth] (0,#3-0.2)--(0,#4+0.3);
+  \begin{scope}\clip (-3.2,#3-0.2) rectangle (3.3,#4+0.2);
+  \draw[akzent,thick,smooth,samples=80,domain=#2] plot (\x,{#1});\end{scope}
+  \node[font=\scriptsize,anchor=north] at (0,#3-0.25) {#5};
+\end{tikzpicture}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\color{akzent}\hrule height 0.6pt}
+\fancyfoot[C]{\color{grau}\scriptsize Seite \thepage\ von \maxseiten}
+
+\setcounter{secnumdepth}{1}
+\renewcommand{\thesection}{\arabic{section}}

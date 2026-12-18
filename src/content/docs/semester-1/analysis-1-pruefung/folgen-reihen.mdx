@@ -1,0 +1,144 @@
+---
+title: 'Pattern 5: Folgen und Reihen'
+description: Folgen-und-Reihen-Aufgaben aus den Semesterendprüfungen HS22–HS25 – d oder q aus zwei Gliedern, Summen-Bedingungen, Textaufgaben (Zacken, Velotour, Spirale), Bedingung für arithmetische Folgen.
+sidebar:
+  order: 5
+  label: '5 · Folgen & Reihen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[In jeder Prüfung]
+HS22 A5, HS23 A4, HS24 A5, HS25 A5. Jedes Jahr ein **arithmetischer** und ein **geometrischer** Teil, oft als **Textaufgabe**.
+:::
+
+## Zuerst: Welche Indizierung?
+
+:::caution[Startet die Folge bei a₀ oder a₁?]
+Die Prüfungen wechseln: HS22 und HS24 starten bei $a_1$, HS23 und HS25 bei $a_0$. Die Formeln verschieben sich entsprechend:
+
+| | Start $a_0$ | Start $a_1$ |
+| --- | --- | --- |
+| arithmetisch | $a_k = a_0 + kd$ | $a_k = a_1 + (k-1)d$ |
+| Summe der ersten $N$ Glieder | $s = N\cdot\frac{a_0 + a_{N-1}}{2}$ | $S_N = N\cdot\frac{a_1 + a_N}{2}$ |
+| geometrisch | $a_k = a_0q^k$ | $a_k = a_1q^{k-1}$ |
+| Summe der ersten $N$ Glieder | $a_0\frac{q^N - 1}{q - 1}$ | $a_1\frac{q^N - 1}{q - 1}$ |
+
+**Merke:** Die Anzahl Summanden ist entscheidend: von $a_m$ bis $a_n$ sind es $n - m + 1$.
+:::
+
+## Muster A: d bzw. q aus zwei Gliedern
+
+<Box typ="satz" titel="Abstand zählen">
+
+- **Arithmetisch:** $a_n - a_m = (n - m)\,d$ ⇒ $d = \frac{a_n - a_m}{n - m}$.
+- **Geometrisch:** $\frac{a_n}{a_m} = q^{\,n-m}$ ⇒ $q = \sqrt[n-m]{\frac{a_n}{a_m}}$. Bei **ungerader** Wurzel ist das Vorzeichen eindeutig (auch negativ!), bei gerader gibt es $\pm$.
+
+</Box>
+
+<Box typ="beispiel" titel="HS22 A5a: a₇ = 10, a₂₀ = 6.1">
+
+13 Schritte: $d = \frac{6.1 - 10}{13} = -0.3$. $a_1 = a_7 - 6d = 11.8$. $S_{10} = 10\left(11.8 + \frac{9\cdot(-0.3)}{2}\right) = 104.5$.
+
+</Box>
+
+<Box typ="beispiel" titel="HS23 A4b: a₂ = 8/25, a₅ = 512/3125">
+
+$q^3 = \frac{512/3125}{8/25} = \frac{512\cdot25}{3125\cdot8} = \frac{64}{125}$ ⇒ $q = \frac45$. $a_0 = \frac{a_2}{q^2} = \frac{8/25}{16/25} = \frac12$.
+
+Explizit: $a_k = \frac12\left(\frac45\right)^k$. Rekursiv: $a_0 = \frac12$, $a_{k+1} = \frac45 a_k$. Reihe: $S = \frac{1/2}{1 - 4/5} = \frac52$.
+
+</Box>
+
+<Box typ="beispiel" titel="HS25 A5a: a₂ = 2/3, a₅ = −√2/9 (negatives q!)">
+
+$q^3 = \frac{-\sqrt2/9}{2/3} = -\frac{\sqrt2}{6}$ ⇒ $q = -\sqrt[3]{\frac{\sqrt2}{6}} \approx -0.6177$ (dritte Wurzel, also das Vorzeichen bleibt). $a_0 = \frac{a_2}{q^2} \approx 1.7472$. $|q| < 1$ ⇒ $W = \frac{a_0}{1-q} \approx \frac{1.7472}{1.6177} \approx 1.0800$.
+
+</Box>
+
+## Muster B: Zwei Summen gegeben (HS23 A4a)
+
+<Box typ="beispiel" titel="Summe der ersten 40 Glieder = 2180, Summe vom 2. bis 41. = 2300">
+
+**Eleganter Trick:** Die zweite Summe ist die erste, nur **jeder Summand um einen Schritt verschoben**, also jeder um $d$ grösser. 40 Summanden ⇒ $2300 - 2180 = 40d$ ⇒ $d = 3$.
+
+Dann: $40a_0 + d\cdot\frac{39\cdot40}{2} = 2180 \Rightarrow 40a_0 + 2340 = 2180 \Rightarrow a_0 = -4$. Also $a_k = -4 + 3k$.
+
+(Die Musterlösung stellt das Gleichungssystem $40a_0 + 780d = 2180$, $40a_0 + 820d = 2300$ auf. Das gibt dasselbe.)
+
+</Box>
+
+## Muster C: Bedingung für eine arithmetische Folge (HS25 A5c)
+
+<Box typ="beispiel" titel="2, 2x, 8x soll arithmetisch sein">
+
+**Trick:** Bei einer arithmetischen Folge ist das **mittlere Glied der Durchschnitt** der Nachbarn: $2x = \frac{2 + 8x}{2} \Rightarrow 4x = 2 + 8x \Rightarrow x = -\frac12$. Folge: $2, -1, -4$, also $d = -3$.
+
+Analog für eine **geometrische** Folge: Das mittlere Glied ist das **geometrische Mittel**, $b^2 = a\cdot c$.
+
+</Box>
+
+## Muster D: Teilsummen „spezieller“ Zahlen (HS25 A5b)
+
+**Alle Zahlen von 1 bis 1001 mit Endziffer 1:** $1, 11, 21, \dots, 1001$, also arithmetisch mit $d = 10$. Anzahl $\frac{1001 - 1}{10} + 1 = 101$. Summe $101\cdot\frac{1 + 1001}{2} = 50\,601$.
+
+## Muster E: Textaufgaben
+
+<Box typ="beispiel" titel="HS22 A5b: Zacken (doppelte Höhe)">
+
+Erster Zacken: Höhe 1, Länge $L_1 = \sqrt2 + 1$, Fläche $F_1 = 0.5$. Jeder Zacken ist doppelt so hoch, **und** die Figur skaliert (ähnliche Dreiecke):
+
+- Länge: Faktor $q = 2$ ⇒ $L = (\sqrt2 + 1)\frac{2^{10} - 1}{2 - 1} \approx 2469.74$ cm.
+- Fläche: Faktor $q = 2^2 = 4$ (**Fläche skaliert quadratisch!**) ⇒ $F = 0.5\cdot\frac{4^{10} - 1}{3} = 174\,762.5$ cm².
+
+</Box>
+
+<Box typ="beispiel" titel="HS24 A5a: Velotour, jeden Tag 5 % weniger">
+
+$q = 0.95$. Nach 20 Tagen: $100\cdot\frac{1 - 0.95^{20}}{1 - 0.95} \approx 1283.03$ km. Unendlich viele Tage mit maximal 3000 km: $\frac{a_1}{1 - 0.95} = 20a_1 \le 3000$ ⇒ $a_1 = 150$ km.
+
+</Box>
+
+<Box typ="beispiel" titel="HS24 A5b: Spirale, jedes Stück 2 cm länger">
+
+$a_k = 5 + 2(k-1) = 2k + 3$. Rechteck aus Stück $k$ und $k+1$: $F_k = a_ka_{k+1} = (2k+3)(2k+5) = 4k^2 + 16k + 15$. $F_k \ge 9999 \iff k^2 + 4k - 2496 \ge 0 \iff k \ge -2 + \sqrt{2500} = 48$.
+
+</Box>
+
+:::tip[Textaufgaben übersetzen]
+„um 5 % kürzer“ heisst $q = 0.95$. „jedes Stück 2 cm länger“ heisst $d = 2$. „doppelt so hoch“ heisst bei Längen $q = 2$, bei Flächen $q = 4$. „unendlich viele Tage“ führt auf die unendliche geometrische Reihe $\frac{a}{1-q}$.
+:::
+
+## Übungsaufgaben
+
+<Aufgabe nr="F1" titel="Geometrisch aus zwei Gliedern" level="mittel">
+
+$a_1 = 6$, $a_4 = 48$ (geometrisch). Berechne $a_1 + a_2 + \dots + a_8$.
+
+<Check client:load loesung={[1530]} />
+
+<Fragment slot="loesung">
+
+$q^3 = 8 \Rightarrow q = 2$. 8 Summanden: $6\cdot\frac{2^8 - 1}{2 - 1} = 1530$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="F2" titel="Sparplan" level="mittel">
+
+Jemand spart im ersten Monat 100 CHF und jeden Monat 15 CHF mehr. Nach wie vielen Monaten sind insgesamt mindestens 5000 CHF beisammen?
+
+<Check client:load frage="n =" loesung={[21]} />
+
+<Fragment slot="loesung">
+
+Arithmetisch mit $a_1 = 100$, $d = 15$: $S_n = n\left(100 + \frac{(n-1)\cdot 15}{2}\right) = 7.5n^2 + 92.5n$.
+
+$7.5n^2 + 92.5n - 5000 \ge 0 \iff n \ge \frac{-92.5 + \sqrt{92.5^2 + 4\cdot7.5\cdot5000}}{2\cdot7.5} = \frac{-92.5 + 398.19}{15} \approx 20.38$ ⇒ aufrunden: **21 Monate**.
+
+Kontrolle: $S_{20} = 20\cdot242.5 = 4850 < 5000$, $S_{21} = 21\cdot250 = 5250 \ge 5000$ ✓.
+
+</Fragment>
+</Aufgabe>

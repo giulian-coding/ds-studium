@@ -1,0 +1,131 @@
+---
+title: 'Pattern 6: Extremalprobleme'
+description: Extremalprobleme aus den Semesterendprüfungen HS22–HS25 – Zylinder-Oberfläche, Baukosten, Dreieck unter einer Kurve, Fläche mit Parameter maximieren; Rezept und typische Fallen.
+sidebar:
+  order: 6
+  label: '6 · Extremalprobleme'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[In jeder Prüfung als Aufgabe 6]
+HS22 A6 (Fläche mit Parameter), HS23 A6 (Dreieck unter Kurve), HS24 A6 (Zylinder-Oberfläche), HS25 A6 (Baukosten Reservoir). Immer 12 Punkte, meist mit dem Hinweis „**keine 2. Ableitung verlangt**“ (ausser HS25).
+:::
+
+## Das Rezept (immer gleich)
+
+1. **Skizze**, Variablen benennen.
+2. **Zielfunktion** aufschreiben: Was wird maximal oder minimal (Fläche, Oberfläche, Kosten)?
+3. **Nebenbedingung** nach einer Variable auflösen und einsetzen ⇒ Zielfunktion hängt nur noch von **einer** Variable ab.
+4. **Definitionsbereich** notieren ($r > 0$, $0 < x < \sqrt2$ …).
+5. **Ableiten** und $= 0$ setzen, nach der Variable auflösen.
+6. Nur **sinnvolle Lösungen** behalten (positiv, im Definitionsbereich).
+7. **Max/Min begründen**, falls verlangt: $f''$, Vorzeichen von $f'$ oder Randverhalten.
+8. **Antwortsatz** mit allen gefragten Grössen (oft auch der Maximalwert!).
+
+:::tip[Punkte holen]
+Die Musterlösungen geben Punkte für das **Vorgehen**, z. B. „Es werden 2 Punkte vergeben, wenn ersichtlich ist, dass h durch V ausgedrückt und in S eingesetzt wird“ (HS24). Also auch dann den Plan hinschreiben, wenn die Rechnung hängt. Und: Wenn a) nicht klappt, mit der angegebenen **Ersatzfunktion** weitermachen!
+:::
+
+## Muster A: Zylinder mit festem Volumen
+
+<Box typ="beispiel" titel="HS24 A6: minimale Oberfläche bei Volumen V">
+
+- Ziel: $S = 2\pi r^2 + 2\pi rh$.
+- Nebenbedingung: $V = \pi r^2h$ ⇒ $h = \frac{V}{\pi r^2}$.
+- Einsetzen: $S(r) = 2\pi r^2 + \frac{2V}{r}$, $r > 0$.
+- Skizze (Teil b): $S \to \infty$ für $r \to 0$ (Term $\frac{2V}r$) **und** für $r \to \infty$ (Term $2\pi r^2$), dazwischen ein Minimum.
+- $S'(r) = 4\pi r - \frac{2V}{r^2} = 0$ ⇒ $r^3 = \frac{V}{2\pi}$ ⇒ $r = \sqrt[3]{\frac{V}{2\pi}}$.
+- Bonus-Erkenntnis: $h = \frac{V}{\pi r^2} = \frac{2\pi r^3}{\pi r^2} = 2r$. Die optimale Dose ist **so hoch wie breit**.
+
+</Box>
+
+<Box typ="beispiel" titel="HS25 A6: Reservoir, oben offen, V = 300 m³">
+
+- Kosten: $K = 500\cdot\pi r^2 + 800\cdot2\pi rh$ (Boden **einmal**, offen!).
+- $h = \frac{300}{\pi r^2}$ ⇒ $K(r) = 500\pi r^2 + \frac{480\,000}{r}$.
+- $K'(r) = 1000\pi r - \frac{480\,000}{r^2} = 0$ ⇒ $r^3 = \frac{480}{\pi}$ ⇒ $r \approx 5.346$ m, $h \approx 3.341$ m.
+- **Minimum nachweisen** (hier verlangt!): $K''(r) = 1000\pi + \frac{960\,000}{r^3} > 0$ für alle $r > 0$.
+
+</Box>
+
+:::caution[Typische Falle]
+Ist das Gefäss **oben offen**, gibt es nur **eine** Kreisfläche. Mit Deckel sind es zwei. Unterschiedliche Preise pro Fläche als Faktoren an die jeweiligen Flächenterme schreiben.
+:::
+
+## Muster B: Figur unter einer Kurve
+
+<Box typ="beispiel" titel="HS23 A6: Dreieck unter f(x) = −½x⁴ + 2">
+
+Dreieck mit den Ecken $(0 \mid 0)$, $(a \mid 0)$, $(a \mid f(a))$ im ersten Quadranten:
+
+- $A(a) = \frac12\cdot a\cdot f(a) = \frac12a\left(-\frac12a^4 + 2\right) = -\frac{a^5}{4} + a$, $0 \le a \le \sqrt[4]{4} = \sqrt2$.
+- $A'(a) = -\frac54a^4 + 1 = 0$ ⇒ $a^4 = \frac45$ ⇒ $a = \sqrt[4]{0.8} \approx 0.9457$ (nur die positive Lösung).
+- $A_{\max} = -\frac{0.8^{5/4}}{4} + 0.8^{1/4} \approx 0.7566$.
+
+</Box>
+
+**Allgemein:** Ecke auf der Kurve bei $(x \mid f(x))$ ⇒ Breite und Höhe durch $x$ ausdrücken. Rechteck symmetrisch unter einer geraden Funktion: Breite $2x$, Höhe $f(x)$.
+
+## Muster C: Parameter einer Funktion optimieren
+
+<Box typ="beispiel" titel="HS22 A6: f(x) = 1 − x/2, g(x) = ax">
+
+1. **Schnittpunkt** der Geraden: $1 - \frac{x}{2} = ax$ ⇒ $x_S = \frac{1}{a + \frac12} = \frac{2}{2a+1}$.
+2. **Fläche** (Dreieck mit Ecken $(0 \mid 0)$, $(x_S \mid 0)$ und dem Schnittpunkt): $F(a) = \frac12x_S\cdot ax_S = \frac{a x_S^2}{2} = \frac{2a}{(2a+1)^2}$.
+3. **Ableiten nach $a$** (Quotientenregel, kürzen mit $(2a+1)$):
+
+$$
+F'(a) = \frac{2(2a+1)^2 - 2a\cdot2(2a+1)\cdot2}{(2a+1)^4} = \frac{2(2a+1) - 8a}{(2a+1)^3} = \frac{2 - 4a}{(2a+1)^3} = 0 \Rightarrow a = \frac12
+$$
+
+**Trick:** Hier ist $a$ die Variable, nicht $x$! Die „Funktion“ ist $F(a)$.
+
+</Box>
+
+:::tip[Beim Ableiten von Brüchen mit Potenzen]
+Bei $\frac{u}{(2a+1)^2}$ nach der Quotientenregel **sofort** einen Faktor $(2a+1)$ kürzen. Das spart viel Rechnung. Oder ganz ohne Quotientenregel: $F = 2a(2a+1)^{-2}$ mit Produkt- und Kettenregel ableiten.
+:::
+
+## Übungsaufgaben
+
+<Aufgabe nr="E1" titel="Schachtel aus Karton" level="mittel">
+
+Aus einem quadratischen Karton (12 cm × 12 cm) werden an den Ecken Quadrate der Seitenlänge $x$ ausgeschnitten und die Ränder hochgeklappt. Für welches $x$ ist das Volumen maximal?
+
+<Check client:load frage="V_{\max} =" loesung={[128]} />
+
+<Fragment slot="loesung">
+
+$V(x) = x(12 - 2x)^2$, $0 < x < 6$. $V'(x) = (12-2x)^2 + x\cdot2(12-2x)(-2) = (12 - 2x)(12 - 6x) = 0$ ⇒ $x = 2$ (die Lösung $x = 6$ ergibt $V = 0$). $V(2) = 2\cdot64 = 128$ cm³.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="E2" titel="Zaun am Fluss" level="leicht">
+
+Ein rechteckiges Feld an einem geraden Fluss soll mit 200 m Zaun auf drei Seiten eingezäunt werden (die Flussseite bleibt offen). Maximale Fläche?
+
+<Check client:load frage="A_{\max} =" loesung={[5000]} />
+
+<Fragment slot="loesung">
+
+Zwei Seiten $x$ senkrecht zum Fluss, eine Seite $200 - 2x$ parallel. $A(x) = x(200 - 2x)$, $A'(x) = 200 - 4x = 0$ ⇒ $x = 50$, $A = 50\cdot100 = 5000$ m².
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="E3" titel="Dose mit Deckel, Material sparen" level="mittel">
+
+Eine geschlossene Dose soll 1 Liter ($1000$ cm³) fassen. Welcher Radius minimiert das Material?
+
+<Check client:load frage="r =" loesung={[5.4193]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+Wie HS24: $r = \sqrt[3]{\frac{V}{2\pi}} = \sqrt[3]{\frac{1000}{2\pi}} \approx 5.42$ cm, $h = 2r \approx 10.84$ cm.
+
+</Fragment>
+</Aufgabe>

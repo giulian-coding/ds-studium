@@ -1,0 +1,167 @@
+---
+title: 'Woche 9: Transformationen'
+description: Transformationen von nominalen, ordinalen und metrischen Daten, lineare Transformationen (Einheiten, Standardisierung) und ihre Wirkung auf Kennzahlen, streng monotone Transformationen (log, Wurzel).
+sidebar:
+  order: 9
+  label: 'W9 · Transformationen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Bei einer **Transformation** $x \mapsto f(x)$ werden die Werte einer Variable umgerechnet, damit sie für die Analyse „bessere“ Eigenschaften haben. Wichtig für die Prüfung: Wie ändern sich **Mittelwert, Median und Standardabweichung**?
+:::
+
+**Gründe für Transformationen:** Klassen bilden, Einheiten umrechnen, informativere Darstellung, Daten standardisieren, ungünstige Verteilungsform ändern.
+
+## 1. Kategorielle Daten
+
+| Typ | ohne Informationsverlust | mit Informationsverlust |
+| --- | --- | --- |
+| **nominal** | beliebig umbenennen (männlich/weiblich → 0/1, „Elektroplanerin“ → „Elektroplaner“) | Kategorien **zusammenfassen** (seltene → „Sonstige“) |
+| **ordinal** | jede **streng monoton steigende** Funktion (Reihenfolge bleibt) | zusammenfassen (z. B. alle Stockwerke > 2) oder nicht monoton |
+
+```r
+# Umbenennen (ohne Verlust)
+dat$Ausbildung[dat$Ausbildung %in% c("Elektroplaner", "Elektroplanerin")] <- "Elektroplaner"
+# Seltene Kategorien zusammenfassen (mit Verlust)
+nab  <- table(dat$Ausbildung)
+vSel <- names(nab)[nab <= 1]
+dat$Ausbildung[dat$Ausbildung %in% vSel] <- "Sonstige"
+# Ordinale Stufen zusammenfassen
+factor(x, levels = …, labels = c("0", "1", "2", rep("> 2", 8)), ordered = TRUE)
+```
+
+## 2. Lineare Transformationen
+
+$$
+x \mapsto y = a \cdot x + b
+$$
+
+| Fall | Form | Beispiel |
+| --- | --- | --- |
+| Einheit ändern | $y = a x$ | mpg → km/l: $a = 1.60934/3.78541 = 0.4251$ |
+| Nullpunkt korrigieren | $y = x + b$ | Waage mit verstelltem Nullpunkt |
+| beides | $y = a x + b$ | °F → °C: $C = \frac59 F - \frac{160}{9}$ |
+
+<Box typ="satz" titel="Wirkung einer linearen Transformation">
+
+$$
+\bar y = a\,\bar x + b, \qquad s_y = |a|\, s_x, \qquad s_y^2 = a^2 s_x^2
+$$
+
+Allgemein: **Lage**$_Y = a\cdot$**Lage**$_X + b$ (Mittelwert, Median, Modus, Quantile für $a \ge 0$). **Streuung**$_Y = |a|\cdot$**Streuung**$_X$ (sd, MAD, IQR). Die **Varianz** ist quadratisch: $a^2$. Die **Form** der Verteilung bleibt gleich, nur die Achse ändert sich.
+
+</Box>
+
+**Herleitung Mittelwert:**
+
+$$
+\bar y = \frac1n\sum_{i=1}^n (a x_i + b) = a\cdot\frac1n \sum x_i + \frac1n \cdot n b = a\bar x + b
+$$
+
+**Herleitung Standardabweichung:** $y_i - \bar y = a x_i + b - a\bar x - b = a(x_i - \bar x)$, also
+
+$$
+s_y = \sqrt{\frac{1}{n-1}\sum a^2 (x_i - \bar x)^2} = |a|\sqrt{\frac{1}{n-1}\sum (x_i - \bar x)^2} = |a|\,s_x
+$$
+
+<Box typ="beispiel" titel="Brutschrank">
+
+Gefordert: Mittelwert 37 °C, sd höchstens 2 °C. US-Gerät: Mittelwert 98 °F, sd 12.2 °F. Mit $F = 1.8\,C + 32$:
+
+- Geforderter Mittelwert in °F: $1.8 \cdot 37 + 32 = 98.6$ (≈ 98, ok).
+- Erlaubte sd in °F: $1.8 \cdot 2 = 3.6 < 12.2$. **Nicht erfüllt**, das Gerät schwankt viel zu stark.
+
+</Box>
+
+<Box typ="definition" titel="Standardisierung (z-Transformation)">
+
+$$
+z_i = \frac{x_i - \bar x}{s_x} \qquad \left(a = \tfrac{1}{s_x},\ b = -\tfrac{\bar x}{s_x}\right) \quad\Rightarrow\quad \bar z = 0,\ s_z = 1
+$$
+
+Nützlich, um Verteilungsformen unabhängig von Lage und Streuung zu vergleichen, und vor der PCA. In R: `scale(x)`.
+
+</Box>
+
+## 3. Streng monotone Transformationen
+
+$f$ ist streng monoton steigend, wenn $x_2 > x_1 \Rightarrow f(x_2) > f(x_1)$. **Die Reihenfolge bleibt erhalten.** Wichtigste Vertreter: **Logarithmus** und **Wurzel**.
+
+- **log:** zieht Werte nahe 0 auseinander und schiebt grosse Werte zusammen. Aus **multiplikativen** Effekten (gleiche prozentuale Änderung) werden **additive** (gleiche Differenz). Macht rechtsschiefe Daten oft **symmetrisch**. Mit **log-log** wird ein Potenzzusammenhang linear (Säuglingssterblichkeit vs. Einkommen).
+- **Wurzel:** ähnlich, aber schwächer als log.
+
+```r
+hist(log(Leinhardt$infant))                 # fast symmetrisch statt rechtsschief
+plot(infant ~ income, data = Leinhardt, log = "xy")   # log-log-Achsen
+```
+
+<Box typ="satz" titel="Kennzahlen nach monotoner Transformation">
+
+- **Quantile und Median** transformieren mit: $\operatorname{median}(f(x)) = f(\operatorname{median}(x))$, das 10 %-Quantil von $f(x)$ ist $f$(10 %-Quantil von $x$).
+- **Mittelwert und sd** im Allgemeinen **nicht**: $\overline{\log x} \neq \log \bar x$.
+
+</Box>
+
+:::tip[Warum gilt das für den Median, aber nicht für den Mittelwert?]
+Der Median hängt nur von der **Reihenfolge** ab, und die bleibt bei monotonem $f$ gleich. Derselbe Datenpunkt ist vorher und nachher „in der Mitte“. Der Mittelwert hängt von den **Abständen** ab, und die verzerrt $f$ (log staucht grosse Werte stärker). Bei rechtsschiefen Daten gilt deshalb $\overline{\log x} < \log\bar x$.
+:::
+
+## Aufgaben
+
+<Aufgabe nr="9.1" titel="Monatslohn (Probeprüfung)" level="mittel">
+
+Lohn $y$ in CHF bei verwaltetem Vermögen $x$. Angebot 1: $y = 5000 + 0.0025x$, Angebot 2: $y = 7750 + 0.002x$. Das Vermögen hat Mittelwert 5.5 Mio., Median 3.5 Mio., sd 1.5 Mio.
+
+1. Mittelwert, Median und sd des Lohns für beide Angebote?
+2. Welches Angebot wählt eine risikoscheue Person?
+3. Ist die Vermögensverteilung symmetrisch, links- oder rechtsschief?
+
+<Check client:load frage="\text{sd Angebot 1, sd Angebot 2} =" loesung={[3750, 3000]} />
+
+<Fragment slot="loesung">
+
+| | Mittelwert | Median | sd |
+| --- | --- | --- | --- |
+| Angebot 1 | $5000 + 0.0025\cdot 5.5\text{ Mio} = 18\,750$ | $5000 + 8750 = 13\,750$ | $0.0025 \cdot 1.5\text{ Mio} = 3750$ |
+| Angebot 2 | $7750 + 11\,000 = 18\,750$ | $7750 + 7000 = 14\,750$ | $0.002 \cdot 1.5\text{ Mio} = 3000$ |
+
+2. **Angebot 2:** gleicher Mittelwert, aber kleinere Streuung (3000 < 3750) und höherer Median.
+3. **Rechtsschief**, weil Mittelwert (5.5) > Median (3.5).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="9.2" titel="Temperatur umrechnen" level="leicht">
+
+Temperaturen in °C haben Mittelwert 20 und sd 4. Mittelwert, sd und Varianz in °F ($F = 1.8C + 32$)?
+
+<Check client:load frage="\bar F,\ s_F,\ s_F^2 =" loesung={[68, 7.2, 51.84]} />
+
+<Fragment slot="loesung">
+
+$\bar F = 1.8 \cdot 20 + 32 = 68$, $s_F = 1.8 \cdot 4 = 7.2$, $s_F^2 = 1.8^2 \cdot 16 = 51.84$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="9.3" titel="Standardisieren" level="leicht">
+
+Ein Student hat in Mathe 85 Punkte ($\bar x = 70$, $s = 10$) und in Statistik 60 Punkte ($\bar x = 50$, $s = 5$). Wo war er relativ besser?
+
+<Fragment slot="loesung">
+
+$z_\text{Mathe} = (85 - 70)/10 = 1.5$, $z_\text{Stat} = (60 - 50)/5 = 2$. In **Statistik** ist er relativ besser (2 Standardabweichungen über dem Mittel).
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Nominal: umbenennen (ohne Verlust), zusammenfassen (mit Verlust). Ordinal: streng monotone Umcodierung.
+- **Linear** $y = ax + b$: Lage $\to a\cdot$Lage$ + b$, Streuung $\to |a|\cdot$Streuung, Varianz $\to a^2\cdot$Varianz, die Form bleibt.
+- **Standardisieren:** $z = (x - \bar x)/s_x$ ⇒ Mittel 0, sd 1.
+- **Monoton** (log, Wurzel): ändert die Form (rechtsschief → symmetrisch). Median und Quantile transformieren mit, Mittelwert und sd nicht.

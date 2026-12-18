@@ -1,0 +1,197 @@
+---
+title: Probeprüfung mit Lösungsweg
+description: Die Aufgaben der ExpD-Probeprüfung mit R-Code, Lösungsweg und den in R berechneten Ergebnissen (MASS-Datensätze).
+sidebar:
+  order: 15
+  label: Probeprüfung
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Rahmenbedingungen]
+90 Minuten, Taschenrechner, R-Studio mit anfangs leerem Skript (offline). Der R-Code wird **auf den Prüfungsbogen übertragen**, das Skript wird nicht abgegeben. Erlaubt sind 5 A4-Blätter (10 Seiten) Zusammenfassung. Immer **Formeln, Rechenweg und R-Code** angeben. Zu ggplot und R-Markdown gibt es **keine** expliziten Fragen. Repräsentativ für eine R-Frage ist Aufgabe 6.
+:::
+
+:::caution[Hinweis]
+Die Lösungen zu den Aufgaben 1–3 habe ich mit R (Paket `MASS`) berechnet. Für die Aufgaben 5–7 liegen die Datensätze (`wine.rdata`, `custMat`, `impfstoff`) nicht vor, dort steht nur der Lösungsweg. Vergleiche mit der offiziellen Musterlösung auf Moodle.
+:::
+
+<Aufgabe nr="1" titel="Katzen (MASS::cats) · 12 Pkt." level="mittel">
+
+Variablen: `Sex`, `Bwt` (Körpergewicht kg), `Hwt` (Herzgewicht g).
+
+a) Welche Grafik eignet sich, um das Körpergewicht nach Geschlecht zu visualisieren? b) Erstellen und interpretieren. c) Mittelwert, Median, sd und MAD der Kater, jeweils mit Art der Kennzahl. d) 75 %-Quantil der weiblichen Katzen. e) Wie viel leichter könnte der schwerste Kater sein, ohne dass sich der Median ändert?
+
+<Check client:load frage="\text{e) } \Delta =" loesung={[1]} />
+
+<Fragment slot="loesung">
+
+```r
+library(MASS)
+boxplot(Bwt ~ Sex, data = cats)                     # a, b
+m <- cats$Bwt[cats$Sex == "M"]
+mean(m); median(m); sd(m); mad(m)                   # c
+quantile(cats$Bwt[cats$Sex == "F"], 0.75)           # d
+sort(m); length(m)                                  # e
+```
+
+a) **Boxplots pro Geschlecht:** metrisch × kategoriell, gut für den Vergleich von Lage, Streuung, Schiefe und Ausreissern zweier Gruppen.
+
+b) Kater sind deutlich schwerer (Median 2.9 vs. etwa 2.3 kg) und streuen stärker.
+
+c) Kater ($n = 97$): Mittelwert **2.900** (Lage), Median **2.9** (Lage), sd **0.467** (Streuung), MAD **0.593** (Streuung).
+
+d) $Q_{0.75}$ (Weibchen) $=$ **2.5 kg**.
+
+e) $n = 97$ ist ungerade, der Median ist $x_{[49]} = 2.9$. Der schwerste Kater (3.9 kg) darf bis auf 2.9 kg sinken, ohne dass sich der Median ändert, also **1.0 kg** leichter.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="2" titel="Glykosaminoglykan (MASS::GAGurine) · 9 Pkt." level="mittel">
+
+a) Scatterplot Alter vs. GAG. b) Beide Zusammenhangsmasse berechnen, welches ist sinnvoller? c) GAG logarithmieren, ist der Zusammenhang nun linearer?
+
+<Fragment slot="loesung">
+
+```r
+plot(GAG ~ Age, data = GAGurine)                          # a
+cor(GAGurine$Age, GAGurine$GAG)                           # b: Pearson  -0.705
+cor(GAGurine$Age, GAGurine$GAG, method = "spearman")      #    Spearman -0.907
+plot(log(GAG) ~ Age, data = GAGurine)                     # c
+cor(GAGurine$Age, log(GAGurine$GAG))                      #    -0.850
+```
+
+b) Der Zusammenhang ist **monoton fallend, aber gekrümmt** (stark am Anfang, flach später) ⇒ **Spearman** (−0.91) ist sinnvoller als Pearson (−0.71).
+
+c) Nach dem Logarithmieren ist der Zusammenhang deutlich **linearer** (Pearson −0.85), ganz linear ist er aber noch nicht.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3" titel="Aids (MASS::Aids2) · 11 Pkt." level="mittel">
+
+a) Anzahl Zeilen, Datentypen. b) Mehr Männer oder Frauen? Grafik. c) Unterschiede bei den Übertragungswegen zwischen den Geschlechtern? d) Befehl, um alle Variablen gemeinsam darzustellen, und zwei Nachteile.
+
+<Fragment slot="loesung">
+
+```r
+str(Aids2); nrow(Aids2)                                   # a: 2843 Zeilen
+barplot(table(Aids2$sex))                                 # b
+mosaicplot(table(Aids2$sex, Aids2$T.categ))               # c
+prop.table(table(Aids2$sex, Aids2$T.categ), margin = 1)   #   Zeilenanteile
+plot(Aids2)   # oder pairs(Aids2)                         # d
+```
+
+a) **2843** Zeilen. `state`, `sex`, `status`, `T.categ`: kategoriell **nominal** (Faktoren). `diag`, `death`: diskret (Tage). `age`: diskret (Jahre, eigentlich stetig).
+
+b) Viel mehr **Männer** (2754 vs. 89).
+
+c) Bei Männern zu **89.5 %** sexuelle Übertragung (hs). Bei Frauen dominieren **Blutkonserven (41.6 %)**, intravenöser Drogengebrauch (22.5 %) und heterosexuelle Übertragung (22.5 %). Wegen der sehr unterschiedlichen Gruppengrössen sind **Zeilenanteile** bzw. ein Mosaikplot nötig.
+
+d) `plot(Aids2)` bzw. `pairs(Aids2)`. Nachteile: unübersichtlich bei vielen Variablen, und Streudiagramme sind für **kategorielle** Variablen ungeeignet (Punkte liegen übereinander). 2D-Projektionen zeigen zudem nur paarweise Zusammenhänge.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4" titel="Monatslohn · 13 Pkt." level="mittel">
+
+Angebot 1: $y = 5000 + 0.0025x$, Angebot 2: $y = 7750 + 0.002x$. Vermögen $x$: Mittelwert 5.5 Mio., Median 3.5 Mio., sd 1.5 Mio. a) Mittelwert, b) Median, c) sd des Lohns. d) Risikoscheue Wahl? e) Schiefe des Vermögens?
+
+<Check client:load frage="\text{Median Angebot 1, Median Angebot 2} =" loesung={[13750, 14750]} />
+
+<Fragment slot="loesung">
+
+Lineare Transformation: Lage $\to a\cdot$Lage$+ b$, sd $\to |a|\cdot$sd.
+
+| | Mittelwert | Median | sd |
+| --- | --- | --- | --- |
+| 1 | 18 750 | 13 750 | 3750 |
+| 2 | 18 750 | 14 750 | 3000 |
+
+d) **Angebot 2:** gleicher Mittelwert, kleinere Standardabweichung (weniger Schwankung) und höherer Median.
+
+e) **Rechtsschief**, da Mittelwert > Median (wenige Monate mit sehr hohem Vermögen).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5" titel="Weine (PCA) · 11 Pkt." level="schwer">
+
+13 Merkmale italienischer Weine. a) Überblick. b) PCA, Visualisierung 2D, Varianzanteil der ersten zwei PCs. c) Biplot interpretieren: Welche Variablen sind schlecht abgebildet? Auf welcher PC liegt `Farbintensitaet` hauptsächlich?
+
+<Fragment slot="loesung">
+
+```r
+load("wine.rdata"); str(wine); summary(wine)       # a: sehr unterschiedliche Skalen!
+boxplot(wine)                                      #    (z. B. Prolin in Hunderten)
+pca <- prcomp(wine, scale = TRUE)                  # b: wegen a) skalieren
+summary(pca)                                       #    Cumulative Proportion bei PC2
+plot(pca$x[, 1:2])                                 #    Score-Plot
+biplot(pca)                                        # c
+pca$rotation[, 1:2]                                #    Ladungen
+```
+
+- a) Die Variablen haben **völlig verschiedene Einheiten und Grössenordnungen** ⇒ **skalieren**.
+- b) Varianzanteil aus `summary(pca)` ablesen („Cumulative Proportion“ bei PC2).
+- c) **Kurze Pfeile** sind schlecht abgebildet. Die PC, auf der `Farbintensitaet` hauptsächlich liegt, ist die mit dem **grössten Absolutwert** in `pca$rotation["Farbintensitaet", 1:2]` bzw. die Achse, zu der der Pfeil den kleinsten Winkel hat.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="6" titel="R: Kunden und Artikel · 11 Pkt." level="schwer">
+
+`custMat` (72 Zeilen) mit Werten wie `knr.0482` und `artnr.04800`. a) In Data Frame mit Spalten `knr`, `artnr` umwandeln. b) `artnr.` entfernen. c) `artnr` in integer umwandeln. d) Mit `prodNames` über die Artikelnummer verbinden. e) b–d als Funktion `f(d1, d2, col)`. f) Funktion gibt nur die Produktnamen der am häufigsten bestellten Produkte zurück.
+
+<Fragment slot="loesung">
+
+```r
+# a
+df <- as.data.frame(custMat)
+colnames(df) <- c("knr", "artnr")
+# b
+custDat <- df
+custDat$artnr <- gsub("artnr.", "", custDat$artnr, fixed = TRUE)
+# c
+custDat$artnr <- as.integer(custDat$artnr)
+# d
+res <- merge(custDat, prodNames, by = "artnr")
+# e
+f <- function(d1, d2, col) {
+  d1[[col]] <- as.integer(gsub("artnr.", "", d1[[col]], fixed = TRUE))
+  merge(d1, d2, by = col)
+}
+# f
+f2 <- function(d1, d2, col) {
+  d  <- f(d1, d2, col)
+  tb <- table(d$product_name)
+  names(tb)[tb == max(tb)]          # alle Produkte mit maximaler Häufigkeit
+}
+```
+
+`fixed = TRUE` ist wichtig, weil `.` in einem regulären Ausdruck „beliebiges Zeichen“ bedeutet. Falls die Artikelnummer in `prodNames` anders heisst, nimmt man `merge(d1, d2, by.x = "artnr", by.y = "…")`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7" titel="Impfung (Simpson) · 6 Pkt." level="schwer">
+
+Impfstoffe A und B, Wirksamkeit getrennt für ≤ 65 und 65+. a) Ist die Wirksamkeit bei Älteren oder Jüngeren grösser? b) Welcher Impfstoff ist wirksamer, übersteigt einer 70 %? c) Welchen Impfstoff für welche Gruppe produzieren, wenn mehr als 70 % Wirksamkeit verlangt sind?
+
+<Fragment slot="loesung">
+
+```r
+str(impfstoff)
+tab <- table(impfstoff$Impfstoff, impfstoff$Wirkung, impfstoff$Alter)  # 3-dim.
+prop.table(table(impfstoff$Alter, impfstoff$Wirkung), margin = 1)      # a
+prop.table(table(impfstoff$Impfstoff, impfstoff$Wirkung), margin = 1)  # b (aggregiert!)
+prop.table(tab, margin = c(1, 3))                                      # c: pro Gruppe
+mosaicplot(~ Alter + Impfstoff + Wirkung, data = impfstoff)
+```
+
+Die Aufgabe ist eine **Simpson-Falle** („schauen Sie sich die Daten nochmals genau an“): Der aggregierte Vergleich in b) kann einen anderen Sieger zeigen als der Vergleich **innerhalb** jeder Altersgruppe. Für c) zählen die Raten **pro Altersgruppe**. Siehe Aufgabe 10.1 auf der Seite [Simpson & multivariat](/semester-1/expd/woche-10-11-simpson-multivariat/).
+
+</Fragment>
+</Aufgabe>

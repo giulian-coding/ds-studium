@@ -1,0 +1,178 @@
+---
+title: 'R 8: ggplot2'
+description: Grafiken mit ggplot2 – Grammar of Graphics, Daten, aesthetic mapping, geom-Funktionen, stat-Funktionen, Kennzahlen einzeichnen, Skalen und Achsen, Farbskalen, Koordinatensysteme, Facetting, Themes, Plots speichern (Praktikum 10 und 11).
+sidebar:
+  order: 8
+  label: '8 · ggplot2'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+ggplot2 baut Grafiken **Schicht für Schicht** nach einer „Grammatik“ auf. Das ist konsistenter als Base-Grafik und spart bei mehreren Variablen (Farbe, Form, Facetten) viel Code. Laut Probeprüfung gibt es **keine expliziten ggplot-Fragen**, für die Semesterarbeit ist es aber sehr praktisch.
+:::
+
+```r
+install.packages("ggplot2")   # einmal
+library(ggplot2)              # mpg und economics sind im Paket enthalten
+```
+
+## 1. Grundaufbau
+
+<Box typ="definition" titel="Drei Pflichtkomponenten">
+
+1. **Daten**: Data Frame/Tibble (Spalten = Variablen, Zeilen = Beobachtungen, „tidy“).
+2. **Aesthetic mapping** `aes()`: welche Variable auf welche visuelle Eigenschaft (x, y, colour, shape, size, fill).
+3. Mindestens ein **Layer** `geom_*()`: wie die Beobachtungen gezeichnet werden.
+
+</Box>
+
+```r
+ggplot(data = mpg, mapping = aes(x = displ, y = hwy)) +   # Daten + Mapping
+  geom_point()                                            # Layer
+```
+
+Die Teile werden mit **`+`** verbunden (Zeilenende!). Optional kommen dazu: Skalen, Koordinatensystem, Facetten, Theme.
+
+## 2. Aesthetic mapping
+
+```r
+ggplot(mpg, aes(x = displ, y = hwy, colour = class)) + geom_point()   # Farbe nach Klasse
+ggplot(mpg, aes(x = displ, y = hwy, shape = drv)) + geom_point()      # Form nach Antrieb
+ggplot(mpg, aes(displ, hwy, shape = drv, colour = class)) + geom_point()
+```
+
+:::caution[Innerhalb oder ausserhalb von aes()?]
+**In `aes()`** stehen *Variablen* (Farbe hängt von den Daten ab). Eine **feste** Farbe gehört **ausserhalb** in das Geom: `geom_point(colour = "blue", size = 3)`. Schreibt man `aes(colour = "blue")`, entsteht eine Legende mit dem Eintrag „blue“ in Standardrot.
+:::
+
+## 3. Geoms
+
+| Geom | Wofür | Beispiel |
+| --- | --- | --- |
+| `geom_point()` | Streudiagramm | `aes(displ, hwy)` |
+| `geom_line()` | Zeitreihe | `ggplot(economics, aes(date, unemploy/pop))` |
+| `geom_bar()` | Balken (zählt selbst) | `aes(x = class)` |
+| `geom_col()` | Balken mit fertigen Werten | `aes(x = hersteller, y = anzahl)` |
+| `geom_histogram(bins = 10, boundary = 0)` | Histogramm | `aes(x = hwy)` |
+| `geom_boxplot()` | Boxplots pro Gruppe | `aes(x = class, y = hwy)` |
+| `geom_dotplot(binaxis = "y", stackdir = "center")` | Stripchart-Ersatz | |
+| `geom_smooth()` | Glätter (mit Unsicherheitsband, `se = FALSE` ohne) | |
+| `geom_label()`, `geom_text()` | Beschriftungen | `aes(label = manufacturer)` |
+
+Mehrere Layer übereinander:
+
+```r
+ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point(aes(colour = drv)) +   # Farbe nur für die Punkte
+  geom_smooth()                     # EIN Glätter für alle
+
+ggplot(mpg, aes(x = displ, y = hwy, colour = drv)) +
+  geom_point() + geom_smooth()      # Glätter pro Antriebsart (Mapping global)
+```
+
+Ein Layer kann **eigene Daten** haben, z. B. einen Punkt hervorheben: `geom_point(data = economics[ind, ], colour = "red", size = 5)`.
+
+## 4. stat: Transformation vor dem Zeichnen
+
+- `geom_point()` zeichnet die Werte direkt (`stat = "identity"`).
+- `geom_bar()` **zählt** zuerst (`stat = "count"`). Hat man schon Zähldaten: `geom_bar(stat = "identity")` oder einfacher `geom_col()`.
+
+```r
+ggplot(mpg, aes(x = class, y = hwy)) +
+  geom_point() +
+  stat_summary(fun = "mean", geom = "point", colour = "red", size = 3)   # Mittelwerte
+
+ggplot(mpg, aes(x = class, y = hwy)) + geom_bar(stat = "summary", fun = "mean")
+```
+
+## 5. Skalen, Achsen, Farben
+
+```r
+ggplot(mpg, aes(displ, hwy, colour = class)) + geom_point() +
+  scale_x_continuous(name = "Hubraum [l]", breaks = c(2, 4, 6)) +
+  scale_y_continuous(name = "Meilen pro Gallone (Autobahn)") +
+  scale_colour_manual(values = c("orangered", "palegreen", "magenta", "rosybrown1",
+                                 "gray27", "wheat", "lightgoldenrod4")) +
+  labs(title = "Effizienz", colour = "Fahrzeugklasse")      # Titel und Legendentitel
+
+scale_x_sqrt(); scale_y_log10()            # Achsen transformieren (Werte bleiben lesbar)
+scale_colour_brewer(palette = "Set2")      # fertige (auch farbenblind-taugliche) Paletten
+scale_colour_gradient2()                   # stetige Farbskala
+coord_flip()                               # Achsen tauschen (liegende Balken)
+```
+
+## 6. Facetting
+
+Statt einer Farbe pro Gruppe ein **eigenes Panel** pro Gruppe:
+
+```r
+ggplot(mpg, aes(displ, hwy)) + geom_point() + facet_wrap(~ manufacturer)   # viele Levels, umbrechen
+ggplot(mpg, aes(displ, hwy)) + geom_point() + facet_grid(. ~ drv)          # Panels nebeneinander
+ggplot(mpg, aes(displ, hwy)) + geom_point() + facet_grid(drv ~ .)          # untereinander
+ggplot(mpg, aes(displ, hwy)) + geom_point() + facet_grid(drv ~ cyl)        # Zeilen × Spalten, auch leere
+ggplot(mpg, aes(displ, hwy)) + geom_point() + facet_grid(. ~ cut(cty, 5))  # stetige Variable: erst klassieren
+```
+
+`facet_grid` zeigt **alle** Kombinationen (auch leere), `facet_wrap(drv ~ cyl)` lässt leere weg.
+
+## 7. Themes, Objekte, Speichern
+
+```r
+p <- ggplot(mpg, aes(displ, hwy, colour = drv)) + geom_point()   # als Objekt speichern
+p <- p + geom_smooth()                                           # später erweitern
+p + theme_minimal()            # theme_grey (Standard), theme_bw, theme_classic, ...
+print(p)                       # in Funktionen und Schleifen nötig!
+
+ggsave("effizienz.pdf", plot = p, width = 6, height = 4)          # speichert (Standard: letzter Plot)
+```
+
+Das Paket `ggthemes` bringt weitere Themes (`theme_tufte()`, `theme_economist()`).
+
+## 8. Base-R vs. ggplot2
+
+| Aufgabe | Base R | ggplot2 |
+| --- | --- | --- |
+| Streudiagramm | `plot(hwy ~ displ, data = mpg)` | `ggplot(mpg, aes(displ, hwy)) + geom_point()` |
+| Farbe nach Gruppe | `col = farben[faktor]` + `legend()` | `aes(colour = drv)` (Legende automatisch) |
+| Boxplots | `boxplot(hwy ~ class, data = mpg)` | `+ geom_boxplot()` |
+| Histogramm | `hist(mpg$hwy)` | `aes(hwy) + geom_histogram()` |
+| Panels | `par(mfrow = …)` + Schleife | `+ facet_wrap(~ g)` |
+
+## Aufgaben
+
+<Aufgabe nr="R8.1" titel="Mietwohnungen" level="mittel">
+
+Datensatz `wg` (Miete, m2, Ort, Zimmer2). Zeichne Miete gegen Fläche, Farbe nach Ort, Grösse nach Zimmerkategorie, mit Achsentiteln und einem Panel pro Ort.
+
+<Fragment slot="loesung">
+
+```r
+ggplot(wg, aes(x = m2, y = Miete, colour = Ort, size = Zimmer2)) +
+  geom_point(alpha = 0.7) +
+  labs(x = "Wohnfläche [m²]", y = "Miete [CHF]", size = "Zimmer") +
+  facet_wrap(~ Ort) +
+  theme_minimal()
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="R8.2" titel="Fehler finden" level="leicht">
+
+Warum sind bei `ggplot(mpg, aes(displ, hwy, colour = "blue")) + geom_point()` die Punkte rot, und es gibt eine Legende „blue“?
+
+<Fragment slot="loesung">
+
+`"blue"` steht in `aes()` und wird deshalb als **Datenwert** (konstante Kategorie „blue“) behandelt, der die Standardfarbe der ersten Kategorie bekommt. Richtig ist `geom_point(colour = "blue")`.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `ggplot(daten, aes(x, y, colour, shape, size)) + geom_…() + scale_…() + facet_…() + theme_…()`.
+- Variablen in `aes()`, feste Werte im Geom.
+- `geom_bar` zählt, `geom_col` nimmt Werte; `stat_summary` für Kennzahlen.
+- `facet_wrap(~ g)` / `facet_grid(z ~ s)`; speichern mit `ggsave()`.

@@ -1,0 +1,350 @@
+---
+title: 'Woche 3: Integral'
+description: Integralrechnung – Riemannsumme, bestimmtes und unbestimmtes Integral, Stammfunktion, Hauptsatz, Eigenschaften und Flächenberechnung.
+sidebar:
+  order: 3
+  label: 'W3 · Integral'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Riemann from '@components/interactive/Riemann.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Ein Integral $\int_a^b f(x)\,dx$ misst die (orientierte) **Fläche** zwischen dem Graphen von $f$ und der x-Achse auf $[a, b]$. Wir zeigen, dass Integrieren in gewissem Sinn das **Gegenteil vom Ableiten** ist (Hauptsatz).
+:::
+
+## 1. Problemstellung
+
+<Box typ="beispiel" titel="Weg aus Geschwindigkeit">
+
+Ein Fahrzeug fährt mit konstant $v = 4\,\text{m/s}$. Nach $t = 5\,\text{s}$ hat es $s = v \cdot t = 20\,\text{m}$ zurückgelegt. Im $v$-$t$-Diagramm ist das genau die **Rechtecksfläche** unter der Geraden $v = 4$.
+
+</Box>
+
+Was, wenn $v(t)$ **nicht konstant** ist? Dann zerlegt man die Zeit in kleine Stücke, auf denen $v$ fast konstant ist, und summiert die Rechtecke auf.
+
+## 2. Riemannsumme und bestimmtes Integral
+
+<Box typ="definition" titel="Riemannsumme">
+
+Zerlege $[a, b]$ in $n$ Teilintervalle $a = x_0 < x_1 < \dots < x_n = b$ und wähle in jedem eine **Zwischenstelle** $\xi_i \in [x_{i-1}, x_i]$. Dann heisst
+
+$$
+R_n = \sum_{i=1}^{n} f(\xi_i)\,(x_i - x_{i-1})
+$$
+
+**Riemannsumme** (Bernhard Riemann, 1826–1866).
+
+</Box>
+
+<Box typ="definition" titel="Bestimmtes Integral">
+
+$$
+\int_a^b f(x)\,dx = \lim_{n\to\infty} \sum_{i=1}^n f(\xi_i)\,(x_i - x_{i-1})
+$$
+
+Dabei werden die Teilintervalle beliebig fein.
+
+</Box>
+
+Probier es aus: Erhöhe $n$ und wechsle die Lage der Zwischenstelle.
+
+<Riemann client:only="react" start="x2" a={0} b={2} />
+
+:::caution[Orientierte Fläche]
+Teile **unterhalb** der x-Achse zählen beim Integral **negativ**. $\int_a^b f(x)\,dx$ ist also nicht immer der Flächeninhalt (siehe Abschnitt 5).
+:::
+
+<Box typ="bemerkung" titel="Unabhängig von der Wahl der ξᵢ">
+
+Im Grenzwert $n \to \infty$ werden die Teilintervalle „unendlich dünn“, und es spielt keine Rolle, wo $\xi_i$ liegt. Man zeigt das mit den Extremfällen **Untersumme** (jeweils kleinster Funktionswert) und **Obersumme** (jeweils grösster): Für $n \to \infty$ werden beide gleich (Skript S. 20).
+
+</Box>
+
+## 3. Stammfunktion und unbestimmtes Integral
+
+<Box typ="definition" titel="Stammfunktion">
+
+$F(x)$ heisst **Stammfunktion** von $f(x)$, falls $F'(x) = f(x)$.
+
+</Box>
+
+<Box typ="beispiel" titel="Stammfunktionen finden">
+
+Wir „raten rückwärts“, mit der Potenzregel im Kopf:
+
+- $f(x) = x^2$: $F(x) = \frac13 x^3$, denn $\left(\frac13 x^3\right)' = x^2$.
+- $f(x) = x^n$ ($n \neq -1$): $F(x) = \frac{1}{n+1}x^{n+1}$.
+- $f(x) = 4x^2 - 2x + 3$: $F(x) = \frac43 x^3 - x^2 + 3x$.
+
+</Box>
+
+Stammfunktionen sind **nicht eindeutig**: Ist $F$ eine Stammfunktion, so auch $F + C$ für jede Konstante $C$ (die Konstante fällt beim Ableiten weg). Beispiel: $\frac12 x^4$ und $\frac12 x^4 + 3$ sind beide Stammfunktionen von $2x^3$.
+
+<Box typ="definition" titel="Unbestimmtes Integral">
+
+Die Menge **aller** Stammfunktionen von $f$ heisst **unbestimmtes Integral**:
+
+$$
+\int f(x)\,dx = F(x) + C, \qquad C \in \mathbb{R}.
+$$
+
+$f$ heisst **Integrand**.
+
+</Box>
+
+<Box typ="satz" titel="Potenzregel fürs Integrieren">
+
+$$
+\int x^n\,dx = \frac{x^{n+1}}{n+1} + C \qquad (n \neq -1)
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="Unbestimmte Integrale">
+
+$$
+\int x^3\,dx = \tfrac14 x^4 + C, \qquad
+\int (5x^5 - 10x^4)\,dx = \tfrac56 x^6 - 2x^5 + C, \qquad
+\int dx = \int 1\,dx = x + C
+$$
+
+</Box>
+
+:::tip[Probe]
+Ein unbestimmtes Integral kann man immer durch **Ableiten** kontrollieren: $\left(\tfrac56 x^6 - 2x^5\right)' = 5x^5 - 10x^4$ ✓
+:::
+
+## 4. Hauptsatz der Integralrechnung
+
+Um die Riemannsumme konkret auszurechnen, wählen wir die Zwischenstellen geschickt, mit dem **Mittelwertsatz**.
+
+<Box typ="satz" titel="Mittelwertsatz der Differentialrechnung">
+
+Ist $F$ differenzierbar mit $F' = f$, so gibt es in jedem Intervall $[x_{i-1}, x_i]$ eine Stelle $\xi_i$ mit
+
+$$
+f(\xi_i) = F'(\xi_i) = \frac{F(x_i) - F(x_{i-1})}{x_i - x_{i-1}}.
+$$
+
+Anschaulich: Zu jeder Sekante gibt es eine parallele Tangente dazwischen.
+
+</Box>
+
+Setzt man diese $\xi_i$ in die Riemannsumme ein, kürzt sich alles weg (**Teleskopsumme**):
+
+$$
+\begin{aligned}
+R_n &= \sum_{i=1}^n \frac{F(x_i) - F(x_{i-1})}{x_i - x_{i-1}} \cdot (x_i - x_{i-1}) = \sum_{i=1}^n \big(F(x_i) - F(x_{i-1})\big) \\
+&= \cancel{F(x_1)} - F(x_0) + \cancel{F(x_2)} - \cancel{F(x_1)} + \dots + F(x_n) - \cancel{F(x_{n-1})} = F(b) - F(a)
+\end{aligned}
+$$
+
+<Box typ="satz" titel="Hauptsatz der Differential- und Integralrechnung">
+
+Ist $F$ eine Stammfunktion von $f$, dann gilt
+
+$$
+\int_a^b f(x)\,dx = \Big[F(x)\Big]_a^b = F(b) - F(a).
+$$
+
+</Box>
+
+Die Konstante $C$ spielt hier keine Rolle, sie hebt sich in $F(b) - F(a)$ auf.
+
+<Box typ="beispiel" titel="Bestimmte Integrale">
+
+$$
+\int_0^1 4x^3\,dx = \Big[x^4\Big]_0^1 = 1 - 0 = 1
+$$
+
+$$
+\int_1^3 (x^2 - 4x)\,dx = \Big[\tfrac13 x^3 - 2x^2\Big]_1^3 = (9 - 18) - \left(\tfrac13 - 2\right) = -9 + \tfrac53 = -\tfrac{22}{3}
+$$
+
+Das zweite Integral ist negativ, weil $x^2 - 4x < 0$ auf $(1, 3)$.
+
+</Box>
+
+## 5. Eigenschaften und Anwendungen
+
+<Box typ="satz" titel="Eigenschaften des bestimmten Integrals">
+
+| Regel | Formel |
+| --- | --- |
+| Faktorregel | $\int_a^b c\,f(x)\,dx = c\int_a^b f(x)\,dx$ |
+| Summenregel | $\int_a^b (f + g)\,dx = \int_a^b f\,dx + \int_a^b g\,dx$ |
+| Additivität | $\int_a^c f\,dx = \int_a^b f\,dx + \int_b^c f\,dx$ |
+| Grenzen vertauschen | $\int_a^b f\,dx = -\int_b^a f\,dx$ |
+| Monotonie | $f \le g \Rightarrow \int_a^b f\,dx \le \int_a^b g\,dx$ |
+
+</Box>
+
+### Kinematik
+
+<Box typ="beispiel" titel="Fahrzeug mit v(t) = t(t − 3)">
+
+Für $0 < t < 3$ ist $v(t) < 0$ (das Fahrzeug fährt rückwärts), ab $t = 3$ vorwärts.
+
+- **Verschiebung** (Netto): $\int_0^5 (t^2 - 3t)\,dt = \left[\tfrac13 t^3 - \tfrac32 t^2\right]_0^5 = \tfrac{125}{3} - \tfrac{75}{2} = \tfrac{25}{6} \approx 4.17\,\text{m}$.
+- **Zurückgelegter Weg**: Rückwärts- und Vorwärtsstück einzeln, mit Betrag:
+
+$$
+\left|\int_0^3 v\,dt\right| + \int_3^5 v\,dt = \left|-\tfrac92\right| + \tfrac{26}{3} = \tfrac{79}{6} \approx 13.17\,\text{m}
+$$
+
+Im Widget oben kannst du $f(x) = t(t-3)$ mit $a = 0$, $b = 5$ einstellen.
+
+</Box>
+
+### Flächeninhalte
+
+:::danger[Fläche ≠ Integral]
+Für den **Flächeninhalt** muss man an den Nullstellen aufteilen und die Beträge der Teilintegrale addieren.
+:::
+
+<Box typ="beispiel" titel="f(x) = x³ auf [−1, 1]">
+
+$\int_{-1}^1 x^3\,dx = \left[\tfrac14 x^4\right]_{-1}^1 = \tfrac14 - \tfrac14 = 0$. Die Flächen links und rechts heben sich auf (ungerade Funktion).
+
+Der Flächeninhalt ist aber $A = \left|\int_{-1}^0 x^3\,dx\right| + \int_0^1 x^3\,dx = \tfrac14 + \tfrac14 = \tfrac12$.
+
+</Box>
+
+<Box typ="satz" titel="Fläche zwischen zwei Kurven">
+
+Gilt $f_u(x) \le f_o(x)$ auf $[a, b]$, dann ist die eingeschlossene Fläche
+
+$$
+A = \int_a^b \big(f_o(x) - f_u(x)\big)\,dx.
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="Zwischen f_u(x) = 3x² und f_o(x) = 4 − x²">
+
+**Schnittpunkte:** $3x^2 = 4 - x^2 \Rightarrow x^2 = 1 \Rightarrow x = \pm 1$.
+
+$$
+A = \int_{-1}^{1} (4 - x^2 - 3x^2)\,dx = \int_{-1}^{1} (4 - 4x^2)\,dx = \Big[4x - \tfrac43 x^3\Big]_{-1}^{1} = \tfrac83 - \left(-\tfrac83\right) = \tfrac{16}{3}
+$$
+
+</Box>
+
+## Aufgaben
+
+<Aufgabe nr="3.1" titel="Stammfunktionen" level="leicht">
+
+Bestimme die unbestimmten Integrale und mache die Probe durch Ableiten.
+
+1. $\int (6x^2 - 4x + 1)\,dx$
+2. $\int (x^4 + 3)\,dx$
+3. $\int \sqrt{x}\,dx$
+
+<Fragment slot="hinweis">
+
+$\sqrt{x} = x^{1/2}$. Die Potenzregel $\int x^n dx = \frac{x^{n+1}}{n+1}$ gilt auch für $n = \frac12$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+1. $2x^3 - 2x^2 + x + C$
+2. $\tfrac15 x^5 + 3x + C$
+3. $\frac{x^{3/2}}{3/2} + C = \tfrac23 x^{3/2} + C = \tfrac23 x\sqrt{x} + C$
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.2" titel="Bestimmte Integrale" level="leicht">
+
+Berechne $\displaystyle\int_1^2 (3x^2 + 2x)\,dx$.
+
+<Check client:load frage="\int_1^2 (3x^2+2x)\,dx =" loesung={[10]} />
+
+<Fragment slot="loesung">
+
+$\left[x^3 + x^2\right]_1^2 = (8 + 4) - (1 + 1) = 10$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.3" titel="Integral vs. Fläche" level="mittel">
+
+Gegeben ist $f(x) = x^2 - 1$ auf $[0, 2]$.
+
+1. Berechne $\int_0^2 f(x)\,dx$.
+2. Berechne den Flächeninhalt zwischen dem Graphen und der x-Achse auf $[0, 2]$.
+
+<Check client:load frage="A =" loesung={[2]} />
+
+<Fragment slot="hinweis">
+
+Nullstelle bei $x = 1$. Auf $[0, 1]$ ist $f < 0$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+Stammfunktion: $F(x) = \tfrac13 x^3 - x$.
+
+1. $F(2) - F(0) = \tfrac83 - 2 = \tfrac23$.
+2. $\int_0^1 f\,dx = -\tfrac23$, $\int_1^2 f\,dx = \tfrac23 - \left(-\tfrac23\right) = \tfrac43$. Also $A = \tfrac23 + \tfrac43 = 2$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.4" titel="Fläche zwischen Kurven" level="mittel">
+
+Berechne die Fläche zwischen $f(x) = x^2$ und $g(x) = x + 2$.
+
+<Check client:load frage="A =" loesung={[4.5]} />
+
+<Fragment slot="hinweis">
+
+Schnittpunkte aus $x^2 = x + 2$. Welche Funktion liegt dazwischen oben?
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$x^2 - x - 2 = (x - 2)(x + 1) = 0 \Rightarrow x = -1,\, 2$. Dazwischen ist $g \ge f$ (z. B. bei $x = 0$: $2 > 0$).
+
+$$
+A = \int_{-1}^{2} (x + 2 - x^2)\,dx = \Big[\tfrac12 x^2 + 2x - \tfrac13 x^3\Big]_{-1}^{2} = \left(2 + 4 - \tfrac83\right) - \left(\tfrac12 - 2 + \tfrac13\right) = \tfrac{10}{3} + \tfrac{7}{6} = \tfrac{9}{2}
+$$
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.5" titel="Riemannsumme von Hand" level="schwer">
+
+Berechne für $f(x) = x^2$ auf $[0, 1]$ die Riemannsumme mit $n$ gleich breiten Teilintervallen und rechten Randpunkten $\xi_i = \frac{i}{n}$. Zeige, dass $R_n \to \frac13$.
+
+<Fragment slot="hinweis">
+
+$\Delta x = \frac1n$. Du brauchst die Formel $\sum_{i=1}^n i^2 = \frac{n(n+1)(2n+1)}{6}$ (Woche 4).
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$$
+R_n = \sum_{i=1}^n \left(\frac in\right)^2 \cdot \frac1n = \frac{1}{n^3}\sum_{i=1}^n i^2 = \frac{n(n+1)(2n+1)}{6n^3} = \frac{(1 + \frac1n)(2 + \frac1n)}{6} \xrightarrow{n\to\infty} \frac{2}{6} = \frac13
+$$
+
+Das passt zum Hauptsatz: $\int_0^1 x^2\,dx = \left[\tfrac13 x^3\right]_0^1 = \tfrac13$.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Riemannsumme** $R_n = \sum f(\xi_i)\Delta x_i$ nähert die Fläche mit Rechtecken an. Im Grenzwert $n\to\infty$ entsteht das **bestimmte Integral**.
+- **Stammfunktion:** $F' = f$. **Unbestimmtes Integral:** $\int f\,dx = F + C$.
+- **Potenzregel:** $\int x^n dx = \frac{x^{n+1}}{n+1} + C$ für $n \ne -1$.
+- **Hauptsatz:** $\int_a^b f\,dx = F(b) - F(a)$.
+- Integral = **orientierte** Fläche. Für den Flächeninhalt an Nullstellen aufteilen und Beträge addieren.
+- Fläche zwischen Kurven: $A = \int_a^b (f_o - f_u)\,dx$, Grenzen = Schnittstellen.

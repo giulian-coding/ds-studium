@@ -1,0 +1,377 @@
+---
+title: 'Woche 4: Folgen, Reihen und Summenzeichen'
+description: Definition von Folgen und Reihen, explizite und rekursive Bildungsgesetze, Summenzeichen, arithmetische Folge und Reihe.
+sidebar:
+  order: 4
+  label: 'W4 · Folgen & Reihen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Folge from '@components/interactive/Folge.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Im Crashkurs (Wochen 1–3) waren wir unpräzise: Ableitung und Integral sind über **Grenzwerte** definiert, die wir noch gar nicht genau kennen. Mit **Folgen und Reihen** legen wir jetzt das Fundament dafür. Dazu brauchen wir das **Summenzeichen** und schauen uns als erstes Beispiel die **arithmetische** Folge und Reihe an.
+:::
+
+## 1. Folgen
+
+<Box typ="definition" titel="Folge">
+
+Eine **Folge** ordnet jedem Index $k \in \mathbb{N}$ (oder $\mathbb{N}_0$) eine reelle Zahl $a_k$ zu. $a_k$ heisst das **$k$-te Glied** der Folge. Man schreibt $(a_k)_{k \in \mathbb{N}_0}$ oder kurz $a_k$.
+
+</Box>
+
+Eine Folge ist also eine Funktion $a: \mathbb{N}_0 \to \mathbb{R},\ k \mapsto a_k$, die nur auf den natürlichen Zahlen definiert ist. Ihr Graph besteht deshalb aus **einzelnen Punkten**, nicht aus einer durchgezogenen Kurve.
+
+### Explizites Bildungsgesetz
+
+Das $k$-te Glied wird direkt durch eine Formel angegeben: $a_k = f(k)$.
+
+<Box typ="beispiel" titel="Explizite Bildungsgesetze">
+
+- $1, 4, 9, 16, 25, \dots$: Quadratzahlen, $a_k = k^2$, $k \in \mathbb{N}$.
+- $3, 6, 9, 12, 15, \dots$: In jedem Schritt kommt $d = 3$ dazu, $a_k = 3 + 3k$, $k \in \mathbb{N}_0$.
+
+</Box>
+
+**Vorteil:** Man kann jedes Glied direkt berechnen, z. B. $a_{1000} = 3003$.
+
+### Rekursives Bildungsgesetz
+
+Das nächste Glied wird aus den **vorherigen** berechnet. Man braucht dafür einen oder mehrere **Startwerte**.
+
+<Box typ="beispiel" titel="Rekursive Bildungsgesetze">
+
+- **Fibonacci-Folge** (Leonardo Fibonacci, 1170–1240): $a_0 = 0,\ a_1 = 1,\ a_{k+1} = a_k + a_{k-1}$. Das ergibt $0, 1, 1, 2, 3, 5, 8, 13, \dots$
+- **Arithmetische Folge** $3, 6, 9, \dots$: $a_0 = 3,\ a_{k+1} = a_k + 3$.
+- **Newton-Verfahren** zur Nullstellensuche: $x_{j+1} = x_j - \dfrac{f(x_j)}{f'(x_j)}$ mit Startwert $x_0$.
+
+</Box>
+
+**Nachteil:** Für $a_{1000}$ braucht man alle 999 Glieder davor.
+
+<Box typ="beispiel" titel="Newton-Verfahren für √2">
+
+Gesucht ist die Nullstelle von $f(x) = x^2 - 2$, also $f'(x) = 2x$ und $x_{j+1} = x_j - \frac{x_j^2 - 2}{2x_j}$. Mit $x_0 = 1$:
+
+$$
+x_1 = 1.5, \quad x_2 = 1.41\overline{6}, \quad x_3 = 1.414215\ldots, \quad \sqrt2 = 1.414213\ldots
+$$
+
+Die Folge nähert sich sehr schnell $\sqrt 2$. Das ist eine erste Folge mit einem **Grenzwert** (Thema Woche 5).
+
+</Box>
+
+## 2. Reihen
+
+<Box typ="definition" titel="Reihe (Folge der Partialsummen)">
+
+Die zu einer Folge $a_k$ gehörende **Reihe** ist die Folge der **Partialsummen**
+
+$$
+s_0 = a_0,\quad s_1 = a_0 + a_1,\quad s_2 = a_0 + a_1 + a_2,\quad \dots,\quad s_n = \sum_{k=0}^{n} a_k.
+$$
+
+</Box>
+
+Eine Reihe ist also selbst wieder eine Folge.
+
+<Box typ="beispiel" titel="Arithmetische Folge und Reihe">
+
+Folge $a_k = 3 + 3k$: $\ 3, 6, 9, 12, 15, \dots$
+
+Reihe $s_n$: $\ 3, 9, 18, 30, 45, \dots$
+
+</Box>
+
+## 3. Einschub: Summenzeichen
+
+<Box typ="definition" titel="Summenzeichen">
+
+$$
+\sum_{k=m}^{n} a_k = a_m + a_{m+1} + \dots + a_n
+$$
+
+$k$ ist der **Laufindex**, $m$ die untere und $n$ die obere **Summationsgrenze**.
+
+</Box>
+
+<Box typ="beispiel" titel="Mit a_k = (1+k)/k">
+
+$$
+\sum_{k=3}^{5} a_k = \frac{4}{3} + \frac{5}{4} + \frac{6}{5} = \frac{227}{60}
+\qquad\qquad
+\sum_{k=2}^{3} a_k^2 = \frac{(1+2)^2}{2^2} + \frac{(1+3)^2}{3^2} = \frac94 + \frac{16}{9} = \frac{145}{36}
+$$
+
+</Box>
+
+### Spezialfälle
+
+- Ist die obere Grenze gleich der unteren, gibt es genau einen Summanden: $\sum_{k=5}^{5} a_k = a_5$. Ist sie kleiner, ist die Summe per Konvention **leer**: $\sum_{k=4}^{2} a_k = 0$.
+- Der Index darf negativ sein: $\sum_{k=-2}^{2} k^2 = 4 + 1 + 0 + 1 + 4 = 10$.
+- Das **Produktzeichen** funktioniert genauso: $\prod_{k=0}^{5}(n - k) = n(n-1)(n-2)(n-3)(n-4)(n-5)$.
+
+### Doppelsumme
+
+<Box typ="beispiel" titel="b_{m,n} = (m − n)²">
+
+$$
+\sum_{m=2}^{3}\sum_{n=4}^{5} (m - n)^2 = (2-4)^2 + (2-5)^2 + (3-4)^2 + (3-5)^2 = 4 + 9 + 1 + 4 = 18
+$$
+
+Bei endlichen Summen darf man die Reihenfolge vertauschen: $\sum_{m=2}^{3}\sum_{n=4}^{5} b_{m,n} = \sum_{n=4}^{5}\sum_{m=2}^{3} b_{m,n}$.
+
+</Box>
+
+### Rechenregeln
+
+<Box typ="satz" titel="Eigenschaften des Summenzeichens">
+
+| Regel | Formel |
+| --- | --- |
+| Homogenität | $\sum_{i=1}^n \lambda\, a_i = \lambda \sum_{i=1}^n a_i$ |
+| Additivität | $\sum_{i=1}^n (a_i \pm b_i) = \sum_{i=1}^n a_i \pm \sum_{i=1}^n b_i$ |
+| Konstanter Summand | $\sum_{i=1}^n a = n \cdot a$ |
+| Teleskopsumme | $\sum_{i=1}^n (a_{i+1} - a_i) = a_{n+1} - a_1$ |
+
+</Box>
+
+:::caution[Typischer Fehler]
+$\sum (a_i \cdot b_i) \neq \left(\sum a_i\right)\cdot\left(\sum b_i\right)$ und $\sum a_i^2 \neq \left(\sum a_i\right)^2$. Nur Faktoren, die **nicht** vom Laufindex abhängen, darf man herausziehen.
+:::
+
+### Indexverschiebung
+
+<Box typ="satz" titel="Indexverschiebung">
+
+Für $k \in \mathbb{Z}$ gilt (Substitution $j = i + k$):
+
+$$
+\sum_{i=m}^{n} a_i = \sum_{j=m+k}^{n+k} a_{j-k}
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="Σ (i − 4)³ von 9 bis 216">
+
+Mit $j = i - 4$ (die Grenzen verschieben sich auch!):
+
+$$
+\sum_{i=9}^{216}(i-4)^3 = \sum_{j=5}^{212} j^3 = \sum_{j=1}^{212} j^3 - \sum_{j=1}^{4} j^3 = \frac{212^2 \cdot 213^2}{4} - \frac{4^2\cdot 5^2}{4} = 509'765'984
+$$
+
+Dabei haben wir die Formel für $\sum k^3$ von unten benutzt.
+
+</Box>
+
+### Wichtige Summenformeln
+
+<Box typ="satz" titel="Summen von Potenzen">
+
+$$
+\sum_{k=1}^{n} k = \frac{n(n+1)}{2}, \qquad
+\sum_{k=1}^{n} k^2 = \frac{n(n+1)(2n+1)}{6}, \qquad
+\sum_{k=1}^{n} k^3 = \frac{n^2(n+1)^2}{4}
+$$
+
+Die erste heisst **Gausssche Summenformel**.
+
+</Box>
+
+**Beweis der Gaussschen Summenformel:** Schreibe die Summe einmal vorwärts und einmal rückwärts:
+
+$$
+\begin{aligned}
+s &= 1 \;\;\,+ 2 \;\;\;\;\;\;\;+ \dots + (n-1) + n \\
+s &= n + (n-1) + \dots + 2 \;\;\;\;\;\;\;\;+ 1
+\end{aligned}
+$$
+
+Addiert man spaltenweise, ergibt jede Spalte $n + 1$, und es gibt $n$ Spalten: $2s = n(n+1)$, also $s = \frac{n(n+1)}{2}$. $\blacksquare$
+
+## 4. Arithmetische Folge und Reihe
+
+<Box typ="definition" titel="Arithmetische Folge">
+
+Eine Folge heisst **arithmetisch**, wenn die Differenz zweier Nachbarglieder konstant ist:
+
+$$
+a_{k+1} - a_k = d \quad \text{für alle } k \in \mathbb{N}_0.
+$$
+
+- Rekursiv: $a_{k+1} = a_k + d$, Startwert $a_0$
+- Explizit: $a_k = a_0 + k \cdot d$
+
+</Box>
+
+**Herleitung der arithmetischen Reihe:** Einsetzen und Summenregeln anwenden:
+
+$$
+s_n = \sum_{k=0}^n (a_0 + k d) = \sum_{k=0}^n a_0 + d\sum_{k=0}^n k = (n+1)\,a_0 + d\,\frac{n(n+1)}{2}
+$$
+
+<Box typ="satz" titel="Arithmetische Reihe">
+
+$$
+s_n = \sum_{k=0}^{n} a_k = (n+1)\left(a_0 + \frac{n \cdot d}{2}\right) = (n+1)\cdot\frac{a_0 + a_n}{2}
+$$
+
+Die zweite Form bedeutet: **Anzahl Summanden × Durchschnitt aus erstem und letztem Glied.** Sie ist praktisch, wenn $d$ nicht bekannt ist.
+
+</Box>
+
+Die zweite Form folgt aus der ersten mit $a_n = a_0 + nd$, also $a_0 + a_n = 2a_0 + nd$.
+
+<Box typ="beispiel" titel="3, 8, 13, 18, 23, …">
+
+$a_0 = 3$, $d = 5$, also $a_k = 3 + 5k$ und $s_n = (n+1)\left(3 + \frac{5n}{2}\right)$.
+
+| $k$ | 0 | 1 | 2 | 3 | 4 |
+| --- | --- | --- | --- | --- | --- |
+| $a_k$ | 3 | 8 | 13 | 18 | 23 |
+| $s_k$ | 3 | 11 | 24 | 42 | 65 |
+
+Kontrolle: $s_4 = 5 \cdot \frac{3 + 23}{2} = 65$ ✓
+
+</Box>
+
+Spiel mit $a_0$ und $d$. Die Glieder liegen auf einer Geraden, die Partialsummen auf einer Parabel:
+
+<Folge client:only="react" typ="arithmetisch" a0={3} d={5} />
+
+## Aufgaben
+
+<Aufgabe nr="4.1" titel="Bildungsgesetze finden" level="leicht">
+
+Finde ein explizites Bildungsgesetz ($k \in \mathbb{N}_0$):
+
+1. $5, 9, 13, 17, \dots$
+2. $1, -1, 1, -1, \dots$
+3. $2, 6, 12, 20, 30, \dots$
+4. $\frac12, \frac23, \frac34, \frac45, \dots$
+
+<Fragment slot="hinweis">
+
+Bei 3: Schreibe die Zahlen als Produkt zweier aufeinanderfolgender Zahlen.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+1. Arithmetisch mit $d = 4$: $a_k = 5 + 4k$.
+2. $a_k = (-1)^k$.
+3. $2 = 1\cdot2,\ 6 = 2\cdot3,\ 12 = 3 \cdot 4, \dots$, also $a_k = (k+1)(k+2)$.
+4. $a_k = \frac{k+1}{k+2}$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.2" titel="Summen ausrechnen" level="leicht">
+
+1. $\sum_{k=1}^{4} k^2$
+2. $\sum_{k=0}^{3} 2^k$
+3. $\sum_{k=1}^{100} k$
+4. $\sum_{k=1}^{10} (2k - 1)$
+
+<Check client:load frage="\text{Teil 3: }" loesung={[5050]} />
+
+<Fragment slot="loesung">
+
+1. $1 + 4 + 9 + 16 = 30$
+2. $1 + 2 + 4 + 8 = 15$
+3. Gauss: $\frac{100 \cdot 101}{2} = 5050$
+4. $2\sum_{k=1}^{10} k - \sum_{k=1}^{10} 1 = 2 \cdot 55 - 10 = 100$. Die Summe der ersten $n$ ungeraden Zahlen ist immer $n^2$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.3" titel="Indexverschiebung" level="mittel">
+
+Schreibe die Summe so um, dass der Index bei 1 startet, und berechne sie:
+
+$$
+\sum_{k=3}^{12} (k - 2)^2
+$$
+
+<Check client:load loesung={[385]} />
+
+<Fragment slot="loesung">
+
+Mit $j = k - 2$: $\sum_{j=1}^{10} j^2 = \frac{10 \cdot 11 \cdot 21}{6} = 385$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.4" titel="Amphitheater" level="mittel">
+
+Ein Amphitheater hat 20 Sitzreihen. In der vordersten Reihe gibt es 30 Plätze, jede weitere Reihe hat 2 Plätze mehr. Wie viele Plätze gibt es insgesamt?
+
+<Check client:load frage="\text{Plätze} =" loesung={[980]} />
+
+<Fragment slot="hinweis">
+
+Arithmetische Reihe mit $a_0 = 30$, $d = 2$. Achtung: 20 Reihen heisst $n = 19$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$a_{19} = 30 + 19 \cdot 2 = 68$, also $s_{19} = 20 \cdot \frac{30 + 68}{2} = 20 \cdot 49 = 980$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.5" titel="Doppelsumme" level="mittel">
+
+Berechne $\displaystyle\sum_{i=1}^{3}\sum_{j=1}^{4} i \cdot j$.
+
+<Check client:load loesung={[60]} />
+
+<Fragment slot="hinweis">
+
+$i$ hängt nicht von $j$ ab, darf also aus der inneren Summe herausgezogen werden.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$$
+\sum_{i=1}^{3} i \sum_{j=1}^{4} j = \sum_{i=1}^{3} i \cdot 10 = 10 \cdot 6 = 60
+$$
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.6" titel="Teleskopsumme" level="schwer">
+
+Zeige mit $\frac{1}{k(k+1)} = \frac1k - \frac{1}{k+1}$:
+
+$$
+\sum_{k=1}^{n} \frac{1}{k(k+1)} = 1 - \frac{1}{n+1}
+$$
+
+Was ergibt sich für $n = 99$?
+
+<Check client:load frage="n = 99:" loesung={[0.99]} />
+
+<Fragment slot="loesung">
+
+$$
+\sum_{k=1}^{n}\left(\frac1k - \frac1{k+1}\right) = \left(1 - \cancel{\tfrac12}\right) + \left(\cancel{\tfrac12} - \cancel{\tfrac13}\right) + \dots + \left(\cancel{\tfrac1n} - \tfrac{1}{n+1}\right) = 1 - \frac{1}{n+1}
+$$
+
+Für $n = 99$: $1 - \frac1{100} = 0.99$. Für $n \to \infty$ strebt die Summe gegen 1.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Folge:** $k \mapsto a_k$. **Explizit** $a_k = f(k)$ (direkt berechenbar) oder **rekursiv** $a_{k+1} = g(a_k, \dots)$ mit Startwert(en).
+- **Reihe:** Folge der Partialsummen $s_n = \sum_{k=0}^n a_k$.
+- **Summenzeichen:** Konstanten herausziehen, Summen aufteilen, Indexverschiebung (Grenzen mitverschieben!), Teleskopsummen.
+- $\sum_{k=1}^n k = \frac{n(n+1)}{2}$, $\sum k^2 = \frac{n(n+1)(2n+1)}{6}$, $\sum k^3 = \frac{n^2(n+1)^2}{4}$.
+- **Arithmetisch:** $a_k = a_0 + kd$, $s_n = (n+1)\left(a_0 + \frac{nd}{2}\right) = (n+1)\frac{a_0 + a_n}{2}$.

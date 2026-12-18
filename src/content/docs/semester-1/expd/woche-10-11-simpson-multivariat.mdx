@@ -1,0 +1,185 @@
+---
+title: 'Woche 10–11: Simpson-Paradoxon und multivariate Visualisierung'
+description: Simpson-Paradoxon (Berkeley), Darstellungen für mehr als zwei Variablen (Mosaikplot, Boxplots, Faktor-Plot, Farbe/Form/Grösse, 3D, Coplot, pairs, Korrelationsmatrix), visuelle Wirksamkeit, ggplot2 und tidyverse.
+sidebar:
+  order: 10
+  label: 'W10–11 · Simpson & multivariat'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Warum man oft **mehr als zwei Variablen** gemeinsam betrachten muss (Simpson-Paradoxon), und wie man das grafisch macht. Dazu eine Einführung in **ggplot2** und das **tidyverse**.
+:::
+
+## 1. Simpson-Paradoxon
+
+<Box typ="beispiel" titel="Zulassungen an der UC Berkeley (4526 Bewerbungen)">
+
+**Gesamthaft:**
+
+| | angenommen | abgelehnt | Zulassungsrate |
+| --- | --- | --- | --- |
+| Männer | 1198 | 1493 | $1198/2691 = 44.5\,\%$ |
+| Frauen | 557 | 1278 | $557/1835 = 30.4\,\%$ |
+
+Sieht nach Diskriminierung von Frauen aus. Aber **pro Departement**:
+
+| Dept. | A | B | C | D | E | F |
+| --- | --- | --- | --- | --- | --- | --- |
+| Männer: Bewerbungen | 825 | 560 | 325 | 417 | 191 | 373 |
+| Männer: Rate | 62 % | 63 % | 37 % | 33 % | 28 % | 6 % |
+| Frauen: Bewerbungen | 108 | 25 | 593 | 375 | 393 | 341 |
+| Frauen: Rate | **82 %** | **68 %** | 34 % | **35 %** | 24 % | **7 %** |
+| Rate gesamt | 64 % | 63 % | 35 % | 34 % | 25 % | 6 % |
+
+In vier von sechs Departementen werden Frauen **häufiger** angenommen!
+
+</Box>
+
+**Erklärung:** Frauen bewerben sich vor allem bei Departementen mit **tiefen** Zulassungsraten (C, E), Männer bei solchen mit **hohen** (A, B). Die Gesamtrate vermischt Gruppen unterschiedlicher Grösse.
+
+<Box typ="definition" titel="Simpson-Paradoxon">
+
+Ein Zusammenhang, der in **allen (oder den meisten) Teilgruppen** gilt, **kehrt sich um** (oder verschwindet), wenn man die Gruppen **aggregiert**. Es tritt auf, wenn Daten heterogener Gruppen zusammengefasst werden, und beinhaltet mindestens drei Variablen:
+
+- **Zielvariable** (Zulassung)
+- **beobachtete Variable** (Geschlecht)
+- **Störvariable / Confounder** (Departement)
+
+</Box>
+
+```r
+table(UCB$Zulassung, UCB$Geschlecht)                       # aggregiert
+vSel <- UCB$Zulassung == "angenommen"
+table(UCB$Geschlecht[vSel], UCB$Department[vSel]) /
+  table(UCB$Geschlecht, UCB$Department)                    # Raten pro Dept.
+mosaicplot(~ Zulassung + Geschlecht + Department, data = UCB,
+           sort = c(3, 2, 1), col = c("green", "red"))
+```
+
+## 2. Mehr als zwei Variablen: Welche Grafik?
+
+| Variablen | Darstellung | R |
+| --- | --- | --- |
+| mehrere kategorielle | Mosaikplot | `mosaicplot(~ k1 + k2 + k3, data = d)`, `vcd::mosaic(…, highlighting = "k3")` |
+| 1 metrische + mehrere kategorielle | Boxplots | `boxplot(m ~ k1 + k2, data = d)` |
+| | Faktor-Plot (Designplot): Mittelwert pro Ausprägung | `plot.design(m ~ k1 + k2 + k3, data = d)` |
+| 2 metrische + kategorielle | Streudiagramm mit **Farbe, Symbolform, Grösse** | `plot(m1, m2, col = c(…)[k1], pch = c(…)[k2], cex = c(…)[k3])` |
+| 3 metrische | 3D-Plot, **Coplot** | `scatterplot3d(x, y, z)`, `coplot(y ~ x \| z, data = d)` |
+| viele metrische (max. 6–8) | Streudiagramm-Matrix | `pairs(d)`, `GGally::ggpairs(d)` |
+| | Korrelationsmatrix | `cor(d)`, `ellipse::plotcorr(cor(d))` |
+| | Dimensionsreduktion | PCA (Woche 12–13) |
+| weitere | Parallel-Plot, Stars-Plot, Chernoff Faces | `lattice::parallelplot`, `stars`, `aplpack::faces` |
+
+:::caution[Faktor-Plot und Simpson]
+Der Faktor-Plot ist eine **univariate** Auswertung pro Variable. Er kann genauso in die Irre führen wie das aggregierte Berkeley-Diagramm.
+:::
+
+```r
+# 2 metrische + 3 kategorielle in einem Streudiagramm
+plot(Miete ~ m2, data = wg,
+     col = c("red", "yellow", "blue", "green")[wg$Ort],   # Farbe = Ort
+     pch = c(15, 16, 17)[wg$Stock2],                       # Form  = Stockwerk
+     cex = c(0.5, 1, 1.2, 1.8)[wg$Zimmer2])                # Grösse = Zimmer
+legend("topleft", legend = levels(wg$Ort), pch = 16,
+       col = c("red", "yellow", "blue", "green"))
+```
+
+### Streudiagramm-Matrix und Korrelationsmatrix
+
+- `pairs()`: schneller Überblick über viele metrische Variablen. 2D-Projektionen zeigen aber nicht alle Eigenschaften der hochdimensionalen Verteilung, und ab 6–8 Variablen wird es unübersichtlich.
+- **Korrelationsmatrix:** numerische Zusammenfassung von `pairs`. Sie ist **symmetrisch** ($r_{xy} = r_{yx}$) und hat auf der **Diagonalen** überall **1** ($r_{xx} = 1$). Nie ohne Streudiagramme interpretieren!
+
+### Visuelle Wirksamkeit
+
+Reihenfolge abnehmender Wirksamkeit: **1. Grösse**, 2. Farbe, 3. Orientierung, 4. Form, 5. Intensität, 6. Farbton/Sättigung, 7. Text.
+
+**Rot-Grün-Sehschwäche** betrifft etwa 9 % der Männer und 0.8 % der Frauen. Besser Blau mit Rot/Orange kombinieren, mit hell/dunkel arbeiten, zusätzlich Symbole verwenden und farbenblind-sichere Paletten wählen (Wong 2011, `colorBlindness::safeColors`).
+
+## 3. ggplot2 (Grammar of Graphics)
+
+Ein Plot besteht aus **Daten**, **Aesthetic Mapping** (`aes`: welche Variable auf welche visuelle Eigenschaft) und mindestens einem **Layer** (`geom_*`). Die Schichten werden mit `+` verbunden.
+
+| Baustein | Frage | Beispiel |
+| --- | --- | --- |
+| data | Welche Daten? | `mpg` |
+| `aes()` | Was wird worauf abgebildet? | `x = displ, y = hwy, colour = drv` |
+| `geom_*()` | Wie wird gezeichnet? | `geom_point()`, `geom_smooth()`, `geom_boxplot()`, `geom_histogram()` |
+| `facet_*()` | In Teilplots aufteilen? | `facet_wrap(~ drv)` |
+| `theme_*()` | Wie sieht es aus? | `theme_minimal()` |
+
+```r
+library(ggplot2)
+ggplot(wg, aes(x = m2, y = Miete, colour = Ort, shape = Stock2, size = Zimmer2)) +
+  geom_point() + theme_classic()
+
+ggplot(mpg, aes(x = displ, y = hwy, colour = drv)) +
+  geom_point(size = 2, alpha = 0.7) +
+  geom_smooth(se = FALSE) +
+  theme_minimal()
+```
+
+## 4. tidyverse und Pipe
+
+Das **tidyverse** (`library(tidyverse)`) umfasst ggplot2 (Visualisieren), dplyr (Transformieren), tidyr (Umformen), readr (Einlesen) sowie tibble, purrr, stringr und forcats.
+
+```r
+# Pipe |> heisst "und dann" (native ab R 4.1, %>% aus magrittr ist praktisch gleich)
+round(mean(sqrt(mtcars$mpg)), 2)              # von innen nach aussen
+mtcars$mpg |> sqrt() |> mean() |> round(2)    # von links nach rechts
+
+mtcars |>
+  filter(cyl == 6) |>                 # Zeilen auswählen
+  mutate(wt_kg = wt * 425) |>         # neue Spalte
+  group_by(gear) |>                   # gruppieren
+  summarise(n = n(), mean_hp = mean(hp))   # zusammenfassen
+```
+
+:::note[Prüfung]
+Laut Probeprüfung werden zu **ggplot und R-Markdown keine expliziten Fragen** gestellt. Base-R-Grafiken (`plot`, `boxplot`, `barplot`, `mosaicplot`, `pairs`) musst du aber beherrschen.
+:::
+
+## Aufgaben
+
+<Aufgabe nr="10.1" titel="Simpson mit Impfstoffen" level="schwer">
+
+| | Impfstoff A wirksam | A getestet | B wirksam | B getestet |
+| --- | --- | --- | --- | --- |
+| ≤ 65 | 90 | 100 | 400 | 500 |
+| 65+ | 300 | 500 | 50 | 100 |
+
+Welcher Impfstoff ist in jeder Altersgruppe besser? Welcher ist gesamthaft besser? Wie gross ist die Gesamtwirksamkeit von A?
+
+<Check client:load frage="\text{Gesamtwirksamkeit A} =" loesung={[0.65]} />
+
+<Fragment slot="loesung">
+
+- ≤ 65: A $90\,\%$, B $80\,\%$ ⇒ **A besser**.
+- 65+: A $60\,\%$, B $50\,\%$ ⇒ **A besser**.
+- Gesamthaft: A $390/600 = 65\,\%$, B $450/600 = 75\,\%$ ⇒ scheinbar **B besser**!
+
+Simpson-Paradoxon: A wurde vor allem bei Älteren getestet (dort ist die Wirksamkeit generell tiefer), B vor allem bei Jüngeren. Die Altersgruppe ist der Confounder. Richtig ist die Aussage pro Gruppe: **A ist besser**.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="10.2" titel="Grafik wählen" level="leicht">
+
+Datensatz Wohnungen: Miete (metrisch), Fläche (metrisch), Ort (4 Städte), Zimmerkategorie (4 Stufen). Wie stellst du alle vier Variablen in einer Grafik dar?
+
+<Fragment slot="loesung">
+
+Streudiagramm Miete gegen Fläche, Ort als **Farbe** und Zimmer als **Symbolgrösse** (oder Form): `plot(Miete ~ m2, data = wg, col = farben[wg$Ort], cex = groessen[wg$Zimmer2])`, plus Legenden. Alternativ mit ggplot: `aes(colour = Ort, size = Zimmer2)`.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Simpson-Paradoxon:** Der Trend in den Teilgruppen kehrt sich bei der Aggregation um. Ursache ist ein Confounder in Kombination mit ungleichen Gruppengrössen. Immer **stratifizieren**!
+- Mehrere kategorielle: **Mosaikplot**. Metrisch + kategoriell: **Boxplots** `m ~ k1 + k2`. 2 metrische + kategorielle: **Farbe, Form, Grösse**. Viele metrische: **pairs**, **cor**, PCA.
+- Wirksamkeit: Grösse > Farbe > Orientierung > Form … Auf Farbsehschwäche achten.
+- **ggplot:** `ggplot(data, aes(…)) + geom_…() + facet_…() + theme_…()`. **Pipe** `|>` = „und dann“.

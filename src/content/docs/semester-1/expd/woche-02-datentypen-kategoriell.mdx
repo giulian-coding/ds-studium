@@ -1,0 +1,154 @@
+---
+title: 'Woche 2: Datentypen und kategorielle Variablen'
+description: Variablentypen (nominal, ordinal, diskret, stetig), Zahlen vs. Daten, Häufigkeitstabellen, Balken-, Kuchen- und Pareto-Diagramm, Modus.
+sidebar:
+  order: 2
+  label: 'W2 · Datentypen & kategorisch'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Bevor man Daten darstellt, muss man ihren **Typ** kennen, denn er bestimmt, welche Grafiken und Kennzahlen sinnvoll sind. Danach: alles für **eine kategorielle Variable**.
+:::
+
+## 1. Variablen und Datentypen
+
+<Box typ="definition" titel="Variable (Merkmal)">
+
+Eine **Variable** ist ein Merkmal der Grundgesamtheit bzw. Stichprobe, dessen Wert von Objekt zu Objekt wechseln kann, z. B. Augenfarbe, Kundenzufriedenheit, Umsatz, Anzahl defekter Komponenten.
+
+</Box>
+
+```
+                         Daten
+            ┌──────── numerisch messbar? ────────┐
+           nein                                  ja
+   qualitativ / kategoriell            quantitativ / numerisch (metrisch)
+   Reihenfolge möglich?                jeder beliebige Wert messbar?
+     nein        ja                       nein          ja
+   nominal     ordinal                  diskret       stetig
+   ───────────── zunehmender Informationsgehalt ────────────▶
+```
+
+| Typ | Eigenschaft | Beispiele | Bemerkung |
+| --- | --- | --- | --- |
+| **nominal** | keine natürliche Ordnung | Farbe, Studiengang, Nationalität | Als Zahlen codiert (Gruppe 1, 2, 3) darf man damit **nicht rechnen**. |
+| **ordinal** | natürliche Ordnung | Beförderungsklasse, höchster Abschluss, Zustimmung 1–5 | Rechnen nur **begrenzt** sinnvoll (Abstände nicht gleich). |
+| **diskret** | abzählbarer Wertebereich | Anzahl Passagiere, Punktzahl | |
+| **stetig** | jeder Wert in einem Intervall möglich | Umsatz, Durchmesser einer Schraube, Zeit | Wird in der Praxis wegen der Messgenauigkeit diskret gemessen. |
+
+<Box typ="beispiel" titel="Typ bestimmen">
+
+- Lawinen-**Gefahrenstufe** 1–5: **ordinal** (geordnet, aber Stufe 4 ist nicht „doppelt so gefährlich“ wie Stufe 2).
+- **Farbe** der Verpackung: **nominal**.
+- **Zeit** zum Lösen einer Aufgabe: **stetig**.
+
+</Box>
+
+## 2. Zahlen vs. Daten
+
+| Zahlen in der Mathematik | Daten in der Statistik |
+| --- | --- |
+| exakt | **ungenau:** behaftet mit zufälligen Messfehlern, braucht ein Mass für Genauigkeit |
+| zuverlässig | **unsicher:** grobe Fehler, Übertragungsfehler, Fälschungen |
+| abstrakt | **konkret:** haben eine Einheit, müssen interpretiert werden |
+| eindeutig gleich oder verschieden | **praktisch gleich:** zwei Werte können verschieden, aber im Rahmen der Streuung gleich sein |
+
+Beispiel Übertragungsfehler: 1890 wurde beim Eisengehalt von Spinat ein Komma falsch gesetzt. Der Mythos hält bis heute. Ein falsch eingestellter Nullpunkt macht **systematisch** alle Werte falsch.
+
+## 3. Eine kategorielle Variable
+
+### Häufigkeitstabelle
+
+<Box typ="definition" titel="Absolute und relative Häufigkeit">
+
+- **Absolute Häufigkeit** $h_j$: Anzahl Beobachtungen mit Ausprägung $j$.
+- **Relative Häufigkeit** $f_j = h_j / n$, mit $\sum_j f_j = 1$.
+- **Kumulierte Häufigkeit** (nur bei **ordinalen** Variablen sinnvoll): Anteil der Beobachtungen $\le$ einer Ausprägung.
+
+</Box>
+
+<Box typ="beispiel" titel="Sternzeichen von 20 Personen">
+
+| Sternzeichen | Wassermann | Stier | Zwillinge | Krebs | Löwe | Waage | Schütze | Steinbock |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| absolut | 3 | 1 | 4 | 2 | 1 | 5 | 1 | 3 |
+| relativ | 0.15 | 0.05 | 0.20 | 0.10 | 0.05 | 0.25 | 0.05 | 0.15 |
+
+</Box>
+
+```r
+table(sternzeichen)                            # absolute Häufigkeiten
+table(sternzeichen) / length(sternzeichen)     # relative Häufigkeiten
+prop.table(table(sternzeichen))                # dasselbe
+cumsum(table(noten))                           # kumuliert absolut (ordinal!)
+cumsum(table(noten)) / length(noten)           # kumuliert relativ
+```
+
+### Modus
+
+<Box typ="definition" titel="Modus">
+
+Der **Modus** ist die Ausprägung, die **am häufigsten** vorkommt (im Beispiel: Waage). Sinnvoll für kategorielle und allenfalls diskrete Variablen.
+
+</Box>
+
+### Balkendiagramm, Kuchendiagramm, Pareto-Diagramm
+
+```r
+barplot(table(sternzeichen))                                   # Balkendiagramm
+barplot(table(sternzeichen) / length(sternzeichen))            # relativ
+pie(table(sternzeichen))                                       # Kuchendiagramm
+barplot(sort(table(sternzeichen), decreasing = TRUE), las = 2) # Pareto-Diagramm
+```
+
+- **Kuchendiagramm:** Die relative Häufigkeit entspricht dem Anteil des Kreissektors.
+- **Pareto-Diagramm:** **sortiertes** Balkendiagramm, oft ergänzt mit der Linie der kumulierten relativen Häufigkeiten. Sehr effektiv bei vielen Kategorien (z. B. Automarken).
+
+:::caution[Kuchen oder Balken?]
+Kuchendiagramme haben gegenüber Balkendiagrammen fast nur Nachteile:
+
+- Das Auge kann **Flächen und Winkel schlecht vergleichen**, Balkenlängen dagegen gut.
+- Die Kategorien lassen sich schlecht nach Häufigkeit ordnen.
+- Nur **relative** Häufigkeiten darstellbar.
+- Bei **vielen Kategorien** unlesbar, **3D**-Kuchen verzerren die Proportionen zusätzlich.
+- Bei **Mehrfachnennungen** (Summe > 100 %) ist ein Kuchendiagramm falsch.
+
+Einziger Vorteil: Der **Anteil am Ganzen** ist gut sichtbar. Meistens ist ein (sortiertes) Balkendiagramm die bessere Wahl.
+:::
+
+## Aufgaben
+
+<Aufgabe nr="2.1" titel="Datentypen" level="leicht">
+
+Bestimme den Datentyp: (a) Postleitzahl, (b) Schulnote 1–6, (c) Anzahl Kinder, (d) Körpertemperatur, (e) Blutgruppe, (f) Kundenzufriedenheit „sehr unzufrieden“ bis „sehr zufrieden“.
+
+<Fragment slot="loesung">
+
+(a) **nominal**: Zahlen sind nur Codes, rechnen ergibt keinen Sinn. (b) **ordinal** (wird in der Praxis oft wie metrisch behandelt). (c) **diskret**. (d) **stetig**. (e) **nominal**. (f) **ordinal**.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="2.2" titel="Kumulierte Häufigkeit" level="mittel">
+
+Die Noten von 27 Assessment-Prüfungen sind: `1` ×1, `3` ×1, `3.5` ×2, `4` ×6, `4.5` ×7, `5` ×4, `5.5` ×3, `6` ×3. Welcher Anteil hat eine Note von **höchstens 4**?
+
+<Check client:load frage="\text{Anteil} =" loesung={[10 / 27]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+Kumuliert absolut bis 4: $1 + 1 + 2 + 6 = 10$. Anteil $10/27 \approx 0.370 = 37\,\%$. In R: `cumsum(table(noten))/length(noten)` liefert bei 4 den Wert `0.3703704`.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Kategoriell:** nominal (ungeordnet) oder ordinal (geordnet). **Metrisch:** diskret oder stetig.
+- Daten sind ungenau, unsicher, konkret und müssen interpretiert werden.
+- Eine kategorielle Variable: **Häufigkeitstabelle** (`table`, `prop.table`), **Modus**, **Balkendiagramm** (`barplot`), Pareto (`sort`), Kuchen (`pie`, besser vermeiden).
+- Kumulierte Häufigkeiten nur bei **ordinalen** Daten.

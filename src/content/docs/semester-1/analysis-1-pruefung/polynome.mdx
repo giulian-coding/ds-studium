@@ -1,0 +1,161 @@
+---
+title: 'Pattern 1: Polynome'
+description: Polynom-Aufgaben aus den Semesterendprüfungen HS22–HS25 – Nullstelle raten und dividieren, Polynom aus Bedingungen, Parameter bestimmen, Tangente, Graphen von p, p′, p″ zuordnen.
+sidebar:
+  order: 1
+  label: '1 · Polynome'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[In jeder Prüfung]
+HS22 A1, HS23 A1 und A2, HS24 A1, HS25 A2 und A4. Fast immer ein **Polynom 3. Grades**, oft mit einer **doppelten Nullstelle** und einem **Parameter**.
+:::
+
+## Muster A: Faktorisieren mit Division
+
+| Prüfung | Polynom | Zerlegung |
+| --- | --- | --- |
+| HS24 A1 | $x^3 - 3x + 2$ | $(x + 2)(x - 1)^2$ |
+| HS23 A2 | $x^3 - 3x^2 + 4$ | $(x + 1)(x - 2)^2$ |
+| HS25 A4 | $x^3 - 3ax^2 + 4a^3$ | $(x + a)(x - 2a)^2$ |
+
+:::tip[Trick: Es ist fast immer eine doppelte Nullstelle]
+Alle drei Prüfungspolynome haben die Form $(x - x_1)(x - x_2)^2$. Nach der Division bleibt eine quadratische Funktion, die sich als **binomisches Quadrat** $(x - x_2)^2$ entpuppt. Erkennen statt Mitternachtsformel spart Zeit: $x^2 - 4x + 4 = (x-2)^2$, $x^2 - 4ax + 4a^2 = (x-2a)^2$.
+:::
+
+**Nullstelle finden:** im Graphen **ablesen** (HS24: „einfache Nullstelle bei $-2$“) oder **raten** (Teiler von $a_0$: $\pm1, \pm2, \dots$). Bei Parametern ist die Nullstelle meist ein Vielfaches des Parameters, z. B. $x = -a$. Ist sie vorgegeben („$p(x) = (x+a)\cdot g(x)$“), direkt dividieren.
+
+<Box typ="beispiel" titel="HS25 A4: Division mit Parameter">
+
+$$
+(x^3 - 3ax^2 + 0x + 4a^3) : (x + a) = x^2 - 4ax + 4a^2
+$$
+
+| Schritt | Term | abziehen | Rest |
+| --- | --- | --- | --- |
+| 1 | $x^2$ | $x^3 + ax^2$ | $-4ax^2 + 0x$ |
+| 2 | $-4ax$ | $-4ax^2 - 4a^2x$ | $4a^2x + 4a^3$ |
+| 3 | $4a^2$ | $4a^2x + 4a^3$ | $0$ ✓ |
+
+Also $p(x) = (x+a)(x-2a)^2$: **einfache** Nullstelle $-a$, **doppelte** Nullstelle $2a$.
+
+Mit dem Parameter rechnet man genau wie mit einer Zahl. Wichtig ist, die **Lücke $0x$** zu ergänzen.
+
+</Box>
+
+## Muster B: Polynom aus Bedingungen
+
+**Rezept:** Ansatz mit den bekannten Nullstellen wählen (spart Unbekannte), dann jede Information in **eine Gleichung** übersetzen:
+
+| Information | Gleichung |
+| --- | --- |
+| Punkt $(x_0 \mid y_0)$ liegt auf dem Graphen | $p(x_0) = y_0$ |
+| Extremum / waagrechte Tangente bei $x_0$ | $p'(x_0) = 0$ |
+| Wendepunkt bei $x_0$ | $p''(x_0) = 0$ |
+| Tangente parallel zu $y = mx + q$ | $p'(x_0) = m$ |
+| doppelte Nullstelle bei $x_0$ | Faktor $(x - x_0)^2$ im Ansatz |
+| Integral $= c$ | $\int_a^b p\,dx = c$ |
+
+<Box typ="beispiel" titel="HS25 A2: Grad 3, doppelte Nullstelle bei 0, Wendepunkt W(½ | 1)">
+
+1. Ansatz: $p(x) = x^2(ax + b) = ax^3 + bx^2$ (die doppelte Nullstelle steckt schon drin, es bleiben nur 2 Unbekannte).
+2. $p\left(\frac12\right) = \frac a8 + \frac b4 = 1$ (W liegt auf dem Graphen).
+3. $p''(x) = 6ax + 2b$, also $p''\left(\frac12\right) = 3a + 2b = 0$ (W ist Wendepunkt).
+4. Aus Gleichung 3: $b = -\frac32 a$. Eingesetzt in $a + 2b = 8$: $a - 3a = 8 \Rightarrow a = -4$, $b = 6$.
+
+$p(x) = -4x^3 + 6x^2 = -4x^2\left(x - \frac32\right)$. Weitere Nullstelle bei $\frac32$, Min bei 0, Max bei 1.
+
+</Box>
+
+<Box typ="beispiel" titel="HS22 A1: f(x) = 2ax²(x − b), Maximum bei 2, Integral 27/2">
+
+1. $f'(x) = 6ax^2 - 4abx = 2ax(3x - 2b)$, $f'(2) = 8a(3 - b) = 0$ ⇒ $b = 3$. ($a = 0$ wird verworfen, sonst wäre $f \equiv 0$.)
+2. $\int_0^b 2a(x^3 - bx^2)\,dx = 2a\left[\frac{x^4}{4} - \frac{bx^3}{3}\right]_0^b = -\frac{ab^4}{6} = \frac{27}{2}$ ⇒ mit $b = 3$: $-\frac{81a}{6} = \frac{27}2$ ⇒ $a = -1$.
+3. Wendepunkt: $f''(x) = -12x + 12 = 0$ ⇒ $(1 \mid 4)$.
+
+**Graph zuordnen (Teil a):** $a < 0$ bei Grad 3 heisst links $+\infty$, rechts $-\infty$. Doppelte Nullstelle bei 0 (berührt), einfache bei $b > 0$ (schneidet).
+
+</Box>
+
+<Box typ="beispiel" titel="HS23 A1: p(x) = (a/4)x⁴ + (a/3)x³ − ax² + 7">
+
+- **Horizontale Tangenten:** $p'(x) = ax^3 + ax^2 - 2ax = ax(x^2 + x - 2) = ax(x-1)(x+2) = 0$ ⇒ $x = 0, 1, -2$, **unabhängig von $a$**! Die y-Werte hängen von $a$ ab: $p(0) = 7$, $p(1) = 7 - \frac{5}{12}a$, $p(-2) = 7 - \frac83 a$.
+- **Tangente parallel zu $y = -3x - 7$** bei $x_0 = -1$: $p'(-1) = -a + a + 2a = 2a = -3$ ⇒ $a = -\frac32$.
+
+</Box>
+
+## Muster C: Graphen von p, p′, p″ zuordnen und skizzieren
+
+| Im Graphen von $p$ | im Graphen von $p'$ |
+| --- | --- |
+| Extremum | Nullstelle |
+| steigend / fallend | positiv / negativ |
+| Wendepunkt | Extremum |
+| doppelte Nullstelle (berührt) | ebenfalls Nullstelle |
+| Grad $n$ | Grad $n - 1$ (ein Gipfel weniger) |
+
+**HS24 A1:** $p = (x+2)(x-1)^2$. Daraus $p'(x) = 3x^2 - 3$ ist eine nach oben offene **Parabel** mit Nullstellen $\pm1$ (dort liegen Max $(-1 \mid 4)$ und Min $(1 \mid 0)$ von $p$) und Scheitel bei $0$ (Wendepunkt von $p$). **HS23 A1c:** Den Grad-4-Graph als $p$ erkennen, den Grad-3-Graph als $p'$; $p''$ ist eine Parabel mit Nullstellen bei den Extrema von $p'$.
+
+## Muster D: Tangente
+
+$$
+t(x) = p(x_0) + p'(x_0)(x - x_0)
+$$
+
+- HS24: $p = x^3 - 3x + 2$, $x_0 = 2$: $p(2) = 4$, $p'(2) = 9$ ⇒ $t(x) = 9x - 14$.
+- HS25: $p = -4x^3 + 6x^2$, $W\left(\frac12 \mid 1\right)$: $p'\left(\frac12\right) = -3 + 6 = 3$ ⇒ $t(x) = 1 + 3\left(x - \frac12\right) = 3x - \frac12$.
+
+## Muster E: Fläche zwischen Polynom und x-Achse
+
+- HS23: $\int_{-1}^{2}(x^3 - 3x^2 + 4)\,dx = \left[\frac{x^4}4 - x^3 + 4x\right]_{-1}^2 = 4 - \left(-\frac{11}4\right) = \frac{27}4$. Wegen der **doppelten** Nullstelle bei 2 berührt der Graph nur, es gibt keinen Vorzeichenwechsel und also kein Aufteilen.
+- HS25 A4c: Fläche zwischen $-a$ und $2a$ ist $\frac{27a^4}{4} = 108$ ⇒ $a^4 = 16$ ⇒ $a = 2$.
+
+:::tip[Trick: Skalierung mit dem Parameter]
+Ist das Polynom „homogen“ in $x$ und $a$ (jeder Term hat Gesamtgrad 3, wie $x^3$, $ax^2$, $a^3$), dann ist die Fläche ein Vielfaches von $a^{4}$ (Grad + 1). Damit lässt sich das Ergebnis vorab plausibilisieren: Für $a = 1$ ist die Fläche $\frac{27}{4}$, also allgemein $\frac{27}{4}a^4$.
+:::
+
+## Übungsaufgaben
+
+<Aufgabe nr="P1" titel="Polynom aus Bedingungen" level="mittel">
+
+Ein Polynom 3. Grades hat eine doppelte Nullstelle bei $x = 1$, eine Nullstelle bei $x = -1$ und schneidet die y-Achse bei 2. Bestimme $p(x)$ und $p(2)$.
+
+<Check client:load frage="p(2) =" loesung={[6]} />
+
+<Fragment slot="loesung">
+
+Ansatz $p(x) = a(x-1)^2(x+1)$, $p(0) = a\cdot1\cdot1 = 2$ ⇒ $a = 2$. $p(x) = 2(x-1)^2(x+1)$, $p(2) = 2\cdot1\cdot3 = 6$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P2" titel="Parameter aus Tangentenbedingung" level="mittel">
+
+$p(x) = x^3 + ax^2 - 4$. Für welches $a$ hat $p$ bei $x = 2$ eine waagrechte Tangente? Ist es ein Maximum oder Minimum?
+
+<Check client:load frage="a =" loesung={[-3]} />
+
+<Fragment slot="loesung">
+
+$p'(x) = 3x^2 + 2ax$, $p'(2) = 12 + 4a = 0$ ⇒ $a = -3$. $p''(x) = 6x - 6$, $p''(2) = 6 > 0$ ⇒ **Minimum**. ($p(2) = 8 - 12 - 4 = -8$.)
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P3" titel="Faktorisieren mit Parameter" level="schwer">
+
+Zeige, dass $x = a$ eine Nullstelle von $p(x) = x^3 - 3a^2x + 2a^3$ ist, faktorisiere $p$ vollständig und bestimme die Fläche zwischen Graph und x-Achse für $a = 1$.
+
+<Check client:load frage="A =" loesung={[6.75]} />
+
+<Fragment slot="loesung">
+
+$p(a) = a^3 - 3a^3 + 2a^3 = 0$ ✓. $(x^3 + 0x^2 - 3a^2x + 2a^3) : (x - a) = x^2 + ax - 2a^2 = (x - a)(x + 2a)$. Also $p = (x - a)^2(x + 2a)$.
+
+Für $a = 1$: Nullstellen $-2$ (einfach) und $1$ (doppelt), dazwischen $p \ge 0$. $\int_{-2}^{1}(x^3 - 3x + 2)\,dx = \left[\frac{x^4}{4} - \frac{3x^2}{2} + 2x\right]_{-2}^1 = \frac34 - (-6) = \frac{27}4 = 6.75$.
+
+</Fragment>
+</Aufgabe>

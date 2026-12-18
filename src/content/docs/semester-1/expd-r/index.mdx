@@ -1,0 +1,42 @@
+---
+title: 'R-Praktikum: Übersicht'
+description: Das R-Handwerk für Explorative Datenanalyse – Übersicht über die Praktika 1–12, Prüfungsrelevanz und die wichtigsten Befehle auf einen Blick.
+sidebar:
+  order: 0
+  label: 'Übersicht'
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+:::tip[Prüfungsrelevanz]
+In der Prüfung ist R-Studio offen (leeres Skript, offline). Laut Probeprüfung sind **die Praktikumsaufgaben prüfungsrelevant**, und eine typische R-Aufgabe sieht aus wie Aufgabe 6: Data Frame bauen, Text bereinigen, Typ umwandeln, `merge`, eigene Funktion. Zu **ggplot und R Markdown gibt es keine expliziten Fragen**, diese Seiten sind für die Semesterarbeit gedacht.
+:::
+
+Alle Ausgaben auf diesen Seiten stammen aus echten R-Läufen (R 4.6). Die Seiten sind nach Thema gebündelt, nicht nach Praktikumswoche.
+
+<CardGrid>
+	<LinkCard title="1 · R-Grundlagen" description="RStudio, Skripte, Zuweisung, Funktionen, Hilfe, NA/NaN/Inf, Vektoren, Folgen, Matrizen, Datentypen (P1, P2)" href="/semester-1/expd-r/p01-grundlagen/" />
+	<LinkCard title="2 · Data Frames & Einlesen" description="data.frame, str/head/summary, rda/rds, read.table/csv, Excel, Arbeitsverzeichnis, Indexierung (P2, P3)" href="/semester-1/expd-r/p02-dataframes-einlesen/" />
+	<LinkCard title="3 · Logik, Selektion, Strings" description="Logische Vektoren, which/any/all, Filtern, neue Variablen, paste/grep/sub, Speichern (P4)" href="/semester-1/expd-r/p03-logik-selektion-strings/" />
+	<LinkCard title="4 · Faktoren & Pakete" description="factor, levels, umbenennen/zusammenfassen, ordered, cut, droplevels, Pakete installieren (P5)" href="/semester-1/expd-r/p04-faktoren-pakete/" />
+	<LinkCard title="5 · Base-Grafik" description="barplot, boxplot, mosaicplot, plot() mit col/pch/cex/type/log, legend, points/lines/abline/text, par, speichern (P2, P5–P7)" href="/semester-1/expd-r/p05-base-grafik/" />
+	<LinkCard title="6 · Listen, apply, merge" description="Listen, aggregate, apply-Familie, reshape, merge (P8)" href="/semester-1/expd-r/p08-listen-apply-merge/" />
+	<LinkCard title="7 · R Markdown" description="Chunks, Chunk-Optionen, Inline-Code, YAML, Tabellen, Output (P9)" href="/semester-1/expd-r/p09-r-markdown/" />
+	<LinkCard title="8 · ggplot2" description="Grammar of Graphics, aes, geoms, stat, Skalen, Facetting, Themes, speichern (P10, P11)" href="/semester-1/expd-r/p10-ggplot2/" />
+	<LinkCard title="9 · Funktionen & Datum" description="Eigene Funktionen, Argumente, Error Handling, Date, POSIXct, Formate, rechnen mit Zeit (P12)" href="/semester-1/expd-r/p12-funktionen-datum/" />
+</CardGrid>
+
+## Die 30 wichtigsten Befehle
+
+| Zweck | Befehle |
+| --- | --- |
+| Überblick | `str(d)`, `head(d)`, `summary(d)`, `dim(d)`, `nrow(d)`, `names(d)` |
+| Einlesen | `readRDS()`, `load()`, `read.table(file, header, sep, dec)`, `read.csv()`, `readxl::read_excel()` |
+| Zugriff | `d$x`, `d[zeile, spalte]`, `d[d$x > 3, ]`, `subset(d, x > 3)` |
+| Logik | `==`, `!=`, `&`, `\|`, `!`, `which()`, `any()`, `all()`, `is.na()` |
+| Text | `paste()`, `nchar()`, `grepl()`, `sub()`, `gsub(…, fixed = TRUE)`, `substring()`, `toupper()` |
+| Typen | `as.numeric()`, `as.integer()`, `as.character()`, `factor()`, `as.Date()` |
+| Kennzahlen | `mean`, `median`, `quantile`, `sd`, `var`, `IQR`, `mad`, `cor`, `table`, `prop.table` |
+| Gruppen | `tapply()`, `aggregate()`, `merge()` |
+| Grafik | `barplot`, `hist`, `boxplot`, `plot`, `mosaicplot`, `legend`, `par(mfrow = …)` |
+| Funktion | `f <- function(x, y = 1) { …; return(res) }` |

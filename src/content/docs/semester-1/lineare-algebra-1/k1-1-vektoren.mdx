@@ -1,0 +1,124 @@
+---
+title: 'Kapitel 1.1: Vektoren'
+description: Geometrische Vektoren, spezielle Vektoren, gegenseitige Lage, Addition, Subtraktion, Skalarmultiplikation, Linearkombination, kartesische Komponenten, Betrag und Normierung.
+sidebar:
+  order: 1
+  label: 'K1.1 · Vektoren'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Vektoren2D from '@components/interactive/Vektoren2D.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+**Skalare** (Masse, Temperatur) sind durch eine Zahl bestimmt, **Vektoren** (Kraft, Geschwindigkeit) brauchen zusätzlich **Richtung** und **Orientierung**. Zuerst geometrisch als Pfeile, dann in Komponenten im Koordinatensystem.
+:::
+
+## 1. Geometrische Vektoren
+
+<Box typ="definition" titel="Vektor">
+
+Ein **Vektor** $\vec v$ ist durch **Richtung** (Gerade, auf der der Pfeil liegt), **Orientierung** (Pfeilspitze) und **Betrag** $|\vec v|$ (Länge) festgelegt. Zwei Vektoren sind **gleich**, wenn alle drei übereinstimmen. Wo der Pfeil beginnt, spielt keine Rolle (**freier** Vektor). **Gebundene** Vektoren haben einen festen Anfangspunkt, z. B. der Ortsvektor $\overrightarrow{OP}$ oder $\overrightarrow{AB}$ von $A$ nach $B$.
+
+</Box>
+
+| Begriff | Bedeutung |
+| --- | --- |
+| Nullvektor $\vec 0$ | Betrag 0, keine Richtung |
+| Einheitsvektor $\vec e$ | Betrag 1 |
+| Gegenvektor $-\vec a$ | gleicher Betrag und gleiche Richtung, umgekehrte Orientierung |
+| kollinear | parallel oder antiparallel (gleiche Richtung): $\vec a = \lambda\vec b$ |
+| orthogonal $\vec a \perp \vec b$ | stehen senkrecht aufeinander |
+| komplanar | liegen (verschoben) in einer gemeinsamen Ebene |
+
+## 2. Vektoroperationen
+
+- **Addition** $\vec a + \vec b$: Pfeile aneinanderhängen (oder Parallelogramm-Diagonale). Kommutativ und assoziativ.
+- **Subtraktion** $\vec a - \vec b = \vec a + (-\vec b)$: der Pfeil von der Spitze von $\vec b$ zur Spitze von $\vec a$.
+- **Beziehung von Chasles (Dreiecksregel):** $\overrightarrow{AB} + \overrightarrow{BC} = \overrightarrow{AC}$. Praktisch ist $\overrightarrow{AB} = \overrightarrow{OB} - \overrightarrow{OA}$ („Spitze minus Fuss“).
+- **Skalarmultiplikation** $\lambda\vec a$: Betrag $|\lambda||\vec a|$, für $\lambda < 0$ umgekehrte Orientierung. $\vec a$ und $\lambda\vec a$ sind kollinear.
+
+<Box typ="definition" titel="Linearkombination">
+
+$\lambda_1\vec a_1 + \lambda_2\vec a_2 + \dots + \lambda_n\vec a_n$ mit $\lambda_i \in \mathbb{R}$ heisst **Linearkombination** der Vektoren $\vec a_i$.
+
+</Box>
+
+## 3. Komponentendarstellung
+
+Im kartesischen Koordinatensystem (Rechtssystem) mit den Basisvektoren $\vec e_x, \vec e_y, \vec e_z$:
+
+$$
+\vec a = a_x\vec e_x + a_y\vec e_y + a_z\vec e_z = \begin{pmatrix} a_x\\ a_y\\ a_z\end{pmatrix}, \qquad \overrightarrow{AB} = \begin{pmatrix} b_x - a_x\\ b_y - a_y\\ b_z - a_z\end{pmatrix}
+$$
+
+| Operation | in Komponenten |
+| --- | --- |
+| Gleichheit | alle Komponenten gleich |
+| $\vec a \pm \vec b$ | komponentenweise addieren/subtrahieren |
+| $\lambda\vec a$ | jede Komponente mal $\lambda$ |
+| **Betrag** (Pythagoras) | $\lvert\vec a\rvert = \sqrt{a_x^2 + a_y^2 + a_z^2}$ |
+| **Normierung** | $\vec e_a = \frac{1}{\lvert\vec a\rvert}\vec a$ (Einheitsvektor in Richtung $\vec a$) |
+| Abstand zweier Punkte | $\lvert\overrightarrow{AB}\rvert$ |
+
+<Box typ="beispiel" titel="Betrag und Normierung">
+
+$\vec a = \begin{pmatrix}2\\-1\\2\end{pmatrix}$: $|\vec a| = \sqrt{4+1+4} = 3$, $\vec e_a = \frac13\begin{pmatrix}2\\-1\\2\end{pmatrix}$.
+
+$A = (1; 2; 3)$, $B = (4; 0; 5)$: $\overrightarrow{AB} = \begin{pmatrix}3\\-2\\2\end{pmatrix}$, $|\overrightarrow{AB}| = \sqrt{17} \approx 4.12$.
+
+</Box>
+
+:::tip[Ausklammern]
+Gemeinsame Faktoren herausziehen vereinfacht das Rechnen: $\begin{pmatrix}6\\-3\\9\end{pmatrix} = 3\begin{pmatrix}2\\-1\\3\end{pmatrix}$. Für **Richtungen** (Richtungs- oder Normalenvektoren) darf man den Faktor sogar ganz weglassen.
+:::
+
+## Ausprobieren
+
+<Vektoren2D client:only="react" />
+
+## Aufgaben
+
+<Aufgabe nr="1.1" titel="Rechnen mit Komponenten" level="leicht">
+
+$\vec a = \begin{pmatrix}2\\-1\\2\end{pmatrix}$, $\vec b = \begin{pmatrix}1\\0\\-1\end{pmatrix}$. Berechne $2\vec a - 3\vec b$ und $|\vec b|$.
+
+<Check client:load frage="2\vec a - 3\vec b:\ (x, y, z) =" loesung={[1, -2, 7]} />
+
+<Fragment slot="loesung">
+
+$2\vec a - 3\vec b = \begin{pmatrix}4 - 3\\ -2 - 0\\ 4 + 3\end{pmatrix} = \begin{pmatrix}1\\-2\\7\end{pmatrix}$. $|\vec b| = \sqrt2$.
+
+(Der Check prüft die Zahlenmenge, nicht die Reihenfolge.)
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="1.2" titel="Kollinear?" level="leicht">
+
+Sind $\vec u = \begin{pmatrix}2\\-4\\6\end{pmatrix}$ und $\vec v = \begin{pmatrix}-1\\2\\-3\end{pmatrix}$ kollinear? Und $\vec w = \begin{pmatrix}1\\2\\3\end{pmatrix}$ und $\vec v$?
+
+<Fragment slot="loesung">
+
+$\vec u = -2\vec v$ ⇒ kollinear (antiparallel). Für $\vec w = \lambda\vec v$ müsste $\lambda = -1$ (1. Komponente) und $\lambda = 1$ (2. Komponente) gelten ⇒ **nicht** kollinear.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="1.3" titel="Mittelpunkt und Schwerpunkt" level="mittel">
+
+$A = (1; 2; 0)$, $B = (5; 0; 4)$, $C = (3; 4; 2)$. Bestimme den Mittelpunkt $M$ von $AB$ und den Schwerpunkt $S$ des Dreiecks.
+
+<Fragment slot="loesung">
+
+$\overrightarrow{OM} = \frac12(\overrightarrow{OA} + \overrightarrow{OB}) = (3; 1; 2)$. $\overrightarrow{OS} = \frac13(\overrightarrow{OA} + \overrightarrow{OB} + \overrightarrow{OC}) = (3; 2; 2)$.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Vektor = Richtung + Orientierung + Betrag. $\overrightarrow{AB} = \overrightarrow{OB} - \overrightarrow{OA}$.
+- Kollinear: $\vec a = \lambda\vec b$. Operationen komponentenweise.
+- $|\vec a| = \sqrt{a_x^2 + a_y^2 + a_z^2}$, Einheitsvektor $\vec e_a = \vec a / |\vec a|$.

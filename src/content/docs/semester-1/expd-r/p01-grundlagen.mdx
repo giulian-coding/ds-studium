@@ -1,0 +1,150 @@
+---
+title: 'R 1: Grundlagen'
+description: R und RStudio, Skripte, Zuweisung, Kommentare, Funktionen und Hilfe, besondere Werte (NA, NaN, Inf, NULL), Vektoren, Recycling, Folgen, Matrizen und Datentypen (Praktikum 1 und 2).
+sidebar:
+  order: 1
+  label: '1 · Grundlagen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+Praktikum 1 und der erste Teil von Praktikum 2: mit R rechnen, Objekte anlegen, Vektoren und Matrizen, und die Datentypen, die später für Data Frames wichtig sind.
+:::
+
+## 1. R und RStudio
+
+- **R** ist die Programmiersprache (Open Source, CRAN), **RStudio** die Entwicklungsumgebung (Editor, Konsole, Workspace, Plots/Hilfe).
+- Immer in einem **R-Skript** (`.R`) arbeiten, nicht direkt in der Konsole: Das Skript ist das Logbuch der Analyse und macht sie **reproduzierbar**.
+- **Ctrl + Enter** führt die aktuelle Zeile bzw. Auswahl aus. Ein `+` in der Konsole bedeutet, dass der Befehl unvollständig ist (Klammer vergessen?). **Esc** bricht ab.
+- Den Workspace (`.RData`) **nicht** speichern, lieber das Skript neu laufen lassen.
+- Einstellung *Tools → Global Options → Code → Saving* auf **UTF-8** stellen (wichtig für Umlaute).
+
+## 2. Rechnen, Zuweisen, Funktionen
+
+```r
+5 * (3 + 2)        # 25
+3^4                # 81
+sqrt(4); exp(3); log(100)   # 2, 20.08554, 4.60517 (log = natürlicher Log!)
+7 %/% 2            # 3  ganzzahlige Division
+7 %% 2             # 1  Rest (modulo)
+
+var1 <- 2          # Zuweisung (Alt + -), "=" geht auch, ist aber zweideutig
+var2 <- var1 + 1   # mit Objekten weiterrechnen
+# Kommentar: wird nicht ausgeführt
+
+round(pi, digits = 2)   # Argumente per Name ...
+round(pi, 2)            # ... oder per Position
+?round                  # Hilfe zur Funktion
+```
+
+:::caution[log in R]
+`log(x)` ist der **natürliche** Logarithmus. Für den Zehnerlog `log10(x)`, für den Zweierlog `log2(x)`.
+:::
+
+### Besondere Werte
+
+| Wert | Bedeutung | Beispiel |
+| --- | --- | --- |
+| `Inf`, `-Inf` | ±unendlich | `1/0` gibt `Inf` |
+| `NaN` | nicht definiert | `sqrt(-2)` gibt `NaN` |
+| `NA` | fehlender Wert | `NA + 1` gibt `NA` |
+| `NULL` | leeres Objekt, existiert nicht | |
+
+Mit `NA` rechnen viele Funktionen nicht: `mean(x)` gibt `NA`, deshalb **`mean(x, na.rm = TRUE)`**.
+
+## 3. Vektoren
+
+```r
+vec1 <- c(1, 2, 3)          # c() = combine
+vec2 <- c(4, 5, 6)
+2 * vec1                    # [1] 2 4 6  (elementweise)
+vec2 - vec1                 # [1] 3 3 3
+2:6                         # [1] 2 3 4 5 6
+seq(from = 1, to = 16, by = 3)   # [1]  1  4  7 10 13 16
+rep(7, times = 4)           # [1] 7 7 7 7
+sum(vec2); min(vec2); max(vec2); range(vec2); length(vec2)
+
+s <- c(min(vec2), max(vec2), sum(vec2))
+names(s) <- c("Minimum", "Maximum", "Summe")   # benannte Elemente
+```
+
+:::caution[Recycling]
+Bei ungleich langen Vektoren wiederholt R den kürzeren: `c(7, 8, 9, 10) + c(4, 5, 6)` gibt `11 13 15 14` (mit Warnung). Das ist eine häufige, stille Fehlerquelle.
+:::
+
+## 4. Matrizen
+
+```r
+rbind(vec1, vec2)                    # zeilenweise verbinden
+cbind(vec1, vec2)                    # spaltenweise verbinden
+mat2 <- matrix(1:6, nrow = 2, byrow = TRUE)
+#      [,1] [,2] [,3]
+# [1,]    1    2    3
+# [2,]    4    5    6
+dim(mat2)                            # [1] 2 3  (Zeilen, Spalten)
+colnames(mat2) <- c("S1", "S2", "S3")
+rownames(mat2) <- c("Z1", "Z2")
+2 * mat2; mat2 + mat2                # elementweise
+mat2 %*% t(mat2)                     # Matrixprodukt (Lineare Algebra!)
+```
+
+Eine Matrix enthält nur **einen** Datentyp. Für gemischte Daten gibt es den Data Frame ([R 2](/semester-1/expd-r/p02-dataframes-einlesen/)).
+
+## 5. Datentypen
+
+| Typ | `mode()` / `typeof()` | Beispiel | statistisch |
+| --- | --- | --- | --- |
+| Gleitkommazahl | `numeric` / `double` | `3.5`, `5` | stetig |
+| ganze Zahl | `numeric` / `integer` | `5L` | diskret |
+| Zeichenkette | `character` | `"Urs"` | nominal (Text) |
+| Wahrheitswert | `logical` | `TRUE`, `FALSE`, `NA` | (ja/nein) |
+| Faktor | `factor` (intern `integer`) | `factor(c("rot", "blau"))` | nominal/ordinal |
+
+```r
+typeof(5); typeof(5L)            # "double" "integer"
+farben <- factor(c("rot", "blau", "gelb", "rot"))
+farben                           # Levels: blau gelb rot  (alphabetisch!)
+as.integer(farben)               # [1] 3 1 2 3  (interne Codes)
+as.numeric("3.5")                # 3.5
+as.character(farben)             # zurück zu Text
+```
+
+Mehr zu Faktoren auf [R 4](/semester-1/expd-r/p04-faktoren-pakete/).
+
+## Aufgaben
+
+<Aufgabe nr="R1.1" titel="Vektor-Rechnungen" level="leicht">
+
+Erzeuge den Vektor aller geraden Zahlen von 2 bis 20, berechne seine Summe und seinen Mittelwert, und gib jedes dritte Element aus.
+
+<Fragment slot="loesung">
+
+```r
+g <- seq(2, 20, by = 2)    # 2 4 6 ... 20
+sum(g)                     # 110
+mean(g)                    # 11
+g[seq(1, length(g), by = 3)]   # 2 8 14 20
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="R1.2" titel="NA-Falle" level="leicht">
+
+`x <- c(4, NA, 7, 1)`. Was geben `mean(x)`, `mean(x, na.rm = TRUE)` und `sum(is.na(x))` aus?
+
+<Fragment slot="loesung">
+
+`NA`, `4`, `1`. Mit `is.na()` zählt man fehlende Werte (TRUE zählt als 1).
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Skript statt Konsole, Ctrl + Enter, `<-` zum Zuweisen, `#` für Kommentare, `?funktion` für die Hilfe.
+- `NA` (fehlt) braucht `na.rm = TRUE`. `NaN`, `Inf`, `NULL` kennen.
+- Vektoren mit `c()`, `:`, `seq()`, `rep()`; Rechnungen elementweise; Vorsicht beim Recycling.
+- Matrizen: `matrix()`, `rbind`, `cbind`, `dim`, ein Datentyp. Typen: double, integer, character, logical, factor.

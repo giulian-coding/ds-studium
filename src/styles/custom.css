@@ -1,0 +1,98 @@
+/* ---------- Grundfarben ---------- */
+:root {
+	--sl-color-accent-low: #1d2a4d;
+	--sl-color-accent: #4f7cff;
+	--sl-color-accent-high: #c9d6ff;
+	--box-def: #4f7cff;
+	--box-satz: #a66bff;
+	--box-bsp: #2fb38a;
+	--box-aufgabe: #f0a030;
+}
+:root[data-theme='light'] {
+	--sl-color-accent-low: #dde6ff;
+	--sl-color-accent: #2f5be0;
+	--sl-color-accent-high: #16295e;
+}
+
+/* ---------- Formeln ---------- */
+.katex { font-size: 1.08em; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
+
+/* ---------- Boxen: Definition / Satz / Beispiel / Bemerkung ---------- */
+.box {
+	border: 1px solid var(--sl-color-gray-5);
+	border-left: 4px solid var(--box-color);
+	border-radius: 0.5rem;
+	padding: 0.9rem 1.1rem;
+	background: color-mix(in srgb, var(--box-color) 7%, transparent);
+}
+.box > .box-title {
+	font-weight: 700;
+	font-size: 0.8rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--box-color);
+	margin: 0 0 0.35rem;
+}
+.box > .box-title span { text-transform: none; letter-spacing: 0; color: var(--sl-color-white); font-weight: 600; font-size: 0.95rem; margin-left: 0.4rem; }
+.box > :not(.box-title):first-of-type { margin-top: 0; }
+
+/* ---------- Aufgaben ---------- */
+.aufgabe {
+	--box-color: var(--box-aufgabe);
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.6rem;
+	padding: 1rem 1.15rem;
+}
+.aufgabe-head { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.4rem; }
+.aufgabe-nr {
+	font-weight: 700; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase;
+	color: var(--box-aufgabe);
+}
+.aufgabe-titel { font-weight: 600; }
+.aufgabe-level { margin-left: auto; font-size: 0.75rem; color: var(--sl-color-gray-3); }
+.aufgabe details {
+	margin-top: 0.6rem;
+	border-top: 1px dashed var(--sl-color-gray-5);
+	padding-top: 0.5rem;
+}
+.aufgabe summary { cursor: pointer; font-weight: 600; color: var(--sl-color-accent-high); }
+.aufgabe details[open] summary { margin-bottom: 0.4rem; }
+
+/* ---------- Interaktive Widgets ---------- */
+.widget {
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.6rem;
+	overflow: hidden;
+	background: var(--sl-color-bg-nav);
+}
+.widget-body { padding: 0.8rem 1rem; display: grid; gap: 0.6rem; }
+.widget-row { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; }
+.widget label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+.widget input[type='range'] { width: 9rem; accent-color: var(--sl-color-accent); }
+.widget select, .widget input[type='text'] {
+	background: var(--sl-color-bg); color: var(--sl-color-white);
+	border: 1px solid var(--sl-color-gray-5); border-radius: 0.35rem; padding: 0.25rem 0.5rem;
+}
+.widget button {
+	background: var(--sl-color-accent); color: #fff; border: 0; border-radius: 0.35rem;
+	padding: 0.35rem 0.8rem; cursor: pointer; font-weight: 600;
+}
+.widget button.ghost { background: transparent; color: var(--sl-color-accent-high); border: 1px solid var(--sl-color-gray-5); }
+.widget button:disabled { opacity: 0.4; cursor: default; }
+.widget .mono { font-variant-numeric: tabular-nums; min-width: 2.6rem; display: inline-block; }
+.widget .hint { font-size: 0.82rem; color: var(--sl-color-gray-3); }
+.feedback-ok { color: #2fb38a; font-weight: 600; }
+.feedback-no { color: #e5534b; font-weight: 600; }
+/* ---------- Mafs an Starlight-Theme anpassen (hell/dunkel) ---------- */
+.widget .MafsView {
+	--mafs-bg: var(--sl-color-bg);
+	--mafs-fg: var(--sl-color-white);
+	--mafs-origin-color: var(--sl-color-gray-2);
+	--mafs-line-color: var(--sl-color-gray-5);
+	--grid-line-subdivision-color: color-mix(in srgb, var(--sl-color-gray-5) 45%, transparent);
+	--mafs-blue: #4f7cff;
+	--mafs-orange: #f0a030;
+	border-bottom: 1px solid var(--sl-color-gray-5);
+}
+.widget .MafsView text { font-size: 13px; paint-order: stroke; stroke: var(--sl-color-bg); stroke-width: 3px; }

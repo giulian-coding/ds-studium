@@ -1,0 +1,154 @@
+---
+title: 'Woche 6: Monotonie und Beschränktheit'
+description: Beschränkte Folgen (Schranken, Supremum, Infimum), monotone Folgen, Nachweis mit Differenz oder Quotient, Monotoniekriterium für Konvergenz.
+sidebar:
+  order: 6
+  label: 'W6 · Monotonie & Beschränktheit'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Konvergenz mit der ε-Definition zu beweisen ist mühsam, und man braucht schon eine Vermutung für den Grenzwert. Das **Monotoniekriterium** liefert Konvergenz ohne Kandidaten: Eine Folge, die immer wächst, aber nie über eine Schranke kommt, muss konvergieren.
+:::
+
+## 1. Beschränkte Folgen
+
+<Box typ="definition" titel="Schranken">
+
+- $(a_n)$ heisst **nach oben beschränkt**, falls es ein $M \in \mathbb{R}$ gibt mit $a_n \le M$ für alle $n$. $M$ ist eine **obere Schranke**, die kleinste obere Schranke heisst **Supremum**.
+- **Nach unten beschränkt**: $a_n \ge M$ für alle $n$. Die grösste untere Schranke heisst **Infimum**.
+- **Beschränkt**: Es gibt ein $C$ mit $|a_n| \le C$ für alle $n$.
+
+</Box>
+
+<Box typ="satz" titel="Konvergent ⇒ beschränkt">
+
+Jede konvergente Folge ist beschränkt. Umgekehrt gilt: **unbeschränkte Folgen sind immer divergent.** (Die Umkehrung des Satzes ist falsch: $(-1)^n$ ist beschränkt, aber divergent.)
+
+</Box>
+
+<Box typ="beispiel" titel="Beschränktheit zeigen">
+
+- $a_n = \frac1n$: alle $a_n \in\, ]0, 1]$. Supremum $1$ (wird angenommen), Infimum $0$ (wird nicht angenommen).
+- $a_n = \frac{2n+1}{n+2} = \frac{2n+1}{2n+4}\cdot 2 < 2$. Obere Schranke 2.
+- $a_n = \frac{n^2-1}{n^2+1}$: Zähler $\ge 0$, also $a_n \ge 0$, und $\frac{n^2-1}{n^2+1} < \frac{n^2}{n^2} = 1$. Also $|a_n| < 1$.
+
+</Box>
+
+:::tip[Trick: Bruch vergrössern/verkleinern]
+Für eine **obere** Schranke den Zähler vergrössern oder den Nenner verkleinern, für eine **untere** umgekehrt. Oder eine Polynomdivision machen: $\frac{2n+1}{n+2} = 2 - \frac{3}{n+2} < 2$.
+:::
+
+## 2. Monotone Folgen
+
+<Box typ="definition" titel="Monotonie">
+
+$(a_n)$ heisst **monoton wachsend**, falls $a_{n+1} \ge a_n$ für alle $n$, und **monoton fallend**, falls $a_{n+1} \le a_n$. Mit $>$ bzw. $<$ heisst sie **streng** monoton.
+
+</Box>
+
+**Zwei Strategien zum Nachweis:**
+
+| Strategie | wachsend, falls … | geeignet für |
+| --- | --- | --- |
+| Differenz | $a_{n+1} - a_n \ge 0$ | Brüche, Summen |
+| Quotient (nur für $a_n > 0$) | $\dfrac{a_{n+1}}{a_n} \ge 1$ | Produkte, Potenzen, Fakultäten |
+
+<Box typ="beispiel" titel="(2n+1)/(n+2) ist streng monoton wachsend">
+
+$$
+a_{n+1} - a_n = \frac{2n+3}{n+3} - \frac{2n+1}{n+2} = \frac{(2n+3)(n+2) - (2n+1)(n+3)}{(n+3)(n+2)} = \frac{3}{(n+3)(n+2)} > 0
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="1/n ist streng monoton fallend">
+
+$\dfrac{a_{n+1}}{a_n} = \dfrac{n}{n+1} < 1$, oder mit der Differenz: $\frac1{n+1} - \frac1n = \frac{-1}{n(n+1)} < 0$.
+
+</Box>
+
+## 3. Monotoniekriterium
+
+<Box typ="satz" titel="Monotoniekriterium">
+
+$$
+(a_n) \text{ monoton und beschränkt} \;\Rightarrow\; (a_n) \text{ konvergent}
+$$
+
+- monoton **wachsend** und nach **oben** beschränkt ⇒ konvergent (gegen das Supremum)
+- monoton **fallend** und nach **unten** beschränkt ⇒ konvergent (gegen das Infimum)
+
+</Box>
+
+<Box typ="beispiel" titel="Anwendung">
+
+$\frac{2n+1}{n+2}$ ist wachsend und durch 2 beschränkt, also konvergent. Den Grenzwert berechnet man dann mit den Grenzwertsätzen (Woche 7): $\lim \frac{2 + 1/n}{1 + 2/n} = 2$.
+
+</Box>
+
+:::note[Wozu?]
+Mit dem Monotoniekriterium beweisen wir in Woche 7, dass die Euler-Folge $\left(1 + \frac1n\right)^n$ konvergiert, **ohne** ihren Grenzwert zu kennen. Den Grenzwert nennen wir dann einfach $e$.
+:::
+
+<Box typ="beispiel" titel="Rekursive Folge (Zusatz)">
+
+$a_0 = 0$, $a_{n+1} = \sqrt{2 + a_n}$: $0,\ 1.414,\ 1.848,\ 1.962,\ \dots$ Man zeigt (per Induktion), dass die Folge wächst und $a_n < 2$ bleibt, also konvergiert sie. Den Grenzwert $a$ findet man über den **Fixpunkt**: $a = \sqrt{2 + a} \Rightarrow a^2 - a - 2 = 0 \Rightarrow a = 2$.
+
+</Box>
+
+## Aufgaben
+
+<Aufgabe nr="6.1" titel="Monotonie und Schranke" level="mittel">
+
+Zeige, dass $a_n = \frac{3n+2}{n+1}$, $n \in \mathbb{N}_0$, streng monoton wachsend und nach oben beschränkt ist. Wie lautet der Grenzwert?
+
+<Check client:load frage="\lim a_n =" loesung={[3]} />
+
+<Fragment slot="loesung">
+
+**Monotonie:**
+
+$$
+a_{n+1} - a_n = \frac{3n+5}{n+2} - \frac{3n+2}{n+1} = \frac{(3n+5)(n+1) - (3n+2)(n+2)}{(n+1)(n+2)} = \frac{(3n^2 + 8n + 5) - (3n^2 + 8n + 4)}{(n+1)(n+2)} = \frac{1}{(n+1)(n+2)} > 0
+$$
+
+**Schranke:** $a_n = 3 - \frac{1}{n+1} < 3$. Nach dem Monotoniekriterium ist die Folge konvergent, und $\lim a_n = 3$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="6.2" titel="Quotientenkriterium für Monotonie" level="mittel">
+
+Ist $a_n = \frac{2^n}{n!}$ (für $n \ge 1$) ab einem Index monoton fallend? Ist sie beschränkt?
+
+<Fragment slot="loesung">
+
+$\frac{a_{n+1}}{a_n} = \frac{2^{n+1}}{(n+1)!}\cdot\frac{n!}{2^n} = \frac{2}{n+1}$. Für $n \ge 1$ ist das $\le 1$ (bei $n = 1$ genau 1), also ist die Folge ab $n = 1$ monoton fallend. Alle Glieder sind positiv, also ist sie nach unten durch 0 beschränkt ⇒ konvergent (der Grenzwert ist 0).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="6.3" titel="Richtig oder falsch?" level="leicht">
+
+1. Jede beschränkte Folge konvergiert.
+2. Jede monoton wachsende Folge divergiert.
+3. Eine unbeschränkte Folge kann nicht konvergieren.
+
+<Fragment slot="loesung">
+
+1. **Falsch:** $(-1)^n$ ist beschränkt, aber divergent. Es braucht zusätzlich Monotonie.
+2. **Falsch:** $1 - \frac1n$ wächst und konvergiert gegen 1.
+3. **Richtig:** konvergent ⇒ beschränkt, also unbeschränkt ⇒ divergent.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Beschränkt:** $|a_n| \le C$. Konvergent ⇒ beschränkt, unbeschränkt ⇒ divergent.
+- **Monotonie** nachweisen: $a_{n+1} - a_n \gtrless 0$ oder $\frac{a_{n+1}}{a_n} \gtrless 1$ (bei positiven Gliedern).
+- **Monotoniekriterium:** monoton + beschränkt ⇒ konvergent.

@@ -1,0 +1,166 @@
+---
+title: 'Woche 13: Newton-Verfahren, Extremalprobleme, Kurvendiskussion'
+description: Newton-Verfahren zur Nullstellenberechnung, Vorgehen bei Extremalproblemen (Bierdose), vollständige Kurvendiskussion mit hinreichenden Kriterien.
+sidebar:
+  order: 13
+  label: 'W13 · Newton & Extremalprobleme'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Newton from '@components/interactive/Newton.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Alles zusammen anwenden: Gleichungen **numerisch** lösen (Newton), Grössen **optimieren** (Extremalprobleme) und Funktionen **vollständig untersuchen**. Newton und Extremalprobleme kamen in **jeder** Semesterendprüfung HS22–HS25 vor.
+:::
+
+## 1. Newton-Verfahren
+
+<Box typ="satz" titel="Newton-Verfahren">
+
+$$
+x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}
+$$
+
+Geometrisch: Die Tangente in $(x_n, f(x_n))$ schneidet die x-Achse bei $x_{n+1}$.
+
+</Box>
+
+**Gleichung → Nullstellenproblem:** Alles auf eine Seite bringen. Zum Beispiel wird $\sin x = x\ln x$ zu $h(x) = \sin x - x\ln x = 0$, und $\ln x = 2 - x$ zu $h(x) = \ln x + x - 2 = 0$.
+
+<Newton client:only="react" start="hs25" />
+
+<Box typ="beispiel" titel="SEP HS25: ln(x) = 2 − x, zwei Schritte ab x₀ = 1">
+
+$h(x) = \ln x + x - 2$, $h'(x) = \frac1x + 1$.
+
+- $x_1 = 1 - \frac{h(1)}{h'(1)} = 1 - \frac{0 + 1 - 2}{2} = \frac32$
+- $x_2 = \frac32 - \frac{\ln\frac32 + \frac32 - 2}{\frac23 + 1} = \frac32 - \frac35\left(\ln\frac32 - \frac12\right) \approx 1.55672$
+
+</Box>
+
+:::tip[Prüfungstipps Newton]
+- **Formel hinschreiben**, $f'$ angeben, dann einsetzen (je ein Punkt!).
+- Taschenrechner auf **RAD**.
+- Mindestens 5 Nachkommastellen notieren, Zwischenergebnisse nicht zu früh runden.
+- Exakte Zwischenwerte (z. B. $x_1 = \frac32$) als Bruch behalten.
+:::
+
+:::caution[Wann Newton scheitert]
+Bei $f'(x_n) \approx 0$ (waagrechte Tangente) springt das Verfahren weit weg oder bricht ab. Probiere im Widget beim HS23-Beispiel einen Startwert nahe bei 0.
+:::
+
+## 2. Extremalprobleme
+
+**Vorgehen:**
+
+1. **Skizze** (bei Geometrie) und Variablen benennen.
+2. **Zielfunktion** aufstellen: die Grösse, die maximal oder minimal werden soll.
+3. **Nebenbedingung** nutzen, um auf **eine** Variable zu reduzieren (z. B. das Volumen ist fix ⇒ $h$ durch $r$ ausdrücken).
+4. **Definitionsbereich** angeben (z. B. $r > 0$, $0 \le x \le \sqrt2$).
+5. Ableiten, $f'(x) = 0$ lösen.
+6. **Begründen**, dass es ein Max/Min ist: $f''$, Vorzeichenwechsel von $f'$ oder Randwerte bzw. Skizze.
+7. Nach der **gefragten** Grösse antworten (oft auch der Funktionswert).
+
+<Box typ="beispiel" titel="Bierdose (Folien W13)">
+
+Dose: $r = 3.4$ cm, $H = 16.8$ cm, leer $m_D = 16$ g. Bier bis Höhe $h$, Dichte 1 g/cm³. Wann liegt der Schwerpunkt am tiefsten?
+
+**Zielfunktion** (Schwerpunkthöhe als gewichtetes Mittel):
+
+$$
+s(h) = \frac{m_D\cdot\frac H2 + \rho\pi r^2 h\cdot\frac h2}{m_D + \rho\pi r^2 h}, \qquad 0 \le h \le H
+$$
+
+$s'(h) = 0$ führt auf $s(h) = h$, also liegt der Schwerpunkt **genau auf der Bieroberfläche**. Mit $A = \pi r^2 = 36.32$ cm²: $\frac A2 h^2 + m_D h - m_D\frac H2 = 0$ ⇒ $h \approx 2.32$ cm.
+
+</Box>
+
+## 3. Kurvendiskussion
+
+**Checkliste:**
+
+- Definitionsbereich, Wertebereich
+- Symmetrie (gerade/ungerade)
+- Schnittpunkte mit den Achsen (Nullstellen, $f(0)$)
+- Verhalten für $x \to \pm\infty$ (Asymptoten)
+- Definitionslücken (hebbar oder Pol)
+- Extrema, Wendepunkte
+- Skizze
+
+<Box typ="satz" titel="Kriterien">
+
+| | notwendig | hinreichend |
+| --- | --- | --- |
+| lokales Max/Min | $f'(x_0) = 0$ | $f''(x_0) < 0$: Max, $f''(x_0) > 0$: Min |
+| Wendepunkt | $f''(x_0) = 0$ | $f'''(x_0) \ne 0$ |
+| Sattelpunkt | Wendepunkt mit $f'(x_0) = 0$ | |
+
+Ist $f''(x_0) = 0$, entscheidet der **Vorzeichenwechsel** von $f'$: $+ \to -$ Max, $- \to +$ Min, kein Wechsel Sattel.
+
+</Box>
+
+<Box typ="beispiel" titel="f(x) = (x³ − 3x² + 3x − 1)/(x² + 2x + 1) = (x − 1)³/(x + 1)²">
+
+- $D = \mathbb{R}\setminus\{-1\}$. Doppelter Pol bei $-1$, beide Äste $\to -\infty$.
+- Nullstelle $x = 1$ (dreifach), $f(0) = -1$.
+- Asymptote $y = x - 5$ (Polynomdivision, Rest $\frac{12x+4}{(x+1)^2}$).
+- $f'(x) = \frac{(x-1)^2(x+5)}{(x+1)^3}$: Sattelpunkt $(1, 0)$, Maximum $(-5, -13.5)$.
+
+</Box>
+
+## Aufgaben (Prüfungsniveau)
+
+<Aufgabe nr="13.1" titel="SEP HS23: Newton" level="mittel">
+
+$f(x) = 2e^{-0.5x^2} - 1$, ein Newton-Schritt ab $x_0 = 1$.
+
+<Check client:load frage="x_1 =" loesung={[1.1756394]} toleranz={0.0001} />
+
+<Fragment slot="loesung">
+
+$f'(x) = 2e^{-0.5x^2}\cdot(-x) = -2xe^{-0.5x^2}$.
+
+$x_1 = 1 - \frac{2e^{-0.5} - 1}{-2e^{-0.5}} = 1 + 1 - \frac{1}{2e^{-0.5}} = 2 - \frac{\sqrt e}{2} \approx 1.1756$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="13.2" titel="SEP HS25: Reservoir mit minimalen Kosten" level="schwer">
+
+Zylindrisches, oben offenes Reservoir mit $V = 300$ m³. Boden 500 CHF/m², Wand 800 CHF/m². Welche $r$ und $h$ minimieren die Kosten?
+
+<Check client:load frage="r =" loesung={[5.3459]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+- Ziel: $K = 500\pi r^2 + 800\cdot 2\pi r h$ (offen ⇒ nur **ein** Boden).
+- Nebenbedingung: $\pi r^2 h = 300$ ⇒ $h = \frac{300}{\pi r^2}$.
+- Einsetzen: $K(r) = 500\pi r^2 + \frac{480\,000}{r}$, $r > 0$.
+- $K'(r) = 1000\pi r - \frac{480\,000}{r^2} = 0$ ⇒ $r^3 = \frac{480}{\pi}$ ⇒ $r \approx 5.346$ m, $h = \frac{300}{\pi r^2} \approx 3.341$ m.
+- $K''(r) = 1000\pi + \frac{960\,000}{r^3} > 0$ ⇒ Minimum.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="13.3" titel="Rechteck unter Parabel" level="mittel">
+
+Ein Rechteck mit zwei Ecken auf der x-Achse und zwei auf der Parabel $y = 4 - x^2$ (symmetrisch). Wie gross ist die maximale Fläche?
+
+<Check client:load frage="A_{\max} =" loesung={[6.1584029]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+Ecke bei $x > 0$: Breite $2x$, Höhe $4 - x^2$. $A(x) = 2x(4 - x^2) = 8x - 2x^3$, $0 < x < 2$.
+
+$A'(x) = 8 - 6x^2 = 0$ ⇒ $x = \frac{2}{\sqrt3}$. $A'' = -12x < 0$ ⇒ Maximum. $A_{\max} = 2\cdot\frac{2}{\sqrt3}\left(4 - \frac43\right) = \frac{32}{3\sqrt3} \approx 6.158$.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Newton:** $x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$. Gleichung zuerst auf die Form $h(x) = 0$ bringen, RAD, genug Stellen.
+- **Extremalproblem:** Zielfunktion → Nebenbedingung einsetzen → ableiten → $= 0$ → Max/Min begründen.
+- **Kurvendiskussion:** D, Symmetrie, Nullstellen, Asymptoten/Pole, Extrema ($f' = 0$, $f''$), Wendepunkte ($f'' = 0$), Skizze.

@@ -1,0 +1,177 @@
+---
+title: 'Woche 12–13: Hauptkomponentenanalyse (PCA)'
+description: Idee der PCA, Rotation und Varianz, Ladungen, Kovarianzmatrix, Skalierung, erklärte Varianz, 80-%-Regel, Scree-Plot, Score-, Loading-Plot und Biplot, PCA in R.
+sidebar:
+  order: 12
+  label: 'W12–13 · PCA'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import PCARotation from '@components/interactive/PCARotation.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Hochdimensionale Daten (Whisky: 12 Aromen, MNIST: 784 Pixel) sind schwer darzustellen und zu analysieren. Die **Hauptkomponentenanalyse** dreht das Koordinatensystem so, dass die ersten Achsen möglichst viel Streuung erklären. Dann behält man nur diese wenigen Achsen.
+:::
+
+## 1. Idee
+
+**Hauptidee:** Finde die Achsen, welche die Daten am besten erklären, und verwende nur ein paar davon. „Am besten erklären“ heisst: die Achsen so drehen, dass möglichst **wenig Information verloren** geht. Das ist gleichbedeutend damit, die Richtung mit der **grössten Varianz** zu finden.
+
+Technisch ist jede neue Achse eine **Linearkombination** der Originalvariablen: $z = a_1 \cdot \text{Var}_1 + a_2 \cdot \text{Var}_2 + \dots$
+
+<PCARotation client:only="react" />
+
+Im Vorlesungsbeispiel (5 zentrierte Punkte) hat die x-Achse die Varianz 4.375, nach 15° Drehung 3.166, und das Maximum 5.350 liegt bei ca. 154° bzw. 334°.
+
+<Box typ="definition" titel="Schritte der PCA (Hauptachsentransformation)">
+
+1. Koordinatensystem in den **Schwerpunkt** der Daten verschieben (zentrieren).
+2. **PC1** = Linearkombination der Variablen mit **maximaler Varianz**.
+3. Jede weitere PC steht **senkrecht** auf den vorherigen und maximiert die **Restvarianz**.
+
+</Box>
+
+## 2. Mathematik (Überblick)
+
+- Die Rotation ist eine Multiplikation der Datenmatrix $X$ mit einer **Rotationsmatrix** $A$: $Z = XA$.
+- **Kovarianzmatrix** $\operatorname{Cov}(X)$: auf der Diagonalen die Varianzen, ausserhalb die Kovarianzen. Werte $\neq 0$ ausserhalb der Diagonalen bedeuten korrelierte, teilweise **redundante** Variablen.
+- Die PCA dreht so, dass $\operatorname{Cov}(Z)$ **diagonal** wird (Eigenvektoren, Lineare Algebra). **Ergebnis:** Aus korrelierten Variablen werden **unkorrelierte Hauptkomponenten**.
+
+<Box typ="definition" titel="Rotationsmatrix (Ladungen, Loadings)">
+
+`res$rotation`: Spalte $j$ enthält die Gewichte der Originalvariablen für PC$j$. Der **Absolutbetrag** einer Ladung gibt an, wie wichtig die Variable für diese PC ist.
+
+Beispiel: PC1 $= 0.899\cdot x_1 + 0.438 \cdot x_2$, also hat Variable 1 mehr Gewicht.
+
+</Box>
+
+```r
+res <- prcomp(X, scale = FALSE)
+res$rotation      # Ladungen (Rotationsmatrix)
+res$x             # neue Koordinaten (Scores)
+res$sdev^2        # Varianzen der PCs
+summary(res)      # Standardabweichung, Proportion of Variance, Cumulative Proportion
+```
+
+## 3. Skalierung
+
+Ohne Skalierung bestimmt die Variable mit der **grössten Varianz** die erste Hauptkomponente. Beispiel: Umsatz (Mio.) und Werbung (Mio.) ergeben PC1 ≈ Umsatz (Ladung 0.995). Rechnet man Werbung in CHF, ist PC1 plötzlich ≈ Werbung. Mit `scale = TRUE` (Standardisierung) erhalten beide das gleiche Gewicht (Ladungen 0.707 und 0.707).
+
+:::tip[Faustregel Skalierung]
+**Skalieren** (`scale = TRUE`), wenn die Variablen **verschiedene Einheiten** haben oder alle **gleich gewichtet** werden sollen. **Nicht skalieren**, wenn alle die gleiche Einheit haben und vergleichbar sind. **Im Zweifel standardisieren.**
+:::
+
+## 4. Dimensionsreduktion: Wie viele PCs?
+
+Die Rotation verändert die **Totalvarianz nicht**:
+
+$$
+\text{Var}_\text{total} = \sum_{j=1}^p \operatorname{Var}(X_j) = \sum_{j=1}^p \operatorname{Var}(Z_j)
+$$
+
+<Box typ="definition" titel="Erklärter Varianzanteil">
+
+$$
+p_k = \frac{\sum_{j=1}^k \operatorname{Var}(Z_j)}{\text{Var}_\text{total}} \in [0, 1]
+$$
+
+</Box>
+
+<Box typ="satz" titel="Zwei Kriterien">
+
+1. **80-%-Regel:** $k$ so wählen, dass ca. **80 %** der Totalvarianz erklärt werden (`Cumulative Proportion` in `summary`).
+2. **Scree-Plot** (`screeplot(pca)`): Varianzen absteigend plotten. Die PCs nach dem **Knick** („Geröll“) tragen wenig bei.
+
+</Box>
+
+<Box typ="beispiel" titel="Whisky (12 Variablen)">
+
+`prcomp(Whisky)$sdev` = 1.536, 1.227, 0.865, … Quadriert und durch die Summe geteilt: PC1 30.1 %, PC2 19.2 %, kumuliert 49.3 %, 58.9 %, 67.1 %, 74.4 %, **80.4 % (k = 6)**. Mit der 80-%-Regel braucht man also 6 Komponenten, die Information ist hier wenig konzentriert.
+
+</Box>
+
+## 5. Interpretation
+
+| Plot | Zeigt | R |
+| --- | --- | --- |
+| **Score-Plot** | Beobachtungen in PC1/PC2. Nahe Punkte = ähnliche Beobachtungen, Gruppen und Ausreisser werden sichtbar | `plot(PC2 ~ PC1, data = pca$x)`, `autoplot(pca)` |
+| **Loading-Plot** | Variablen als Pfeile | `factoextra::fviz_pca_var(pca)` |
+| **Biplot** | Score- und Loading-Plot überlagert | `biplot(pca)`, `autoplot(pca, loadings = TRUE, loadings.label = TRUE)` |
+
+<Box typ="satz" titel="Pfeile im Loading-Plot / Biplot lesen">
+
+- **Pfeillänge** ~ Varianz der Variable in dieser Projektion (skaliert: alle gleich lang im vollen Raum). **Kurze Pfeile** heissen, dass die Variable in PC1/PC2 **schlecht abgebildet** ist.
+- **Winkel Pfeil–Achse:** Ein kleiner Winkel heisst, dass die Variable viel zu dieser PC beiträgt.
+- **Winkel zwischen Pfeilen:** Ein kleiner Winkel bedeutet **starke positive Korrelation**, 90° **unkorreliert**, 180° **negativ korreliert**.
+
+</Box>
+
+<Box typ="beispiel" titel="Zehnkampf">
+
+`pca$rotation[, 1:2]`: Laufdisziplinen (m100, m400, Hürden) laden **positiv** auf PC1, Weit- und Hochsprung **negativ**. Weil kurze Laufzeiten gut sind, sind Laufen und Springen eigentlich **positiv** korreliert. Hohe PC1-Werte bedeuten also langsames Laufen **und** kurzes Springen: PC1 ist eine Achse „Sprint-/Sprungschwäche“, gute Athleten liegen links. Die Wurfdisziplinen (Kugel, Diskus, Speer) laden stark auf **PC2** (≈ −0.5), PC2 ist also die Wurfkraft.
+
+</Box>
+
+## 6. Vor- und Nachteile
+
+| Vorteile | Nachteile |
+| --- | --- |
+| Dimensionsreduktion und Visualisierung | Ergebnis hängt von der **Skalierung** ab |
+| Strukturen und Ausreisser entdecken | Interpretation der PCs ist nicht immer klar |
+| PCs als Input für weitere Analysen (ML) | Anzahl PCs ist nicht eindeutig |
+| besonders nützlich bei **stark korrelierten** Variablen | |
+
+In R: `prcomp` (numerisch stabiler, bevorzugt) und `princomp`.
+
+## Aufgaben
+
+<Aufgabe nr="12.1" titel="Erklärte Varianz" level="mittel">
+
+Eine PCA auf 4 standardisierten Variablen liefert `sdev = 1.6, 1.0, 0.6, 0.283`. Wie viel Varianz erklärt PC1? Wie viele PCs braucht man nach der 80-%-Regel?
+
+<Check client:load frage="\text{Anteil PC1} =" loesung={[0.64]} />
+
+<Fragment slot="hinweis">
+
+Varianzen sind die quadrierten sdev. Bei 4 standardisierten Variablen ist $\text{Var}_\text{total} = 4$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+Varianzen: $2.56, 1.00, 0.36, 0.08$, Summe $4$ (= Anzahl standardisierter Variablen ✓). PC1: $2.56/4 = 0.64 = 64\,\%$. Kumuliert: PC1 + PC2 $= 3.56/4 = 89\,\%$ ⇒ **2 PCs** reichen.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="12.2" titel="Skalieren oder nicht?" level="leicht">
+
+(a) Körpergrösse [cm], Gewicht [kg], Schuhgrösse. (b) Prozentuale Ja-Anteile von Kantonen bei 20 Abstimmungen. (c) Ausgaben in CHF für 8 Warengruppen.
+
+<Fragment slot="loesung">
+
+(a) **Skalieren:** verschiedene Einheiten. (b) Gleiche Einheit (%), vergleichbar ⇒ **nicht** zwingend. Wenn jede Abstimmung gleich zählen soll, skalieren. (c) Gleiche Einheit, aber sehr unterschiedliche Grössenordnungen (Miete vs. Zeitungen). Ohne Skalierung dominieren die teuren Gruppen, deshalb meist **skalieren**.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="12.3" titel="Biplot lesen" level="mittel">
+
+Im Biplot zeigen die Pfeile von „Smoky“ und „Medicinal“ fast in dieselbe Richtung, „Floral“ zeigt genau entgegengesetzt, und „Tobacco“ ist sehr kurz. Was schliesst du?
+
+<Fragment slot="loesung">
+
+Smoky und Medicinal sind **stark positiv korreliert** (rauchige Whiskys sind auch medizinisch, z. B. Islay). Floral ist mit beiden **negativ** korreliert. Tobacco ist in der Ebene PC1/PC2 **schlecht abgebildet** (kurzer Pfeil), seine Varianz steckt in anderen PCs.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- PCA = **Drehung** der zentrierten Daten, sodass die PCs **unkorreliert** sind und absteigend möglichst viel Varianz erklären. Bei der Drehung geht keine Information verloren.
+- `prcomp(X, scale = TRUE/FALSE)`: `$rotation` (Ladungen), `$x` (Scores), `$sdev^2` (Varianzen), `summary()`.
+- **Skalieren** bei verschiedenen Einheiten, im Zweifel immer.
+- Anzahl PCs: **≈ 80 %** kumulierte Varianz oder **Knick im Scree-Plot**.
+- **Biplot:** kleiner Winkel = korreliert, 90° = unkorreliert, kurzer Pfeil = schlecht abgebildet.

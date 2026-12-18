@@ -1,0 +1,225 @@
+---
+title: 'Woche 4: Quantile, Streumasse und Boxplot'
+description: Geometrisches und harmonisches Mittel, Gaussklammern, Quantile (Typ 1 und 7), Varianz, Standardabweichung, MAD, IQR, Spannweite, Boxplot.
+sidebar:
+  order: 4
+  label: 'W4 · Quantile, Streuung, Boxplot'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Kennzahlen from '@components/interactive/Kennzahlen.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Weitere Lagemasse (geometrisches und harmonisches Mittel, Quantile), dann die **Streumasse** und der **Boxplot**, der alles in einer Grafik zusammenfasst.
+:::
+
+## 1. Weitere Mittelwerte
+
+<Box typ="beispiel" titel="Zwei Banken">
+
+Bank A: 3.5 % in beiden Jahren. Bank B: 1 % im ersten, 6 % im zweiten Jahr. Arithmetisches Mittel und Median sind bei beiden 3.5 %. Aber:
+
+- Bank A: $E \cdot 1.035 \cdot 1.035 = 1.071225\,E$
+- Bank B: $E \cdot 1.01 \cdot 1.06 = 1.0706\,E$
+
+**Bank A ist besser.** Bei Wachstumsraten ist das arithmetische Mittel das falsche Mass.
+
+</Box>
+
+<Box typ="definition" titel="Geometrisches und harmonisches Mittel">
+
+$$
+g = \left(x_1 \cdot x_2 \cdots x_n\right)^{1/n} \qquad\qquad h = \frac{n}{\frac{1}{x_1} + \frac{1}{x_2} + \dots + \frac{1}{x_n}}
+$$
+
+- **Geometrisch:** Mittel von **Wachstumsfaktoren** $x_i = 1 + p_i$. Bank B: $\sqrt{1.01 \cdot 1.06} = 1.03470$, also 3.47 % < 3.5 %.
+- **Harmonisch:** Mittel von **Verhältnissen** (Quotienten, Raten), z. B. Durchschnittsgeschwindigkeit auf gleich langen Strecken.
+
+</Box>
+
+## 2. Quantile
+
+<Box typ="definition" titel="α-Quantil">
+
+Das $\alpha$-Quantil $Q_\alpha$ teilt die Stichprobe im Verhältnis $\alpha : (1-\alpha)$. Besonders wichtig sind die **Quartile** $Q_1 = Q_{0.25}$, $Q_2 = Q_{0.5}$ (Median) und $Q_3 = Q_{0.75}$.
+
+</Box>
+
+Es gibt mehrere Definitionen (R kennt 9), für grosse Stichproben liefern sie ähnliche Werte.
+
+**Gaussklammern:** $\lfloor x \rfloor$ = abrunden (`floor`), $\lceil x \rceil$ = aufrunden (`ceiling`). Beispiele: $\lfloor 5.7\rfloor = 5$, $\lfloor -5.6\rfloor = -6$, $\lceil 7.2 \rceil = 8$, $\lceil -11.8\rceil = -11$.
+
+<Box typ="definition" titel="Ansatz 1 (Typ 1): Umkehrung der ecdf">
+
+$$
+Q_\alpha = x_{[\lceil n\alpha\rceil]} \quad \text{(kleinster Wert mit } F_n(x) \ge \alpha)
+$$
+
+Nachteile: Für gerades $n$ stimmt $Q_{0.5}$ nicht mit dem Median überein, und die Definition ist nicht symmetrisch.
+
+</Box>
+
+<Box typ="definition" titel="Ansatz 2 (Typ 7, Standard in R): lineare Interpolation">
+
+$$
+h = (n - 1)\,\alpha + 1, \qquad Q_\alpha = x_{[\lfloor h\rfloor]} + \big(h - \lfloor h \rfloor\big)\cdot\big(x_{[\lfloor h\rfloor + 1]} - x_{[\lfloor h\rfloor]}\big)
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="Geordnet: 2.7, 4, 7, 8, 10, 11 (n = 6)">
+
+| | Typ 1: $x_{[\lceil 6\alpha\rceil]}$ | Typ 7: $h = 5\alpha + 1$ |
+| --- | --- | --- |
+| $Q_{0.1}$ | $x_{[\lceil 0.6\rceil]} = x_{[1]} = 2.7$ | $h = 1.5$: $2.7 + 0.5(4 - 2.7) = 3.35$ |
+| $Q_{0.5}$ | $x_{[3]} = 7$ | $h = 3.5$: $7 + 0.5(8 - 7) = 7.5$ ✓ Median |
+| $Q_{0.75}$ | $x_{[\lceil 4.5\rceil]} = x_{[5]} = 10$ | $h = 4.75$: $8 + 0.75(10 - 8) = 9.5$ |
+
+```r
+x <- c(2.7, 4, 7, 8, 10, 11)
+quantile(x, probs = c(0.1, 0.5, 0.75), type = 1)   # 2.7  7.0 10.0
+quantile(x, probs = c(0.1, 0.5, 0.75))             # Typ 7: 3.35 7.50 9.50
+```
+
+</Box>
+
+## 3. Streumasse
+
+Gleicher Mittelwert und Median heisst nicht gleiche Verteilung: `c(-2, -0.5, 0, 1, 1.5)` und `c(-22, -8, 0, 12, 18)` haben beide $\bar x = \tilde x = 0$, streuen aber sehr verschieden.
+
+<Box typ="definition" titel="Varianz und Standardabweichung">
+
+$$
+s_x^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar x)^2 = \frac{1}{n-1}\left[\sum_{i=1}^n x_i^2 - n\bar x^2\right], \qquad s_x = \sqrt{s_x^2}
+$$
+
+- Varianz = mittlere **quadratische** Abweichung vom Mittelwert (mit $n-1$!).
+- Die Standardabweichung hat die **gleiche Einheit** wie die Daten und ist besser interpretierbar.
+- Beide sind **nicht robust**.
+
+</Box>
+
+<Box typ="definition" titel="Robuste Streumasse">
+
+- **MAD** (median absolute deviation): $\text{MAD}_x = 1.4826 \cdot \operatorname{median}\big(|x_1 - \tilde x|, \dots, |x_n - \tilde x|\big)$. Die Konstante sorgt dafür, dass MAD und $s_x$ bei normalverteilten Daten dasselbe messen.
+- **IQR** (Interquartilsabstand): $\text{IQR} = Q_3 - Q_1$, die Breite der mittleren 50 %.
+- **Spannweite** $\max - \min$: anfällig auf Ausreisser und wächst mit $n$, deshalb **ungeeignet**.
+
+</Box>
+
+<Box typ="beispiel" titel="A = (3, 3, 4, 5, 6) und B = (1, 2, 3, 1000)">
+
+| | Varianz | sd | MAD | IQR | Spannweite |
+| --- | --- | --- | --- | --- | --- |
+| A | 1.7 | 1.304 | 1.4826 | 2 | 3 |
+| B | 249001.7 | 499.0 | 1.4826 | 250.5 | 999 |
+
+MAD von B: $\tilde x = 2.5$, Abweichungen $1.5, 0.5, 0.5, 997.5$, Median $= 1$, also $\text{MAD} = 1.4826$.
+
+</Box>
+
+```r
+var(x); sd(x); mad(x); IQR(x); diff(range(x))
+summary(x)            # Min, Q1, Median, Mittelwert, Q3, Max
+```
+
+### Wann sd, wann IQR?
+
+- **Symmetrisch ohne Ausreisser:** Standardabweichung gut geeignet.
+- **Schief oder mit Ausreissern:** IQR (oder MAD), die sd ist für die Mehrheit der Daten zu gross.
+
+## 4. Boxplot
+
+<Box typ="definition" titel="Boxplot (5-Zahlen-Zusammenfassung)">
+
+- **Box** von $Q_1$ bis $Q_3$, Strich beim **Median**.
+- **Whisker** bis zur grössten Beobachtung $\le Q_3 + 1.5\cdot\text{IQR}$ bzw. kleinsten $\ge Q_1 - 1.5\cdot\text{IQR}$.
+- Punkte ausserhalb: **extreme Beobachtungen** (Ausreisser).
+
+</Box>
+
+- Weniger Information als ein Histogramm, dafür **kompakt**.
+- Sehr gut zum **Vergleichen mehrerer Gruppen**, für **Schiefe** und **Ausreisser**.
+- **Nicht geeignet** bei bi- oder multimodalen Verteilungen: Die Gipfel sind im Boxplot unsichtbar.
+
+```r
+boxplot(x)
+boxplot(einkauf ~ zivilstand, data = kdata)   # pro Gruppe (Woche 5)
+```
+
+<Kennzahlen client:only="react" daten="2.7 4 7 8 10 11" einheit="–" />
+
+:::note[Kleiner Unterschied zu R]
+`boxplot()` in R benutzt für die Box die „Hinges“ von `fivenum()`. Die können bei kleinem $n$ minimal von `quantile()` abweichen. Das Widget zeichnet die Box mit `quantile()` (Typ 7) wie in der Vorlesungsdefinition.
+:::
+
+## Aufgaben
+
+<Aufgabe nr="4.1" titel="Quantile von Hand" level="mittel">
+
+Daten: $2, 4, 4, 5, 7, 9, 10, 15$. Bestimme $Q_1$ und $Q_3$ nach Typ 7 sowie den IQR.
+
+<Check client:load frage="Q_1,\ Q_3 =" loesung={[4, 9.25]} />
+
+<Fragment slot="hinweis">
+
+$n = 8$: $h = 7\alpha + 1$. Für $\alpha = 0.25$ ist $h = 2.75$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+- $Q_1$: $h = 2.75$, also $x_{[2]} + 0.75(x_{[3]} - x_{[2]}) = 4 + 0.75 \cdot 0 = 4$.
+- $Q_3$: $h = 6.25$, also $x_{[6]} + 0.25(x_{[7]} - x_{[6]}) = 9 + 0.25 \cdot 1 = 9.25$.
+- $\text{IQR} = 5.25$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.2" titel="Streumasse von Hand" level="mittel">
+
+Gleiche Daten. Berechne Varianz, Standardabweichung und MAD.
+
+<Check client:load frage="s^2 =" loesung={[17.7142857]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+$\bar x = 7$. Abweichungsquadrate: $25, 9, 9, 4, 0, 4, 9, 64$, Summe $124$. $s^2 = 124/7 \approx 17.714$, $s \approx 4.209$.
+
+MAD: $\tilde x = 6$, Abweichungen $4, 2, 2, 1, 1, 3, 4, 9$ ⇒ geordnet $1, 1, 2, 2, 3, 4, 4, 9$, Median $2.5$. $\text{MAD} = 1.4826 \cdot 2.5 = 3.7065$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.3" titel="Ausreisser im Boxplot?" level="leicht">
+
+Ist der Wert 15 im Boxplot ein Ausreisser?
+
+<Fragment slot="loesung">
+
+Obere Grenze: $Q_3 + 1.5 \cdot \text{IQR} = 9.25 + 1.5 \cdot 5.25 = 17.125$. Da $15 \le 17.125$, ist 15 **kein** Ausreisser, der Whisker reicht bis 15.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.4" titel="Durchschnittsgeschwindigkeit" level="mittel">
+
+Du fährst 60 km mit 60 km/h hin und 60 km mit 40 km/h zurück. Wie gross ist die Durchschnittsgeschwindigkeit?
+
+<Check client:load frage="v =" loesung={[48]} />
+
+<Fragment slot="loesung">
+
+Harmonisches Mittel: $h = \frac{2}{\frac1{60} + \frac1{40}} = \frac{2}{\frac{5}{120}} = 48$ km/h. (Kontrolle: 1 h + 1.5 h für 120 km.) Das arithmetische Mittel 50 ist falsch.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Geometrisches Mittel** für Wachstumsraten, **harmonisches** für Verhältnisse.
+- Quantile: Typ 1 $x_{[\lceil n\alpha\rceil]}$, Typ 7 (R-Default) mit $h = (n-1)\alpha + 1$ interpolieren.
+- **Streumasse:** Varianz/sd (nicht robust, $n-1$), **MAD** und **IQR** (robust), Spannweite (ungeeignet).
+- **Boxplot:** Box $Q_1$–$Q_3$, Median, Whisker bis 1.5·IQR, Ausreisser einzeln. Gut für Gruppenvergleich, schlecht bei Multimodalität.

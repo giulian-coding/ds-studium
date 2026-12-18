@@ -1,0 +1,143 @@
+---
+title: 'R 2: Data Frames, Einlesen, Indexierung'
+description: Data Frames erstellen und erkunden, rda/rds laden und speichern, Text- und Excel-Dateien einlesen, Tibbles, Arbeitsverzeichnis, Indexierung von Vektoren, Matrizen und Data Frames (Praktikum 2 und 3).
+sidebar:
+  order: 2
+  label: '2 · Data Frames & Einlesen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+Der **Data Frame** ist das Standardformat für Datensätze: Zeilen = Beobachtungen, Spalten = Variablen, jede Spalte kann einen anderen Typ haben. Hier geht es darum, wie man Daten hineinbekommt und gezielt darauf zugreift.
+:::
+
+## 1. Data Frames
+
+```r
+dat <- data.frame(name     = c("Urs", "Anna", "Max"),
+                  punkte   = c(3, 5, 7),
+                  weiblich = c(FALSE, TRUE, FALSE))
+str(dat)
+# 'data.frame':	3 obs. of  3 variables:
+#  $ name    : chr  "Urs" "Anna" "Max"
+#  $ punkte  : num  3 5 7
+#  $ weiblich: logi  FALSE TRUE FALSE
+dim(dat)            # [1] 3 3
+head(dat, n = 2); tail(dat, n = 2)
+colnames(dat); summary(dat)
+dat$punkte          # [1] 3 5 7   eine Spalte
+mean(dat$punkte)    # [1] 5
+```
+
+:::tip[Erster Blick auf jeden Datensatz]
+`str()` (Typen!), `head()`, `summary()` (Min/Q1/Median/Mean/Q3/Max und NA-Anzahl), `dim()`. Damit beginnt jede Prüfungsaufgabe mit Daten.
+:::
+
+## 2. R-Daten laden und speichern
+
+| Format | Laden | Speichern | Besonderheit |
+| --- | --- | --- | --- |
+| `.rda` / `.RData` | `load("f.rda")` | `save(dat, file = "f.rda")` | Objekt erscheint **mit seinem alten Namen**, mehrere Objekte möglich |
+| `.rds` | `d <- readRDS("f.rds")` | `saveRDS(dat, "f.rds")` | **ein** Objekt, Name wählst du beim Laden: empfohlen |
+
+## 3. Text- und Excel-Dateien
+
+```r
+erhebung <- read.table(file = "C:/Users/ich/ExpD/erhebung.txt",   # Schrägstriche "/" !
+                       header = TRUE, sep = ",", dec = ".", na.strings = "")
+read.csv("f.csv")       # = read.table mit sep = ",", header = TRUE
+read.csv2("f.csv")      # sep = ";", dec = ","   (Excel CH/DE)
+read.delim("f.txt")     # sep = "\t"
+
+library(readxl)
+dat <- read_excel("Erhebung.xlsx", sheet = 1)   # liefert ein Tibble
+dat <- as.data.frame(dat)                        # bei Bedarf zurück zum data.frame
+```
+
+| Argument | Bedeutung |
+| --- | --- |
+| `header = TRUE` | erste Zeile enthält Variablennamen |
+| `sep` | Trennzeichen: `","`, `";"`, `"\t"` (Tab), `" "` |
+| `dec` | Dezimaltrennzeichen `"."` oder `","` |
+| `na.strings` | welche Einträge als `NA` gelten |
+| `encoding = "UTF-8"` | Umlaute |
+
+**RStudio hilft:** *Import Dataset → From Text (base) / From Excel*. Den erzeugten Code ins Skript kopieren (inklusive `library(readxl)`), damit es reproduzierbar bleibt.
+
+**Tibbles** (`readxl`, tidyverse) sind Data Frames mit schönerer Ausgabe (Typ unter jedem Spaltennamen, nur die ersten Zeilen).
+
+### Arbeitsverzeichnis
+
+```r
+getwd()                       # aktuelles Arbeitsverzeichnis
+setwd("C:/Users/ich/ExpD")    # ändern (oder RStudio: Session → Set Working Directory)
+read.csv("daten/f.csv")       # relativer Pfad ab Arbeitsverzeichnis
+ls(); rm(x)                   # Objekte im Workspace anzeigen / löschen
+```
+
+## 4. Indexierung mit `[ ]`
+
+R beginnt bei **1** zu zählen (nicht 0 wie Python). Ausserhalb der Grenzen gibt es `NA`.
+
+```r
+x <- 1:16
+x[4]              # 4
+x[c(1, 3)]        # 1 3
+x[-(1:12)]        # 13 14 15 16   (negativ = weglassen)
+x[x > 14]         # logische Indexierung (R 3)
+s["Maximum"]      # per Name (bei benannten Vektoren)
+
+d <- data.frame(x = 1:5, b = letters[1:5], c = 16:20)
+d[2, 3]           # 17            Zeile 2, Spalte 3
+d[2, ]            # ganze Zeile 2
+d[, "b"]          # "a" "b" "c" "d" "e"   ganze Spalte
+d$b               # dasselbe
+d[d$x > 3, c("x", "c")]
+#   x  c
+# 4 4 19
+# 5 5 20
+```
+
+:::caution[Komma nicht vergessen]
+`d[d$x > 3, ]` filtert **Zeilen**. Ohne Komma (`d[d$x > 3]`) wählt R **Spalten** aus, und das ergibt einen Fehler oder Unsinn.
+:::
+
+## Aufgaben
+
+<Aufgabe nr="R2.1" titel="CSV aus Excel" level="leicht">
+
+Eine Datei `umfrage.csv` wurde mit Schweizer Excel gespeichert: Semikolon als Trennzeichen, Komma als Dezimalzeichen, erste Zeile mit Namen. Wie liest du sie ein?
+
+<Fragment slot="loesung">
+
+```r
+u <- read.csv2("umfrage.csv")     # oder:
+u <- read.table("umfrage.csv", header = TRUE, sep = ";", dec = ",")
+str(u)                            # prüfen, ob Zahlen als num erkannt wurden!
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="R2.2" titel="Zugriff" level="leicht">
+
+Mit `mtcars`: Gib die Spalten `mpg` und `hp` der Autos mit 6 Zylindern aus. Wie viele sind es?
+
+<Fragment slot="loesung">
+
+```r
+mtcars[mtcars$cyl == 6, c("mpg", "hp")]
+sum(mtcars$cyl == 6)       # 7
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `data.frame()`; erkunden mit `str`, `head`, `summary`, `dim`; Spalte mit `$`.
+- `readRDS` (empfohlen) / `load`; Text mit `read.table`/`read.csv`/`read.csv2`, Excel mit `readxl::read_excel`.
+- Pfade mit `/`, `getwd`/`setwd`.
+- `x[i]`, `d[zeile, spalte]`, negative Indizes lassen weg, Namen und logische Vektoren gehen auch.

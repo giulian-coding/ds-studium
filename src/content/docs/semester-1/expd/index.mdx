@@ -1,0 +1,66 @@
+---
+title: Explorative Datenanalyse (ExpD)
+description: Übersicht über das Modul Explorative Datenanalyse – Wochen, Themen, Leistungsnachweis und Lernstand.
+sidebar:
+  order: 0
+  label: Übersicht
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Explorative Datenanalyse (ExpD), HS 2026, Dozent L. Tanadini (Institut für Data Science). ExpD ist die erste von drei Statistik-Grundlagenvorlesungen:
+
+| Semester | Modul | Thema |
+| --- | --- | --- |
+| 1 | **ExpD** | Versuchsplanung, Datenerhebung, deskriptive Statistik |
+| 2 | WaRe | Wahrscheinlichkeitsrechnung (Modelle) |
+| 3 | GStat | Schliessende Statistik (von Daten auf Modelle schliessen) |
+
+:::tip[Prüfung]
+Semesterendprüfung (65–75 % der Note), 90 Minuten, mit Taschenrechner und R-Studio (leeres Skript, offline). Als Zusammenfassung sind laut Probeprüfung **5 A4-Blätter (10 Seiten)** erlaubt. Das [Cheat Sheet](/semester-1/expd/cheat-sheet/) nutzt diese 10 Seiten voll aus.
+:::
+
+## Wochen
+
+<CardGrid>
+	<LinkCard title="W1 · Einführung & Datenerhebung" description="Aufgaben der Statistik, Grundgesamtheit, Stichprobe, Repräsentativität, Bias" href="/semester-1/expd/woche-01-einfuehrung/" />
+	<LinkCard title="W2 · Datentypen & kategorielle Variablen" description="nominal/ordinal/diskret/stetig, Häufigkeitstabellen, Balken-, Kuchen-, Pareto-Diagramm, Modus" href="/semester-1/expd/woche-02-datentypen-kategoriell/" />
+	<LinkCard title="W3 · Metrische Variablen & Lagemasse" description="Stripchart, Histogramm, Verteilungsformen, empirische Verteilungsfunktion, Mittelwert, Median" href="/semester-1/expd/woche-03-metrisch-lagemasse/" />
+	<LinkCard title="W4 · Quantile, Streuung & Boxplot" description="geometrisches/harmonisches Mittel, Quantile, Varianz, sd, MAD, IQR, Boxplot" href="/semester-1/expd/woche-04-quantile-streuung-boxplot/" />
+	<LinkCard title="W5–6 · Bivariate Darstellungen" description="Kreuztabelle, Balkendiagramme, Mosaikplot, Boxplots pro Gruppe, Streudiagramm, Glätter" href="/semester-1/expd/woche-05-06-bivariat/" />
+	<LinkCard title="W7 · Korrelation" description="Kovarianz, Pearson, Spearman, Korrelation ≠ Kausalität, Confounder" href="/semester-1/expd/woche-07-korrelation/" />
+	<LinkCard title="💻 R-Praktikum (P1–P12)" description="Grundlagen, Data Frames, Logik & Strings, Faktoren, Base-Grafik, apply/merge, R Markdown, ggplot2, Funktionen & Datum" href="/semester-1/expd-r/" />
+	<LinkCard title="W9 · Transformationen" description="nominal/ordinal/metrisch, lineare und monotone Transformationen, Standardisierung, log" href="/semester-1/expd/woche-09-transformationen/" />
+	<LinkCard title="W10–11 · Simpson & multivariat" description="Simpson-Paradoxon, Mosaikplot, Boxplots, Farben/Formen, pairs, Korrelationsmatrix, ggplot, tidyverse" href="/semester-1/expd/woche-10-11-simpson-multivariat/" />
+	<LinkCard title="W12–13 · Hauptkomponentenanalyse" description="Idee der PCA, Rotation, Skalierung, erklärte Varianz, Scree-, Score-, Loading-Plot, Biplot" href="/semester-1/expd/woche-12-13-pca/" />
+	<LinkCard title="W14 · Stichproben & Abschluss" description="Bias, Zufallsstichproben, Stichprobengrösse und Genauigkeit" href="/semester-1/expd/woche-14-stichproben/" />
+	<LinkCard title="Probeprüfung" description="Aufgaben der Probeprüfung mit Lösungsweg und R-Code" href="/semester-1/expd/probepruefung/" />
+	<LinkCard title="📄 Cheat Sheet (10 Seiten, PDF)" description="Zusammenfassung zum Ausdrucken für die Prüfung" href="/semester-1/expd/cheat-sheet/" />
+</CardGrid>
+
+## Überblick: Welche Darstellung für welche Daten?
+
+| Variablen | numerisch | grafisch |
+| --- | --- | --- |
+| 1 kategoriell | Häufigkeitstabelle, Modus | Balken-, Pareto-, (Kuchen-)Diagramm |
+| 1 metrisch | Lage: Mittelwert, Median, Quantile · Streuung: sd, IQR, MAD | Histogramm, Stripchart, ecdf, Boxplot |
+| kategoriell × kategoriell | Kreuztabelle | gestapelte/gruppierte Balken, Mosaikplot |
+| metrisch × kategoriell | Kennzahlen pro Gruppe (`tapply`) | Boxplots, Stripcharts pro Gruppe |
+| metrisch × metrisch | Kovarianz, Pearson, Spearman | Streudiagramm (+ Glätter) |
+| > 2 Variablen | Korrelationsmatrix, PCA | Mosaikplot, Boxplots, Streudiagramm mit Farbe/Form/Grösse, `pairs`, Biplot |
+
+## Lernstand
+
+| Woche | Thema | Zusammenfassung | Arbeitsblatt |
+| ----- | ----- | :-------------: | :----------: |
+| 1 | Einführung, Datenerhebung | ✅ | ☐ |
+| 2 | Datentypen, kategorielle Variablen | ✅ | ☐ |
+| 3 | Metrische Variablen, Lagemasse | ✅ | ☐ |
+| 4 | Quantile, Streumasse, Boxplot | ✅ | ☐ |
+| 5–6 | Bivariate Darstellungen | ✅ | ☐ |
+| 7 | Korrelation | ✅ | ☐ |
+| R | R-Praktikum P1–P12 (9 Themenseiten) | ✅ | ☐ |
+| 9 | Transformationen | ✅ | ☐ |
+| 10–11 | Simpson-Paradoxon, multivariat | ✅ | ☐ |
+| 12–13 | PCA | ✅ | ☐ |
+| 14 | Stichproben | ✅ | ☐ |

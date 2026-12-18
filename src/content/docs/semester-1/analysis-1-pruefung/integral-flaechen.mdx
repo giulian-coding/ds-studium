@@ -1,0 +1,117 @@
+---
+title: 'Pattern 4: Integral und Flächen'
+description: Flächenaufgaben aus den Semesterendprüfungen HS22–HS25 – Schnittpunkte, welche Funktion oben liegt, zusammengesetzte Flächen, Fläche mit Parameter bestimmen.
+sidebar:
+  order: 4
+  label: '4 · Integral & Flächen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[In jeder Prüfung]
+HS22 A4 (ganze Aufgabe), HS23 A2c, HS24 A2 (ganze Aufgabe), HS25 A4c. Oft ist die Fläche vorgegeben und ein **Parameter** gesucht.
+:::
+
+## Standard-Rezept
+
+1. **Schnittpunkte:** $f(x) = g(x)$ ⇒ alles auf eine Seite ⇒ **ausklammern / faktorisieren**. Bei „Schnittpunkte“ auch die **y-Koordinaten** angeben!
+2. **Wer ist oben?** Testpunkt zwischen den Schnittstellen einsetzen oder die Skizze lesen.
+3. **Integral aufstellen:** $A = \int_a^b (f_\text{oben} - f_\text{unten})\,dx$, bei mehreren Bereichen aufteilen.
+4. **Stammfunktion angeben** (gibt eigene Punkte!), dann Grenzen einsetzen.
+5. **Plausibilität:** Eine Fläche ist immer $> 0$.
+
+## Muster A: Zusammengesetzte Fläche (HS22 A4)
+
+<Box typ="beispiel" titel="f(x) = x³ − 2x² + 2x, g(x) = −x² + 4x">
+
+**a) Schnittpunkte:** $x^3 - 2x^2 + 2x = -x^2 + 4x \iff x^3 - x^2 - 2x = 0 \iff x(x-2)(x+1) = 0$.
+
+Schnittpunkte: $(-1 \mid -5)$, $(0 \mid 0)$, $(2 \mid 4)$.
+
+**b) Fläche:** Die schraffierte Fläche liegt zwischen der x-Achse und den Graphen, von 0 bis 4 (Nullstelle von $g$: $-x(x-4) = 0$). Der Trick der Musterlösung: **ganze Fläche unter $g$ minus das Stück zwischen $g$ und $f$**:
+
+$$
+A = \int_0^4 g\,dx - \int_0^2 (g - f)\,dx = \underbrace{\left[-\frac{x^3}{3} + 2x^2\right]_0^4}_{32/3} - \underbrace{\left[-\frac{x^4}4 + \frac{x^3}3 + x^2\right]_0^2}_{8/3} = 8
+$$
+
+Gleichwertig: $\int_0^2 f\,dx + \int_2^4 g\,dx = \frac83 + \frac{16}{3} = 8$.
+
+</Box>
+
+:::tip[Trick: Flächen zerlegen]
+Komplizierte Flächen als **Summe oder Differenz** einfacher Flächen schreiben: „unter g“, „zwischen g und f“, „unter f“. Zuerst eine **Skizze mit den Schnittstellen** machen, dann sieht man die Grenzen.
+:::
+
+## Muster B: Fläche mit Parameter
+
+<Box typ="beispiel" titel="HS24 A2: f(x) = −ax² + 3a, g(x) = −2ax, A = 64">
+
+**Schnittstellen:** $-ax^2 + 3a = -2ax \iff a(x^2 - 2x - 3) = 0 \iff a(x-3)(x+1) = 0$ ⇒ $x = -1, 3$, **unabhängig von $a$**!
+
+**Oben:** Testpunkt $x = 0$: $f(0) = 3a > 0 = g(0)$ ⇒ $f$ oben.
+
+$$
+A(a) = \int_{-1}^3(-ax^2 + 2ax + 3a)\,dx = a\left[-\frac{x^3}{3} + x^2 + 3x\right]_{-1}^{3} = a\left(9 + \frac53\right) = \frac{32a}{3} \stackrel!= 64 \Rightarrow a = 6
+$$
+
+</Box>
+
+:::tip[Trick: Parameter ausklammern]
+Steckt $a$ als **gemeinsamer Faktor** in beiden Funktionen, dann sind die Schnittstellen unabhängig von $a$, und $A(a) = a\cdot A(1)$. Einmal mit $a = 1$ rechnen, dann $A(1)\cdot a = $ Vorgabe nach $a$ auflösen.
+:::
+
+<Box typ="beispiel" titel="HS25 A4c: p(x) = (x + a)(x − 2a)², Fläche = 108">
+
+Nullstellen $-a$ und $2a$, dazwischen $p \ge 0$ (doppelte Nullstelle berührt nur).
+
+$$
+\int_{-a}^{2a}(x^3 - 3ax^2 + 4a^3)\,dx = \left[\frac{x^4}4 - ax^3 + 4a^3x\right]_{-a}^{2a} = (4a^4 - 8a^4 + 8a^4) - \left(\frac{a^4}{4} + a^4 - 4a^4\right) = \frac{27a^4}{4}
+$$
+
+$\frac{27a^4}{4} = 108 \Rightarrow a^4 = 16 \Rightarrow a = 2$ (weil $a > 0$).
+
+</Box>
+
+## Muster C: Fläche unter einem Polynom (HS23 A2c)
+
+$p(x) = x^3 - 3x^2 + 4 = (x+1)(x-2)^2$: Nullstellen $-1$ und $2$ (doppelt), dazwischen $p \ge 0$.
+
+$\int_{-1}^2 p\,dx = \left[\frac{x^4}{4} - x^3 + 4x\right]_{-1}^{2} = 4 - \left(-\frac{11}4\right) = \frac{27}4$.
+
+:::caution[Fallen]
+- **Vorzeichenwechsel** im Intervall? Dann aufteilen und Beträge addieren (Woche 3). Bei einer **doppelten** Nullstelle gibt es keinen Wechsel.
+- **Klammern** beim Einsetzen der unteren Grenze: $F(b) - F(a)$, wobei in $F(a)$ jedes Vorzeichen mitgezogen wird.
+- Negative Fläche? ⇒ oben/unten vertauscht.
+:::
+
+## Übungsaufgaben
+
+<Aufgabe nr="I1" titel="Fläche mit Parameter" level="mittel">
+
+Für welches $a > 0$ schliessen $f(x) = x^2$ und $g(x) = ax$ eine Fläche von 36 ein?
+
+<Check client:load frage="a =" loesung={[6]} />
+
+<Fragment slot="loesung">
+
+Schnitt: $x^2 = ax \Rightarrow x = 0, a$. Zwischen 0 und $a$ ist $g$ oben. $A = \int_0^a(ax - x^2)\,dx = \frac{a^3}{2} - \frac{a^3}{3} = \frac{a^3}{6} = 36 \Rightarrow a^3 = 216 \Rightarrow a = 6$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="I2" titel="Drei Schnittpunkte" level="schwer">
+
+Berechne die gesamte Fläche zwischen $f(x) = x^3$ und $g(x) = 4x$.
+
+<Check client:load frage="A =" loesung={[8]} />
+
+<Fragment slot="loesung">
+
+$x^3 = 4x \Rightarrow x(x-2)(x+2) = 0 \Rightarrow x = -2, 0, 2$. Auf $[-2, 0]$ ist $f$ oben ($x = -1$: $-1 > -4$), auf $[0, 2]$ ist $g$ oben.
+
+$A = \int_{-2}^0(x^3 - 4x)\,dx + \int_0^2(4x - x^3)\,dx = 4 + 4 = 8$ (Symmetrie: beide Teile gleich, weil beide Funktionen ungerade sind).
+
+</Fragment>
+</Aufgabe>

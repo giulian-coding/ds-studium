@@ -1,0 +1,163 @@
+---
+title: 'Woche 5–6: Bivariate Darstellungen'
+description: Zwei Variablen darstellen – Kreuztabelle, gestapelte und gruppierte Balkendiagramme, Mosaikplot, Kennzahlen pro Gruppe, Boxplots, Stripcharts, Streudiagramm und Glätter.
+sidebar:
+  order: 5
+  label: 'W5–6 · Bivariat'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Zwei Variablen **gleichzeitig** darstellen. Welche Darstellung passt, hängt von den Typen ab. Es gibt **drei Fälle**: kategoriell × kategoriell, metrisch × kategoriell, metrisch × metrisch.
+:::
+
+## Rückblick: R-Befehle für eine Variable
+
+```r
+mean(x); median(x); quantile(x)          # Lage
+max(table(x))                            # Häufigkeit des Modus
+range(x); IQR(x); mad(x); sd(x)          # Streuung
+stripchart(x, method = "jitter"); hist(x); plot(ecdf(x)); boxplot(x)
+```
+
+## 1. Kategoriell × kategoriell
+
+Beispiel: Haar- und Augenfarbe von 592 Studierenden.
+
+<Box typ="definition" titel="Kontingenztafel (Kreuztabelle)">
+
+Enthält die absoluten oder relativen Häufigkeiten aller **Merkmalskombinationen** zweier kategorieller Variablen.
+
+</Box>
+
+| Haar \ Auge | blau | braun | grün | schwarz | **Total** |
+| --- | --- | --- | --- | --- | --- |
+| blond | 94 | 7 | 16 | 10 | **127** |
+| braun | 84 | 119 | 29 | 54 | **286** |
+| rot | 17 | 36 | 14 | 4 | **71** |
+| schwarz | 20 | 68 | 5 | 15 | **108** |
+| **Total** | **215** | **230** | **64** | **83** | **592** |
+
+Drei Arten relativer Häufigkeiten. Die Frage bestimmt, durch welches Total man teilt:
+
+| Variante | R-Code | Beispiel | Interpretation |
+| --- | --- | --- | --- |
+| Anteil am **Gesamten** | `prop.table(tab)` | $94/592 = 0.159$ | 15.9 % aller Studierenden sind blond **und** blauäugig |
+| Anteil pro **Zeile** | `prop.table(tab, margin = 1)` | $94/127 = 0.740$ | 74 % der **Blonden** haben blaue Augen |
+| Anteil pro **Spalte** | `prop.table(tab, margin = 2)` | $94/215 = 0.437$ | 43.7 % der **Blauäugigen** sind blond |
+
+```r
+tab <- table(dat$Haarfarbe, dat$Augenfarbe)     # Zeilen = 1. Variable
+barplot(tab)                                    # gestapelt
+barplot(tab, beside = TRUE)                     # gruppiert
+mosaicplot(table(dat$Augenfarbe, dat$Haarfarbe))
+```
+
+- **Gestapelt:** Die Gesamthöhe zeigt die Häufigkeit einer Ausprägung, die Teilstücke die Kombinationen.
+- **Gruppiert** (`beside = TRUE`): Jede Kombination hat einen eigenen Balken, gut zum direkten Vergleich.
+
+<Box typ="definition" titel="Mosaikplot">
+
+1. Das Rechteck wird **vertikal** nach den relativen Häufigkeiten der **ersten** Variable geteilt (Breite).
+2. Jede Säule wird **horizontal** nach den relativen Häufigkeiten der **zweiten** Variable **innerhalb** dieser Säule geteilt.
+
+**Fläche** ∝ Anzahl der Kombination. Die absolute Anzahl ist nicht ablesbar. **Vertauschen** der Variablen ergibt einen anderen Plot: `table(Auge, Haar)` zeigt die Verteilung der Haarfarbe **innerhalb** jeder Augenfarbe.
+
+</Box>
+
+## 2. Metrisch × kategoriell
+
+Beispiel: Einkaufssumme (`einkauf`) nach Zivilstand oder Kaufkraft.
+
+```r
+# Kennzahlentabelle pro Gruppe
+m <- tapply(X = kdata$einkauf, INDEX = kdata$zivilstand, FUN = "mean")
+s <- tapply(X = kdata$einkauf, INDEX = kdata$zivilstand, FUN = "sd")
+cbind(Mittelwert = m, Standardabweichung = s)
+
+boxplot(einkauf ~ zivilstand, data = kdata)              # Boxplots pro Gruppe
+stripchart(einkauf ~ zivilstand, data = kdata,
+           vertical = TRUE, method = "stack")            # bei bimodalen Daten
+```
+
+- **Kennzahlentabelle:** beschränkte Information, mässig übersichtlich.
+- **Boxplots** pro Gruppe: generell **sehr gut** zum Vergleichen, ausser bei bimodalen Verteilungen.
+- **Stripcharts** pro Gruppe: zeigen alle Daten (auch Bimodalität), bei vielen Gruppen unübersichtlich.
+- **Histogramme** pro Gruppe: ebenfalls möglich.
+
+## 3. Metrisch × metrisch: Streudiagramm
+
+```r
+plot(x = kdata$alter, y = kdata$einkauf, xlab = "Alter", ylab = "Einkauf")
+plot(..., pch = 16, col = rgb(0, 0, 0, alpha = 0.1))      # transparent bei vielen Punkten
+scatter.smooth(kdata$alter, kdata$einkauf,
+               lpars = list(col = "red", lwd = 2))          # mit Glätter
+```
+
+<Box typ="definition" titel="Streudiagramm beschreiben: Form, Richtung, Stärke">
+
+- **Form:** linear, monotone Kurve, mehrere Punktwolken?
+- **Richtung:** positiv (je grösser x, desto grösser y) oder negativ.
+- **Stärke:** schmale Punktwolke = starker, breite = schwacher Zusammenhang.
+- Zusätzlich: **Ausreisser**?
+
+</Box>
+
+<Box typ="definition" titel="Gleitender Mittelwert (Glätter)">
+
+1. Wähle ein **Fenster** von x-Werten.
+2. Mittelwert der y-Werte im Fenster bilden.
+3. In der Mitte des Fensters einzeichnen.
+4. Fenster verschieben (überlappend) und wiederholen.
+5. Alle Mittelwerte verbinden.
+
+</Box>
+
+Beispiel Alter vs. Einkauf: Form monoton ansteigend, Richtung positiv, Stärke schwach.
+
+## Übersicht
+
+| Fall | Darstellung | Bewertung |
+| --- | --- | --- |
+| kat × kat | Kreuztabelle | eher langweilig |
+| | gestapelte/gruppierte Balken | mässig übersichtlich |
+| | Mosaikplot | gut, aber wenig verbreitet |
+| met × kat | Kennzahlentabelle | beschränkte Information |
+| | Boxplots | generell gut geeignet |
+| | Stripcharts | gut, zeigen die Verteilung |
+| met × met | Streudiagramm (+ Glätter) | Standard |
+
+## Aufgaben
+
+<Aufgabe nr="5.1" titel="Richtig teilen" level="mittel">
+
+Mit der Tabelle oben: (a) Welcher Anteil der Rothaarigen hat braune Augen? (b) Welcher Anteil der Grünäugigen ist braunhaarig? (c) Welcher Anteil aller Studierenden ist schwarzhaarig mit schwarzen Augen?
+
+<Check client:load frage="(a) =" loesung={[36 / 71]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+(a) Zeilenanteil: $36/71 = 0.507$. (b) Spaltenanteil: $29/64 = 0.453$. (c) Gesamtanteil: $15/592 = 0.025$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.2" titel="Darstellung wählen" level="leicht">
+
+Welche Grafik passt? (a) Mietpreis nach Stadt, (b) Raucher (ja/nein) nach Geschlecht, (c) Körpergrösse und Gewicht, (d) Wartezeit nach Schalter, wobei die Wartezeiten bimodal sind.
+
+<Fragment slot="loesung">
+
+(a) Boxplots pro Stadt (`boxplot(Miete ~ Ort)`). (b) Kreuztabelle mit gruppiertem Balkendiagramm oder Mosaikplot. (c) Streudiagramm. (d) Stripcharts oder Histogramme pro Schalter, weil Boxplots die Bimodalität verstecken.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **kat × kat:** `table(a, b)`, `prop.table(…, margin = 1/2)`, `barplot(…, beside = TRUE)`, `mosaicplot`.
+- **met × kat:** `tapply(x, gruppe, FUN)`, `boxplot(y ~ g)`, `stripchart(y ~ g, vertical = TRUE)`.
+- **met × met:** `plot(x, y)`, `scatter.smooth`. Beschreiben mit **Form, Richtung, Stärke** und Ausreissern.

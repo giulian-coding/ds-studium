@@ -1,0 +1,147 @@
+---
+title: 'Pattern 2: Ableitungen und Newton-Verfahren'
+description: Ableitungsaufgaben und Newton-Verfahren aus den Semesterendprüfungen HS22–HS25 – Regeln kombinieren, Ergebnisse vereinfachen, zweite Ableitung, Newton-Schritte sauber aufschreiben.
+sidebar:
+  order: 2
+  label: '2 · Ableitungen & Newton'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Newton from '@components/interactive/Newton.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[In jeder Prüfung]
+HS22 A2, HS23 A5, HS24 A4, HS25 A1. Typisch sind 2–3 Funktionen ableiten (je 2–3 Punkte), manchmal $f''$ oder Extrema, und **immer ein Newton-Schritt** (3–6 Punkte).
+:::
+
+## Muster A: Regeln kombinieren
+
+**Erst analysieren, dann ableiten:** Ist es ein Produkt, ein Quotient oder eine Verkettung? Oft mehreres gleichzeitig.
+
+| Prüfung | Funktion | Regeln | Ergebnis |
+| --- | --- | --- | --- |
+| HS23 | $\frac{\ln x}{\cos x}$ | Quotient | $\frac{\frac1x\cos x + \ln x\sin x}{\cos^2 x}$ |
+| HS23 | $e^{-5x}\tan x$ | Produkt, Kette | $e^{-5x}\left(1 + \tan^2 x - 5\tan x\right)$ |
+| HS23 | $\sin(x^5) + 2x^{3/2}$ | Kette, Potenz | $5x^4\cos(x^5) + 3\sqrt x$ |
+| HS22 | $\sqrt{5-x}\cdot 3^x$ | Produkt, Kette, $a^x$ | $3^x\left(\ln 3\sqrt{5-x} - \frac{1}{2\sqrt{5-x}}\right)$ |
+| HS22 | $\ln(x^2+1)$ | Kette | $\frac{2x}{x^2+1}$, $f'' = \frac{2 - 2x^2}{(x^2+1)^2}$ |
+| HS24 | $\frac{1+2x}{\sqrt{1+x^2}}$ | Quotient, Kette | $\frac{2-x}{(1+x^2)^{3/2}}$ |
+| HS24 | $\ln\left(x + \sqrt{1+x^2}\right)$ | Kette (doppelt) | $\frac{1}{\sqrt{1+x^2}}$ |
+| HS25 | $-\ln(\cos x) - x^2$ | Kette | $f' = \tan x - 2x$, $f'' = \tan^2 x - 1$ |
+
+:::tip[Tricks zum Umschreiben]
+- $\sqrt{g} = g^{1/2}$, $\frac{1}{g} = g^{-1}$ ⇒ Kettenregel statt Quotientenregel.
+- $a^x = e^{x\ln a}$ ⇒ $(a^x)' = \ln(a)\,a^x$ (HS22: $3^x$).
+- $(\ln g)' = \frac{g'}{g}$, also „Ableitung des Inneren durch das Innere“.
+- $\frac{\sin}{\cos} = \tan$, $\frac{1}{\cos^2} = 1 + \tan^2$ (HS25 f″).
+:::
+
+## Muster B: „als vereinfachten Bruch“ (HS24)
+
+**Doppelbruch auflösen:** Zähler und Nenner mit der inneren Wurzel erweitern.
+
+<Box typ="beispiel" titel="HS24 A4a: f(x) = (1 + 2x)/√(1 + x²)">
+
+$$
+f'(x) = \frac{2\sqrt{1+x^2} - (1+2x)\cdot\frac{x}{\sqrt{1+x^2}}}{1+x^2}\ \Big|\cdot\frac{\sqrt{1+x^2}}{\sqrt{1+x^2}} = \frac{2(1+x^2) - x - 2x^2}{(1+x^2)^{3/2}} = \frac{2 - x}{(1+x^2)^{3/2}}
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="HS24 A4b: g(x) = ln(x + √(1 + x²))">
+
+$$
+g'(x) = \frac{1 + \frac{x}{\sqrt{1+x^2}}}{x + \sqrt{1+x^2}} = \frac{\frac{\sqrt{1+x^2} + x}{\sqrt{1+x^2}}}{x + \sqrt{1+x^2}} = \frac{1}{\sqrt{1+x^2}}
+$$
+
+Der Faktor $x + \sqrt{1+x^2}$ kürzt sich weg. (Hintergrund: $g = \operatorname{arsinh}$.)
+
+</Box>
+
+## Muster C: Extrema und Symmetrie (HS22 A2b)
+
+$f(x) = \ln(x^2 + 1)$:
+
+1. **Symmetrie:** $f(-x) = \ln((-x)^2 + 1) = f(x)$ ⇒ gerade.
+2. $f'(x) = \frac{2x}{x^2+1} = 0$ ⇒ $x = 0$.
+3. $f''(x) = \frac{2(x^2+1) - 2x\cdot 2x}{(x^2+1)^2} = \frac{2 - 2x^2}{(x^2+1)^2}$, $f''(0) = 2 > 0$ ⇒ **Minimum** $(0 \mid 0)$.
+
+## Muster D: Newton-Verfahren
+
+<Box typ="satz" titel="Punkteschema (aus den Musterlösungen)">
+
+1. Formel $x_{n+1} = x_n - \frac{f(x_n)}{f'(x_n)}$ hinschreiben (1 P).
+2. $f'(x)$ berechnen (1 P).
+3. Werte einsetzen und $x_1$ ausrechnen (1–2 P).
+
+</Box>
+
+| Prüfung | Gleichung / Funktion | $x_0$ | Ergebnis |
+| --- | --- | --- | --- |
+| HS22 | $f(x) = x + x\cos x - 1$ | 0 | $x_1 = 0 - \frac{-1}{1 + 1} = \frac12$ |
+| HS23 | $f(x) = 2e^{-0.5x^2} - 1$ | 1 | $x_1 = 2 - \frac{\sqrt e}2 \approx 1.17564$ |
+| HS24 | $\sin x = \cos x$ ⇒ $h = \sin x - \cos x$ | $\frac\pi6$ | $x_1 \approx 0.79155$, Fehler $x_1 - \frac\pi4 \approx 0.00615$ |
+| HS25 | $\ln x = 2 - x$ ⇒ $h = \ln x + x - 2$ | 1 | $x_1 = \frac32$, $x_2 \approx 1.55672$ |
+
+<Box typ="beispiel" titel="HS24 A4c Schritt für Schritt">
+
+$h(x) = \sin x - \cos x$, $h'(x) = \cos x + \sin x$. Mit $\sin\frac\pi6 = \frac12$, $\cos\frac\pi6 = \frac{\sqrt3}{2}$:
+
+$$
+x_1 = \frac\pi6 - \frac{\frac12 - \frac{\sqrt3}2}{\frac{\sqrt3}2 + \frac12} = \frac\pi6 - \frac{1 - \sqrt3}{1 + \sqrt3} \approx 0.523599 + 0.267949 = 0.791548
+$$
+
+Die „offensichtliche“ Nullstelle in $[0, \pi]$ ist $x^* = \frac\pi4$ (dort ist $\sin = \cos$). Fehler $x_1 - \frac\pi4 \approx 0.00615$.
+
+</Box>
+
+<Newton client:only="react" start="hs24" />
+
+:::caution[Typische Fehler bei Newton]
+- **Gleichung nicht auf 0 gebracht:** Newton braucht $h(x) = 0$, also alles auf eine Seite.
+- Taschenrechner im **DEG**-Modus: Bei sin/cos immer RAD!
+- Zu früh gerundet: 5–6 Nachkommastellen notieren.
+- Vorzeichenfehler bei „$x_0 - \frac{\text{negativ}}{\text{negativ}}$“: Zähler und Nenner separat ausrechnen.
+:::
+
+## Übungsaufgaben
+
+<Aufgabe nr="A1" titel="Ableiten und vereinfachen" level="mittel">
+
+Leite ab und vereinfache: (a) $x^2e^{-3x}$, (b) $\frac{x}{\sqrt{x^2+4}}$, (c) $\ln(\sin x)$.
+
+<Fragment slot="loesung">
+
+(a) $2xe^{-3x} - 3x^2e^{-3x} = x(2 - 3x)e^{-3x}$.
+
+(b) $\frac{\sqrt{x^2+4} - x\cdot\frac{x}{\sqrt{x^2+4}}}{x^2+4} = \frac{x^2 + 4 - x^2}{(x^2+4)^{3/2}} = \frac{4}{(x^2+4)^{3/2}}$.
+
+(c) $\frac{\cos x}{\sin x} = \cot x$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="A2" titel="Newton-Schritt" level="mittel">
+
+Löse $e^x = 3 - x$ näherungsweise mit einem Newton-Schritt ab $x_0 = 1$.
+
+<Check client:load frage="x_1 =" loesung={[0.806825]} toleranz={0.0001} />
+
+<Fragment slot="loesung">
+
+$h(x) = e^x + x - 3$, $h'(x) = e^x + 1$. $x_1 = 1 - \frac{e - 2}{e + 1} = 1 - \frac{0.718282}{3.718282} \approx 0.806825$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="A3" titel="Zweite Ableitung" level="schwer">
+
+$f(x) = \ln(\cos x)$ auf $]-\frac\pi2, \frac\pi2[$. Bestimme $f'$, $f''$ und zeige, dass $f$ überall rechtsgekrümmt ist.
+
+<Fragment slot="loesung">
+
+$f'(x) = \frac{-\sin x}{\cos x} = -\tan x$, $f''(x) = -(1 + \tan^2 x) < 0$ für alle $x$ ⇒ überall rechtsgekrümmt (Maximum bei $x = 0$ mit $f(0) = 0$).
+
+</Fragment>
+</Aufgabe>

@@ -1,0 +1,190 @@
+---
+title: 'Woche 12: Stetigkeit und Differenzierbarkeit'
+description: Grenzwert einer Funktion, einseitige Grenzwerte, Stetigkeit, stetige Ergänzung hebbarer Lücken, stückweise Funktionen mit Parametern, links- und rechtsseitige Ableitung, Zusammenhang Stetigkeit und Differenzierbarkeit.
+sidebar:
+  order: 12
+  label: 'W12 · Stetigkeit & Differenzierbarkeit'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+„Stetig“ heisst anschaulich: ohne Absetzen zeichenbar (keine Sprünge). „Differenzierbar“ heisst zusätzlich: **keine Knicke**. In der Prüfung kommt das fast immer als **„Bestimme den Parameter so, dass f stetig bzw. differenzierbar ist“**.
+:::
+
+## 1. Grenzwert einer Funktion
+
+<Box typ="definition" titel="Grenzwert an einer Stelle">
+
+$f$ hat an der Stelle $x_0$ den Grenzwert $y_0$, $\lim\limits_{x\to x_0} f(x) = y_0$, falls für **jede** Folge $x_n \to x_0$ gilt: $f(x_n) \to y_0$.
+
+$x_0$ muss nicht in $D$ liegen, und $y_0$ muss nicht $f(x_0)$ sein!
+
+</Box>
+
+**Einseitige Grenzwerte:** $\lim_{x\to x_0^-}$ (von links, $x < x_0$) und $\lim_{x\to x_0^+}$ (von rechts). Der Grenzwert existiert genau dann, wenn **beide existieren und gleich sind**.
+
+<Box typ="beispiel" titel="Grenzwerte">
+
+- $\lim_{x\to2} x^2 = 4$.
+- $\lim_{x\to1}\frac{x^2-1}{x-1} = \lim_{x\to1}(x+1) = 2$, obwohl $f(1)$ nicht definiert ist.
+- $\frac{x}{|x|}$ bei $0$: von links $-1$, von rechts $+1$ ⇒ **kein** Grenzwert.
+- $\lim_{x\to\infty}\frac{3}{x^2+1} = 0$.
+- $\frac{8x-24}{x^2-2x-3} = \frac{8(x-3)}{(x-3)(x+1)} = \frac{8}{x+1}$: bei $x = 3$ Grenzwert $2$ (hebbar), bei $x = -1$ Pol.
+
+</Box>
+
+## 2. Stetigkeit
+
+<Box typ="definition" titel="Stetigkeit">
+
+$f$ heisst **stetig in $x_0$**, falls $\lim\limits_{x\to x_0} f(x)$ existiert **und** gleich $f(x_0)$ ist:
+
+$$
+\lim_{x\to x_0^-} f(x) = \lim_{x\to x_0^+} f(x) = f(x_0)
+$$
+
+$f$ heisst **stetig**, wenn sie in jedem Punkt ihres Definitionsbereichs stetig ist.
+
+</Box>
+
+<Box typ="satz" titel="Stetige Funktionen">
+
+Polynome, rationale Funktionen (auf ihrem Definitionsbereich!), $a^x$, $\log_a x$, $\sin$, $\cos$, $\tan$ sind stetig. Summen, Vielfache, Produkte, Quotienten (Nenner $\ne 0$) und Verkettungen stetiger Funktionen sind stetig. Ist $f$ stetig und streng monoton, ist auch $f^{-1}$ stetig.
+
+</Box>
+
+:::caution[Vorsicht mit „ohne Absetzen“]
+$f(x) = \frac1x$ ist **stetig**, denn $0$ gehört nicht zum Definitionsbereich! Die Bildvorstellung gilt nur auf Intervallen innerhalb von $D$.
+:::
+
+<Box typ="beispiel" titel="Unstetig">
+
+- $f(x) = -2$ für $x < 1$, $f(x) = x$ für $x \ge 1$: links $-2$, rechts $1$ ⇒ Sprung, unstetig in $1$.
+- $f(x) = \frac{x^2-1}{x-1}$ für $x \ne 1$, $f(1) = 3$: der Grenzwert ist $2 \ne 3$ ⇒ unstetig.
+- Heaviside $f(x) = 1$ für $x \ge 0$, $0$ für $x < 0$: unstetig in $0$, sonst stetig.
+
+</Box>
+
+### Stetige Ergänzung (Prüfungsklassiker)
+
+**Rezept:** Hebbare Lücke bei $x_0$ ⇒ Faktor $(x - x_0)$ mit Polynomdivision abspalten und kürzen ⇒ gekürzten Ausdruck bei $x_0$ auswerten.
+
+<Box typ="beispiel" titel="SEP HS22: f(x) = (x³ − 5x² + 6x)/(x − 2), f(2) = y₀">
+
+$x^3 - 5x^2 + 6x = x(x-2)(x-3)$ ⇒ $f(x) = x(x-3)$ für $x \ne 2$ ⇒ $y_0 = 2\cdot(-1) = -2$.
+
+</Box>
+
+## 3. Differenzierbarkeit
+
+<Box typ="definition" titel="Einseitige Ableitungen">
+
+$f$ ist in $x_0$ differenzierbar, wenn die **linksseitige** und die **rechtsseitige** Ableitung existieren und gleich sind:
+
+$$
+\lim_{h\to0^-}\frac{f(x_0+h) - f(x_0)}{h} = \lim_{h\to0^+}\frac{f(x_0+h) - f(x_0)}{h}
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="|x| in 0">
+
+Rechts: $\frac{|h|}{h} = 1$, links: $-1$ ⇒ **nicht** differenzierbar (Knick), aber stetig.
+
+</Box>
+
+<Box typ="satz" titel="Stetigkeit ↔ Differenzierbarkeit">
+
+- **differenzierbar ⇒ stetig.**
+- **stetig ⇏ differenzierbar** (Gegenbeispiel $|x|$).
+- Die Ableitung einer differenzierbaren Funktion muss nicht stetig sein. Ist sie es, heisst $f$ **stetig differenzierbar**.
+
+Anschaulich: stetig = keine Sprünge; differenzierbar = keine Sprünge **und keine Knicke**.
+
+</Box>
+
+### Stückweise Funktionen mit Parametern
+
+**Rezept** an jeder Nahtstelle $x_0$:
+
+1. **Stetigkeit:** linker Term $(x_0)$ = rechter Term $(x_0)$.
+2. **Differenzierbarkeit:** Ableitung des linken Terms $(x_0)$ = Ableitung des rechten Terms $(x_0)$.
+3. Gleichungssystem lösen.
+
+<Box typ="beispiel" titel="SEP HS24: sin(x) / ax² + bx + c / 5x − 2">
+
+$f(x) = \sin x$ für $x \le 0$, $ax^2 + bx + c$ für $0 < x < 1$, $5x - 2$ für $x \ge 1$.
+
+- Bei $0$, stetig: $\sin 0 = c$ ⇒ $c = 0$.
+- Bei $0$, differenzierbar: $\cos 0 = 2a\cdot0 + b$ ⇒ $b = 1$.
+- Bei $1$, stetig: $a + b + c = 5 - 2 = 3$ ⇒ $a = 2$.
+- Bei $1$, differenzierbar: $2a + b = 5$ ⇒ $4 + 1 = 5$ ✓
+
+Lösung $a = 2, b = 1, c = 0$. Vier Bedingungen für drei Unbekannte: Es hätte auch keine Lösung geben können!
+
+</Box>
+
+## Aufgaben
+
+<Aufgabe nr="12.1" titel="Parameter für Stetigkeit" level="leicht">
+
+$f(x) = x$ für $x \le 1$, $f(x) = a$ für $x > 1$. Für welches $a$ ist $f$ stetig?
+
+<Check client:load frage="a =" loesung={[1]} />
+
+<Fragment slot="loesung">
+
+Links bei 1: $1$. Rechts: $a$. Stetig für $a = 1$ (dann ist $f$ aber nicht differenzierbar in 1: Steigung 1 links, 0 rechts).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="12.2" titel="Differenzierbar?" level="mittel">
+
+Ist $f(x) = x^3$ für $x \le 1$, $f(x) = (x-2)^2$ für $x > 1$ in $x_0 = 1$ differenzierbar?
+
+<Fragment slot="loesung">
+
+Stetig: $1^3 = 1$ und $(1-2)^2 = 1$ ✓. Ableitungen: links $3x^2 = 3$, rechts $2(x-2) = -2$. $3 \ne -2$ ⇒ Knick, **nicht differenzierbar**.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="12.3" titel="SEP HS25: stetige Ergänzung" level="mittel">
+
+Wähle $c$, sodass $f(x) = \frac{x^3 + 2x^2 - 10x - 15}{x - 3}$ ($x \ne 3$), $f(3) = c$ stetig ist.
+
+<Check client:load frage="c =" loesung={[29]} />
+
+<Fragment slot="loesung">
+
+$p(3) = 27 + 18 - 30 - 15 = 0$ ✓ (hebbar). Division: $(x^3 + 2x^2 - 10x - 15) : (x - 3) = x^2 + 5x + 5$. Also $c = 9 + 15 + 5 = 29$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="12.4" titel="Glatter Übergang" level="schwer">
+
+Bestimme $a$ und $b$, sodass $f(x) = ax^2 + 1$ für $x \le 1$ und $f(x) = bx + 3$ für $x > 1$ differenzierbar ist.
+
+<Check client:load frage="a,\ b =" loesung={[-2, -4]} />
+
+<Fragment slot="loesung">
+
+Stetig: $a + 1 = b + 3$. Differenzierbar: $2a = b$. Einsetzen: $a + 1 = 2a + 3$ ⇒ $a = -2$, $b = -4$.
+
+Probe: $f(1) = -2 + 1 = -1$ und $-4 + 3 = -1$ ✓, Steigungen $2a = -4 = b$ ✓.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- $\lim_{x\to x_0} f(x)$ existiert ⇔ links- und rechtsseitiger Grenzwert gleich.
+- **Stetig in $x_0$:** links = rechts = $f(x_0)$. Hebbare Lücke: kürzen, einsetzen.
+- **Differenzierbar in $x_0$:** stetig **und** linke Ableitung = rechte Ableitung.
+- Differenzierbar ⇒ stetig, nicht umgekehrt ($|x|$).
+- Stückweise mit Parametern: pro Nahtstelle eine Gleichung für Stetigkeit und eine für die Ableitung.

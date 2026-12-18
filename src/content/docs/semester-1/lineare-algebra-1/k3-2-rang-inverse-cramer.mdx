@@ -1,0 +1,146 @@
+---
+title: 'Kapitel 3.2: Rang, Lösbarkeit, Inverse, Cramer'
+description: Rang einer Matrix, Lösbarkeitskriterium, Lösungsverhalten, Parameterdiskussion, Inverse mit Gauss-Jordan, lineare Unabhängigkeit mit Gauss, Cramersche Regel für 2×2-Systeme mit Sonderfällen.
+sidebar:
+  order: 5
+  label: 'K3.2 · Rang, Inverse, Cramer'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Gauss from '@components/interactive/Gauss.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Mit dem **Rang** kann man das Lösungsverhalten eines LGS sofort ablesen. Dasselbe Gauss-Werkzeug berechnet auch **Inverse** und prüft **lineare Unabhängigkeit**.
+:::
+
+## 1. Rang
+
+<Box typ="definition" titel="Rang">
+
+$\operatorname{rang}(A)$ = maximale Anzahl linear unabhängiger Zeilen (bzw. Spalten) = **Anzahl Nicht-Nullzeilen in der Zeilenstufenform**. Es gilt $0 \le \operatorname{rang}(A) \le \min(m, n)$.
+
+</Box>
+
+## 2. Lösbarkeit
+
+<Box typ="satz" titel="Lösbarkeitskriterium">
+
+$A\vec x = \vec b$ mit $m$ Gleichungen, $n$ Unbekannten, $r = \operatorname{rang}(A)$:
+
+| Bedingung | Lösungen |
+| --- | --- |
+| $r < \operatorname{rang}(A \mid \vec b)$ | **keine** (Widerspruchszeile $0 = c \ne 0$) |
+| $r = \operatorname{rang}(A \mid \vec b) = n$ | **genau eine** |
+| $r = \operatorname{rang}(A \mid \vec b) < n$ | **unendlich viele**, $n - r$ freie Variablen |
+
+</Box>
+
+### Parameterdiskussion
+
+**Vorgehen:** Mit dem Parameter wie mit einer Zahl Gauss rechnen, **aber nie durch einen Ausdruck teilen, der 0 sein könnte**. Die kritischen Werte (Pivot wird 0) einzeln untersuchen.
+
+<Box typ="beispiel" titel="x + y = 2, 2x + ay = b">
+
+$$
+\left(\begin{array}{cc|c} 1&1&2\\ 2&a&b\end{array}\right) \xrightarrow{Z_2 - 2Z_1} \left(\begin{array}{cc|c} 1&1&2\\ 0&a-2&b-4\end{array}\right)
+$$
+
+- $a \ne 2$: Rang 2 ⇒ **genau eine** Lösung $y = \frac{b-4}{a-2}$, $x = 2 - y$.
+- $a = 2$, $b = 4$: Nullzeile ⇒ **unendlich viele** ($x = 2 - t$, $y = t$).
+- $a = 2$, $b \ne 4$: $0 = b - 4 \ne 0$ ⇒ **keine** Lösung.
+
+</Box>
+
+## 3. Inverse mit Gauss-Jordan
+
+<Box typ="satz" titel="Verfahren">
+
+1. $(A \mid I_n)$ aufstellen.
+2. Mit Gauss-Jordan auf reduzierte ZSF bringen.
+3. Steht links $I_n$ (d. h. $\operatorname{rang}(A) = n$), dann steht rechts $A^{-1}$: $(I_n \mid A^{-1})$. Entsteht links eine Nullzeile, ist $A$ **nicht invertierbar**.
+
+</Box>
+
+<Gauss client:only="react" start={'2 1 1\n1 3 2\n1 0 0'} inv />
+
+:::note[Im Rechner]
+Der Rechner startet hier im Modus „Inverse über (A | I)“. Für das Beispiel ergibt sich $A^{-1} = \begin{pmatrix}0&0&1\\-2&1&3\\3&-1&-5\end{pmatrix}$. Probe: $AA^{-1} = I$.
+:::
+
+## 4. Lineare Unabhängigkeit mit Gauss
+
+$\vec a_1, \dots, \vec a_n$ (als **Spalten** einer Matrix) sind linear unabhängig $\iff$ $\lambda_1\vec a_1 + \dots + \lambda_n\vec a_n = \vec 0$ hat nur die triviale Lösung $\iff$ $\operatorname{rang}(\vec a_1 \cdots \vec a_n) = n$ (keine freien Variablen).
+
+## 5. Cramersche Regel (2×2)
+
+<Box typ="satz" titel="Cramer für 2×2">
+
+$$
+\begin{aligned} a_{11}x_1 + a_{12}x_2 &= b_1\\ a_{21}x_1 + a_{22}x_2 &= b_2\end{aligned}\qquad x_1 = \frac{\det A_1}{\det A},\quad x_2 = \frac{\det A_2}{\det A}
+$$
+
+mit $\det A = \begin{vmatrix}a_{11}&a_{12}\\a_{21}&a_{22}\end{vmatrix} = a_{11}a_{22} - a_{12}a_{21}$. In $A_k$ wird die **$k$-te Spalte durch $\vec b$ ersetzt**.
+
+</Box>
+
+| Fall | Lösungen |
+| --- | --- |
+| $\det A \ne 0$ | genau eine (Cramer) |
+| $\det A = \det A_1 = \det A_2 = 0$ ($A \ne 0$) | unendlich viele |
+| $\det A = 0$, aber $\det A_1 \ne 0$ oder $\det A_2 \ne 0$ | keine |
+
+<Box typ="beispiel" titel="2x + y = 5, x − 3y = −1">
+
+$\det A = -6 - 1 = -7$, $\det A_1 = \begin{vmatrix}5&1\\-1&-3\end{vmatrix} = -14$, $\det A_2 = \begin{vmatrix}2&5\\1&-1\end{vmatrix} = -7$ ⇒ $x = 2$, $y = 1$.
+
+</Box>
+
+## Aufgaben
+
+<Aufgabe nr="3.4" titel="Rang" level="leicht">
+
+$\operatorname{rang}\begin{pmatrix}1&2&3\\2&4&6\\1&1&1\end{pmatrix} = ?$
+
+<Check client:load frage="\text{rang} =" loesung={[2]} />
+
+<Fragment slot="loesung">
+
+$Z_2 - 2Z_1$ ist eine Nullzeile, $Z_3 - Z_1 = (0\ {-1}\ {-2})$ ⇒ zwei Nicht-Nullzeilen, Rang 2.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.5" titel="Parameterdiskussion" level="schwer">
+
+Für welche $a$ hat $x + y + z = 1$, $x + ay + z = 1$, $x + y + az = 1$ genau eine, keine oder unendlich viele Lösungen?
+
+<Fragment slot="loesung">
+
+$Z_2 - Z_1$: $(0\ \ a-1\ \ 0 \mid 0)$, $Z_3 - Z_1$: $(0\ \ 0\ \ a-1 \mid 0)$.
+
+- $a \ne 1$: Rang 3 ⇒ **genau eine** Lösung: $y = z = 0$, $x = 1$.
+- $a = 1$: Zwei Nullzeilen, Rang 1 = Rang erweitert ⇒ **unendlich viele** (2 freie Variablen: $x = 1 - s - t$).
+- **Keine** Lösung gibt es für kein $a$ (die rechte Seite wird nie widersprüchlich).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.6" titel="Linear unabhängig?" level="mittel">
+
+Sind $\begin{pmatrix}1\\0\\1\end{pmatrix}$, $\begin{pmatrix}0\\1\\1\end{pmatrix}$, $\begin{pmatrix}1\\1\\0\end{pmatrix}$ linear unabhängig?
+
+<Fragment slot="loesung">
+
+Als Spalten: $\begin{pmatrix}1&0&1\\0&1&1\\1&1&0\end{pmatrix} \xrightarrow{Z_3 - Z_1} \begin{pmatrix}1&0&1\\0&1&1\\0&1&-1\end{pmatrix} \xrightarrow{Z_3 - Z_2} \begin{pmatrix}1&0&1\\0&1&1\\0&0&-2\end{pmatrix}$ ⇒ Rang 3 ⇒ **unabhängig** (oder $\det = -2 \ne 0$).
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Rang = Nicht-Nullzeilen in der ZSF.
+- Keine Lösung: $\operatorname{rang} A < \operatorname{rang}(A|\vec b)$; genau eine: $= n$; unendlich viele: $< n$ ($n - r$ Parameter).
+- Parameter: nie durch einen Ausdruck teilen, der 0 werden kann, kritische Werte einzeln prüfen.
+- Inverse: $(A|I) \to (I|A^{-1})$. Cramer: $x_k = \det A_k / \det A$.

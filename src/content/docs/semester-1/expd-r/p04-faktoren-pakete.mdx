@@ -1,0 +1,145 @@
+---
+title: 'R 4: Faktoren und Pakete'
+description: Kategorielle Variablen als Faktoren – factor(), levels, Reihenfolge festlegen, umbenennen und zusammenfassen, geordnete Faktoren, Zahlen-Faktoren, cut(), droplevels; R-Pakete installieren und laden (Praktikum 5).
+sidebar:
+  order: 4
+  label: '4 · Faktoren & Pakete'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+Kategorielle Variablen (nominal **und** ordinal) speichert man in R als **Faktor**. Die Reihenfolge der Ausprägungen (Levels) bestimmt die Reihenfolge in Tabellen und Grafiken, deshalb lohnt es sich, sie bewusst zu setzen.
+:::
+
+## 1. Faktoren erzeugen
+
+```r
+pk <- c("gross", "klein", "mittel", "nicht vorhanden",
+        "nicht vorhanden", "mittel", "mittel", "klein")
+f1 <- factor(pk)
+levels(f1)      # "gross" "klein" "mittel" "nicht vorhanden"   ← alphabetisch!
+
+f2 <- factor(pk, levels = c("nicht vorhanden", "klein", "mittel", "gross"))
+table(f2)
+# nicht vorhanden           klein          mittel           gross
+#               2               2               3               1
+nlevels(f2)     # 4
+as.integer(f2)  # interne Codes 1..4 in Level-Reihenfolge
+```
+
+`factor(x, levels = …, labels = …, ordered = …)`:
+
+| Argument | Bedeutung |
+| --- | --- |
+| `levels` | erlaubte Ausprägungen **und ihre Reihenfolge** (Werte, die fehlen, werden `NA`!) |
+| `labels` | neue Namen für die Levels (gleiche Labels fassen zusammen) |
+| `ordered = TRUE` | ordinale Variable, Vergleiche wie `<` werden möglich |
+
+## 2. Umbenennen und zusammenfassen
+
+:::caution[So nicht]
+`f2[f2 == "klein"] <- "tief"` erzeugt `NA` mit der Warnung *invalid factor level*, weil „tief“ kein Level ist.
+:::
+
+```r
+# Variante 1: über labels (gleiche Labels = zusammenfassen)
+f3 <- factor(pk, levels = c("nicht vorhanden", "klein", "mittel", "gross"),
+                 labels = c("keine", "gering", "gering", "umfangreich"))
+table(f3)
+#       keine      gering umfangreich
+#           2           5           1
+
+# Variante 2: über character
+tmp <- as.character(f2)
+tmp[tmp %in% c("klein", "mittel")] <- "gering"
+f4 <- factor(tmp)
+
+levels(f2)[levels(f2) == "klein"] <- "tief"   # Variante 3: Level direkt umbenennen
+```
+
+## 3. Geordnete Faktoren
+
+```r
+f5 <- factor(pk, levels = c("nicht vorhanden", "klein", "mittel", "gross"), ordered = TRUE)
+f5[1] > f5[2]     # TRUE   ("gross" > "klein")
+max(f5)           # gross  Levels: nicht vorhanden < klein < mittel < gross
+```
+
+Ohne `ordered = TRUE` gibt `max()` einen Fehler, denn R weiss nicht, dass die Levels geordnet sind.
+
+## 4. Faktoren aus Zahlen
+
+:::danger[Zahlen-Faktor zurück in Zahlen]
+```r
+af <- factor(c(22, 26, 22, 20, 23))
+as.numeric(af)                  # 2 4 2 1 3       ← die internen Codes, FALSCH!
+as.numeric(as.character(af))    # 22 26 22 20 23  ← richtig
+```
+:::
+
+**Metrisch → Klassen** mit `cut()` (Intervalle `(a, b]`):
+
+```r
+az <- c(3, 15, 25, 38, 45, 50, 62, 75, 90, 120)
+table(cut(az, breaks = c(0, 30, 60, 120)))
+#   (0,30]  (30,60] (60,120]
+#        3        3        4
+table(cut(az, breaks = c(0, 30, 60, 120), labels = c("kurz", "mittel", "lang")))
+```
+
+**Leere Levels entfernen** nach dem Filtern:
+
+```r
+ff <- f2[f2 != "gross"]
+levels(ff)                # enthält "gross" noch (0-mal) → leerer Balken im Barplot
+levels(droplevels(ff))    # "nicht vorhanden" "klein" "mittel"
+```
+
+`relevel(f, ref = "mittel")` setzt die Referenzkategorie (für Modelle in späteren Modulen).
+
+## 5. R-Pakete
+
+- R wird über **Pakete** (CRAN, über 15 000) erweitert. 14 Standardpakete (`base`, `stats`, `graphics`, …) und 15 empfohlene (`MASS`, `lattice`, …) sind schon dabei.
+- **Installieren** (einmal pro Rechner): `install.packages("readxl")` oder *Tools → Install Packages*. Mirror: Switzerland (ETH Zürich).
+- **Laden** (in jedem Skript): `library(readxl)`. Ohne Laden: `readxl::read_excel(...)`.
+- `tidyverse` bündelt ggplot2, dplyr, tidyr, readr, … (siehe [R 8](/semester-1/expd-r/p10-ggplot2/)).
+
+## Aufgaben
+
+<Aufgabe nr="R4.1" titel="Ordinale Variable vorbereiten" level="mittel">
+
+`zufrieden <- c("gut", "schlecht", "sehr gut", "gut", "mittel", "sehr gut")`. Erstelle einen geordneten Faktor (schlecht < mittel < gut < sehr gut), zeichne ein Balkendiagramm in dieser Reihenfolge und gib den Median-Level aus.
+
+<Fragment slot="loesung">
+
+```r
+fz <- factor(zufrieden, levels = c("schlecht", "mittel", "gut", "sehr gut"), ordered = TRUE)
+barplot(table(fz))
+levels(fz)[median(as.integer(fz))]    # "gut"
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="R4.2" titel="Altersklassen" level="leicht">
+
+Teile `mtcars$hp` in die Klassen „schwach“ (≤ 100), „mittel“ (100, 200] und „stark“ (> 200) ein und erstelle die Häufigkeitstabelle.
+
+<Fragment slot="loesung">
+
+```r
+k <- cut(mtcars$hp, breaks = c(0, 100, 200, Inf), labels = c("schwach", "mittel", "stark"))
+table(k)     # schwach 9, mittel 16, stark 7
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `factor(x, levels = …)` legt die Reihenfolge fest, `labels` benennt um oder fasst zusammen, `ordered = TRUE` macht ordinal.
+- Zahlen-Faktor zurück: `as.numeric(as.character(f))`.
+- `cut()` für Klassen, `droplevels()` nach dem Filtern.
+- Pakete: einmal `install.packages()`, in jedem Skript `library()`.

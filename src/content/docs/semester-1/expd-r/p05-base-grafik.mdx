@@ -1,0 +1,178 @@
+---
+title: 'R 5: Base-Grafik'
+description: Klassische Grafiken in R – Häufigkeitstabellen, barplot, Kreuztabellen, gruppierte Balken, mosaicplot, boxplot/stripchart nach Gruppen, plot() mit Formel, col/pch/cex/type/log, legend, points/lines/abline/segments/text, Farben, par() und Grafiken speichern (Praktikum 2, 5, 6, 7).
+sidebar:
+  order: 5
+  label: '5 · Base-Grafik'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+**High-level**-Funktionen (`plot`, `hist`, `barplot`, `boxplot`, `mosaicplot`) erzeugen eine neue Grafik. **Low-level**-Funktionen (`points`, `lines`, `abline`, `text`, `legend`) fügen etwas zu einer bestehenden hinzu. In der Prüfung genügt eine Skizze, aber der **R-Code** muss stimmen.
+:::
+
+## 1. Eine kategorielle Variable
+
+```r
+tab <- table(Erheb$Q04_Haarfarbe)                    # absolute Häufigkeiten
+tab / length(Erheb$Q04_Haarfarbe)                    # relative
+cumsum(table(Erheb$Q11_Schlafzimmer))                # kumuliert (ordinal)
+barplot(tab, main = "Haarfarbe", xlab = "", ylab = "Anzahl",
+        col = c("gold", "#593b1d", "black"), las = 1)
+barplot(sort(table(Erheb$Q09_Geschwister), decreasing = TRUE))   # Pareto
+pie(tab)
+```
+
+| Argument | Wirkung |
+| --- | --- |
+| `main`, `xlab`, `ylab` | Titel, Achsentitel |
+| `col` | Farbe (eine oder eine pro Balken) |
+| `las` | Ausrichtung der Achsenbeschriftung: 0 parallel, 1 horizontal, 2 senkrecht zur Achse |
+| `names.arg` | eigene Balkennamen |
+| `cex.names`, `cex.main` | Schriftgrösse |
+| `horiz = TRUE` | liegende Balken |
+| `ylim = c(0, 30)` | Achsenbereich |
+
+## 2. Zwei Variablen
+
+```r
+resTab <- table(dat$Q04_Haarfarbe, dat$Q01_Klasse)      # Kreuztabelle
+prop.table(resTab)              # Anteil am Gesamten
+prop.table(resTab, margin = 1)  # pro Zeile
+prop.table(resTab, margin = 2)  # pro Spalte
+addmargins(resTab)              # mit Totalen
+
+colVec <- c("gold", "#593b1d", "black")
+barplot(resTab, col = colVec, beside = TRUE)            # gruppiert
+barplot(resTab, col = colVec)                           # gestapelt
+legend("topleft", legend = rownames(resTab), fill = colVec, bty = "n")
+mosaicplot(resTab, col = colVec, main = "Haarfarbe vs. Klasse", las = 1)
+
+boxplot(Q15_Anreisezeit ~ Q01_Klasse, data = dat, main = "Anreisezeit nach Klasse")
+stripchart(Q15_Anreisezeit ~ Q01_Klasse, data = dat, vertical = TRUE,
+           method = "stack", ylab = "Anreisezeit [Min.]")
+```
+
+## 3. Streudiagramm mit `plot()`
+
+`plot()` ist **generisch**: Je nach Typ der Argumente ruft R eine andere Methode auf (für zwei Zahlenvektoren `plot.default`, für einen Faktor ein Balkendiagramm, für einen Data Frame `pairs`).
+
+```r
+plot(x = mpg$displ, y = mpg$cty,                         # Vektoren
+     main = "Effizienz im Stadtverkehr", xlab = "Hubraum [l]", ylab = "Meilen pro Gallone")
+plot(cty ~ displ, data = mpg)                            # Formel: y ~ x ("in Abhängigkeit von")
+```
+
+| Argument | Wirkung |
+| --- | --- |
+| `xlim = c(3, 5)`, `ylim` | Achsenbereich |
+| `col` | Farbe: Name (`"red"`, `colors()`), Zahl (Index in `palette()`), Hex `"#FF0000"`, `rgb(0, 0, 1, alpha = 0.3)` |
+| `pch` | Symbol: 1 Kreis (Standard), 16 gefüllter Punkt, 17 Dreieck, 15 Quadrat, oder Zeichen `"@"` |
+| `cex` | Symbolgrösse (1 = Standard) |
+| `type` | `"p"` Punkte, `"l"` Linien, `"b"`/`"o"` beides, `"h"` vertikale Striche, `"s"` Treppe, `"n"` nichts |
+| `log` | `"x"`, `"y"`, `"xy"` logarithmische Achsen |
+| `las = 1` | Zahlen an der y-Achse waagrecht |
+
+:::tip[Farbe oder Symbol nach Gruppe]
+```r
+mpg$drvFac <- factor(mpg$drv)                     # Levels "4" "f" "r"
+farben <- c("black", "red", "darkgreen")
+plot(cty ~ displ, data = mpg, pch = 17, col = farben[mpg$drvFac])   # Faktor als Index!
+legend("topright", title = "Antrieb", legend = levels(mpg$drvFac),
+       col = farben, pch = 17, bty = "n")
+```
+Der Farbvektor wird **mit dem Faktor indexiert**: Jede Beobachtung bekommt die Farbe ihres Levels. Mehr als etwa 8 Farben sind kaum unterscheidbar.
+:::
+
+**Viele Punkte:** `col = rgb(0, 0, 0, alpha = 0.1)` macht sie transparent, so werden Häufungen sichtbar.
+
+## 4. Low-level-Funktionen
+
+```r
+plot(mpg$displ, mpg$cty, pch = 16, ylim = c(0, 45), las = 1,
+     xlab = "Hubraum [l]", ylab = "Meilen pro Gallone")
+points(mpg$displ, mpg$hwy, pch = 16, col = "red")                 # weitere Punkte
+m <- aggregate(cty ~ displ, data = mpg, FUN = mean)
+lines(m$displ, m$cty, col = "blue", lwd = 2)                      # Linie (Mittelwerte)
+abline(h = 30, lty = 2)                   # horizontale Linie
+abline(v = 2, lwd = 4, col = "blue")      # vertikale Linie
+abline(a = 40, b = -10, col = "red")      # Gerade y = a + b·x
+segments(x0 = 3, y0 = 35, x1 = 6, y1 = 20)          # Strecke
+arrows(x0 = 6.5, y0 = 30, x1 = 7, y1 = 15, length = 0.1)
+text(x = 5, y = 40, labels = "Text", pos = 4, col = "red")    # pos: 1 unten 2 links 3 oben 4 rechts
+mtext("Rand-Text", side = 3)
+legend("topright", legend = c("city", "highway"), col = c("black", "red"), pch = 16)
+```
+
+`lty` = Linientyp (1 durchgezogen, 2 gestrichelt, 3 gepunktet), `lwd` = Linienbreite. `identify(x, y)` zeigt interaktiv angeklickte Punkte an.
+
+## 5. Layout mit `par()`
+
+```r
+oldPar <- par(mfrow = c(1, 2))   # 1 Zeile, 2 Grafiken nebeneinander (zeilenweise)
+hist(x); boxplot(x)
+par(oldPar)                      # zurücksetzen!
+
+par(mfcol = c(2, 2))             # spaltenweise auffüllen
+par(mar = c(4, 4, 1, 8), xpd = TRUE)   # Ränder (unten, links, oben, rechts); xpd: auch ausserhalb zeichnen
+legend(x = 7.3, y = 40, legend = c("city", "highway"), pch = 16, col = c("black", "red"))
+```
+
+## 6. Grafiken speichern
+
+```r
+pdf(file = "scatterplot.pdf", width = 7, height = 5)   # 1. Device öffnen (Inches)
+plot(cty ~ displ, data = mpg, pch = 16)                # 2. Grafik erstellen
+dev.off()                                              # 3. Device schliessen (sonst leere Datei!)
+
+png("scatterplot.png", width = 800, height = 600)      # Pixel; res = für Auflösung
+```
+
+Oder im RStudio-Tab *Plots → Export*.
+
+## Aufgaben
+
+<Aufgabe nr="R5.1" titel="Streudiagramm nach Gruppen" level="mittel">
+
+Mit `mtcars`: Zeichne `mpg` gegen `wt`, färbe die Punkte nach Zylinderzahl (4, 6, 8) ein und füge eine Legende sowie eine horizontale Linie beim mittleren `mpg` hinzu.
+
+<Fragment slot="loesung">
+
+```r
+zyl <- factor(mtcars$cyl)
+farben <- c("steelblue", "orange", "firebrick")
+plot(mpg ~ wt, data = mtcars, col = farben[zyl], pch = 16, las = 1,
+     xlab = "Gewicht [1000 lbs]", ylab = "Meilen pro Gallone")
+abline(h = mean(mtcars$mpg), lty = 2)
+legend("topright", title = "Zylinder", legend = levels(zyl), col = farben, pch = 16, bty = "n")
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="R5.2" titel="Zwei Grafiken nebeneinander" level="leicht">
+
+Zeichne Histogramm und Boxplot von `mtcars$hp` nebeneinander und speichere beides als `hp.pdf`.
+
+<Fragment slot="loesung">
+
+```r
+pdf("hp.pdf", width = 8, height = 4)
+par(mfrow = c(1, 2))
+hist(mtcars$hp, main = "Histogramm", xlab = "PS")
+boxplot(mtcars$hp, main = "Boxplot", ylab = "PS")
+dev.off()
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- 1 kategoriell: `table` → `barplot` (Pareto mit `sort`). 2 kategoriell: `table(a, b)`, `prop.table(…, margin)`, `barplot(beside = TRUE)`, `mosaicplot`, `legend`.
+- Metrisch nach Gruppe: `boxplot(y ~ g, data)`, `stripchart(…, vertical = TRUE, method = "stack")`.
+- `plot(y ~ x, data)` mit `col`, `pch`, `cex`, `type`, `log`, `xlim`; Farbe pro Gruppe: `farben[faktor]`.
+- Ergänzen: `points`, `lines`, `abline`, `segments`, `text`, `legend`. Layout: `par(mfrow)`, zurücksetzen.
+- Speichern: `pdf()`/`png()` → plotten → `dev.off()`.

@@ -1,0 +1,174 @@
+---
+title: 'Woche 8: Umkehrfunktion und Logarithmus'
+description: Wertebereich, surjektiv, injektiv, bijektiv, Umkehrfunktion berechnen, Komposition von Funktionen, natürlicher Logarithmus als Umkehrfunktion von e^x, Logarithmengesetze.
+sidebar:
+  order: 8
+  label: 'W8 · Umkehrfunktion & ln'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Wann kann man eine Funktion „rückwärts“ lesen, also zu jedem $y$ eindeutig das $x$ finden? Antwort: wenn sie **bijektiv** ist. Das wichtigste Beispiel ist der **natürliche Logarithmus** als Umkehrfunktion von $e^x$.
+:::
+
+## 1. Surjektiv, injektiv, bijektiv
+
+<Box typ="definition" titel="Wertebereich">
+
+Für $f: D \to B$ ist $W = f(D) = \{y \in B \mid y = f(x) \text{ für ein } x \in D\}$ der **Wertebereich** (das Bild): alle Werte, die tatsächlich angenommen werden.
+
+</Box>
+
+<Box typ="definition" titel="Surjektiv, injektiv, bijektiv">
+
+- **surjektiv:** $f(D) = B$. Jedes $y \in B$ wird getroffen (mindestens ein Urbild).
+- **injektiv:** $x_1 \ne x_2 \Rightarrow f(x_1) \ne f(x_2)$. Jedes $y$ wird höchstens einmal getroffen.
+- **bijektiv:** surjektiv **und** injektiv. Genau ein Urbild pro $y$.
+
+</Box>
+
+<Box typ="beispiel" titel="f(x) = x² umkehrbar machen">
+
+- $f: \mathbb{R} \to \mathbb{R}$: nicht surjektiv ($-2$ hat kein Urbild), nicht injektiv ($f(-2) = f(2) = 4$).
+- **Problem 1 lösen:** Bildmenge verkleinern, $f: \mathbb{R} \to \mathbb{R}_0^+$ ist surjektiv.
+- **Problem 2 lösen:** Definitionsbereich verkleinern, $f: \mathbb{R}_0^+ \to \mathbb{R}_0^+$ ist bijektiv.
+- Umkehrfunktion: $f^{-1}(y) = \sqrt y$.
+
+</Box>
+
+<Box typ="satz" titel="Streng monoton ⇒ injektiv">
+
+Ist $f$ streng monoton, dann ist $f$ injektiv (auf dem Wertebereich also bijektiv und umkehrbar).
+
+</Box>
+
+**Horizontaler-Linien-Test:** $f$ ist injektiv genau dann, wenn jede waagrechte Gerade den Graphen höchstens einmal schneidet.
+
+## 2. Umkehrfunktion
+
+<Box typ="definition" titel="Umkehrfunktion">
+
+Ist $f: D \to W$ bijektiv, gibt es genau eine **Umkehrfunktion** $f^{-1}: W \to D$ mit
+
+$$
+f^{-1}(f(x)) = x\ \ \forall x \in D, \qquad f(f^{-1}(y)) = y\ \ \forall y \in W.
+$$
+
+Definitions- und Wertebereich **tauschen**. Der Graph von $f^{-1}$ ist der an $y = x$ **gespiegelte** Graph von $f$.
+
+</Box>
+
+**Rezept:**
+
+1. Bereich wählen, auf dem $f$ bijektiv ist (z. B. wo $f$ streng monoton ist).
+2. $y = f(x)$ nach $x$ **auflösen**.
+3. Variablen **tauschen**: $y = f^{-1}(x)$.
+4. $D$ und $W$ tauschen.
+
+<Box typ="beispiel" titel="f(x) = x² + 4x − 3">
+
+Quadratisch ergänzen: $y = (x+2)^2 - 7$. Scheitel $(-2, -7)$, also bijektiv auf $[-2, \infty[ \to [-7, \infty[$.
+
+$y + 7 = (x+2)^2 \Rightarrow x = \sqrt{y+7} - 2$ (positive Wurzel, weil $x \ge -2$). Also $f^{-1}(x) = \sqrt{x+7} - 2$ mit $f^{-1}: [-7, \infty[ \to [-2, \infty[$.
+
+</Box>
+
+<Box typ="beispiel" titel="Trigonometrische Funktionen">
+
+$\cos: \mathbb{R}\to\mathbb{R}$ ist weder surjektiv noch injektiv. $\cos: [0, \pi] \to [-1, 1]$ ist bijektiv, die Umkehrfunktion ist $\arccos: [-1, 1] \to [0, \pi]$. Analog $\arcsin: [-1,1] \to [-\frac\pi2, \frac\pi2]$ und $\arctan: \mathbb{R} \to\, ]-\frac\pi2, \frac\pi2[$.
+
+</Box>
+
+## 3. Komposition (Verkettung)
+
+<Box typ="definition" titel="Komposition">
+
+$(f \circ g)(x) = f(g(x))$, gesprochen „$f$ nach $g$“: **zuerst $g$, dann $f$**. Voraussetzung: $g(D) \subseteq$ Definitionsbereich von $f$.
+
+</Box>
+
+<Box typ="beispiel" titel="Verketten">
+
+- $f(y) = y^2$, $g(x) = x - 1$: $(f\circ g)(x) = (x-1)^2$.
+- $f(x) = 2x + 3$, $g(x) = 5x + 7$: $f \circ g = 2(5x+7) + 3 = 10x + 17$, aber $g \circ f = 5(2x+3) + 7 = 10x + 22$. **Nicht kommutativ!**
+- $e^{2x}$ ist $f \circ g$ mit innerer Funktion $g(x) = 2x$ und äusserer $f(y) = e^y$.
+
+</Box>
+
+## 4. Natürlicher Logarithmus
+
+<Box typ="definition" titel="ln">
+
+$e^x: \mathbb{R} \to \mathbb{R}^+$ ist streng monoton wachsend, also bijektiv. Die Umkehrfunktion ist der **natürliche Logarithmus**
+
+$$
+\ln: \mathbb{R}^+ \to \mathbb{R}, \qquad \ln(e^x) = x\ \ \forall x\in\mathbb{R}, \qquad e^{\ln y} = y\ \ \forall y > 0.
+$$
+
+</Box>
+
+| Regel | Formel |
+| --- | --- |
+| Produkt | $\ln(ab) = \ln a + \ln b$ |
+| Quotient | $\ln\frac ab = \ln a - \ln b$ |
+| Potenz | $\ln(a^r) = r\ln a$ |
+| spezielle Werte | $\ln 1 = 0$, $\ln e = 1$, $\ln x < 0$ für $0 < x < 1$ |
+| Basiswechsel | $a^x = e^{x\ln a}$, $\log_a x = \frac{\ln x}{\ln a}$ |
+
+:::caution[Typische Fehler]
+$\ln(a + b) \ne \ln a + \ln b$. $\ln(x)$ ist nur für $x > 0$ definiert. $(\ln x)^2 \ne \ln(x^2)$.
+:::
+
+:::tip[Gleichungen mit Exponenten]
+$2^n > 700 \iff n\ln 2 > \ln 700 \iff n > \frac{\ln 700}{\ln 2} = \log_2 700 \approx 9.45$. Dieser Schritt kommt in ε-N-Aufgaben vor (SEP HS23).
+:::
+
+## Aufgaben
+
+<Aufgabe nr="8.1" titel="Umkehrfunktion eines Bruchs" level="mittel">
+
+Bestimme die Umkehrfunktion von $f(x) = \frac{2x-1}{x+3}$ mit Definitions- und Wertebereich.
+
+<Fragment slot="loesung">
+
+$y(x + 3) = 2x - 1 \Rightarrow yx - 2x = -1 - 3y \Rightarrow x(y - 2) = -(1 + 3y) \Rightarrow x = \frac{3y+1}{2-y}$.
+
+$f^{-1}(x) = \frac{3x+1}{2-x}$. $f: \mathbb{R}\setminus\{-3\} \to \mathbb{R}\setminus\{2\}$ (2 ist die waagrechte Asymptote und wird nie angenommen), $f^{-1}: \mathbb{R}\setminus\{2\} \to \mathbb{R}\setminus\{-3\}$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="8.2" titel="Exponentialgleichung" level="leicht">
+
+Löse $3\cdot e^{2x} = 12$.
+
+<Check client:load frage="x =" loesung={[0.6931472]} toleranz={0.0001} />
+
+<Fragment slot="loesung">
+
+$e^{2x} = 4 \Rightarrow 2x = \ln 4 \Rightarrow x = \frac{\ln 4}{2} = \ln 2 \approx 0.693$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="8.3" titel="Verkettung zerlegen" level="leicht">
+
+Zerlege in innere und äussere Funktion: (a) $\sqrt{5-x}$, (b) $\ln(x^2+1)$, (c) $\sin(x^5)$, (d) $e^{-0.5x^2}$.
+
+<Fragment slot="loesung">
+
+(a) innen $5 - x$, aussen $\sqrt{y}$. (b) innen $x^2 + 1$, aussen $\ln y$. (c) innen $x^5$, aussen $\sin y$. (d) innen $-0.5x^2$, aussen $e^y$. Diese Zerlegung braucht man für die Kettenregel (Woche 9), alle vier kommen in Prüfungen vor.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Surjektiv** (alle $y$ getroffen), **injektiv** (höchstens einmal), **bijektiv** (genau einmal) ⇒ umkehrbar.
+- Streng monoton ⇒ injektiv. Notfalls Definitionsbereich einschränken.
+- Umkehrfunktion: nach $x$ auflösen, Variablen tauschen. Der Graph wird an $y = x$ gespiegelt.
+- $(f\circ g)(x) = f(g(x))$, nicht kommutativ.
+- $\ln$ = Umkehrfunktion von $e^x$; $\ln(ab) = \ln a + \ln b$, $\ln a^r = r\ln a$, $a^x = e^{x\ln a}$.

@@ -1,0 +1,23 @@
+---
+/**
+ * Farbige Box für Definitionen, Sätze, Beispiele und Bemerkungen.
+ * <Box typ="definition" titel="Nullstelle"> ... </Box>
+ */
+interface Props {
+	typ: 'definition' | 'satz' | 'beispiel' | 'bemerkung';
+	titel?: string;
+}
+const { typ, titel } = Astro.props;
+const label = { definition: 'Definition', satz: 'Satz', beispiel: 'Beispiel', bemerkung: 'Bemerkung' }[typ];
+const color = {
+	definition: 'var(--box-def)',
+	satz: 'var(--box-satz)',
+	beispiel: 'var(--box-bsp)',
+	bemerkung: 'var(--sl-color-gray-3)',
+}[typ];
+---
+
+<div class="box" style={`--box-color:${color}`}>
+	<p class="box-title">{label}{titel && <span>{titel}</span>}</p>
+	<slot />
+</div>

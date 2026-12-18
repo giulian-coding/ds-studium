@@ -1,0 +1,209 @@
+---
+title: 'Woche 3: Metrische Variablen und Lagemasse'
+description: Stripchart, Histogramm (Klassenbreite, Dichte), Verteilungsformen, empirische Verteilungsfunktion, Mittelwert, Median, Modus.
+sidebar:
+  order: 3
+  label: 'W3 · Metrisch & Lagemasse'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Kennzahlen from '@components/interactive/Kennzahlen.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Grafiken für **eine metrische Variable** (Stripchart, Histogramm, empirische Verteilungsfunktion) und die ersten **Lagemasse**: Mittelwert, Median, Modus.
+:::
+
+## 1. Stripchart
+
+Jeder Datenpunkt wird als kleines Symbol auf einer Linie aufgetragen. Nachteil: Gleiche Werte liegen übereinander. Abhilfe: **verwackeln** oder **stapeln**.
+
+```r
+koerpergroesse <- c(162, 184, 211, 168, 173, 189, 186, 164,
+                    175, 182, 178, 176, 170, 179, 175, 190)
+stripchart(koerpergroesse, xlab = "Körpergrösse [cm]")
+stripchart(koerpergroesse, method = "jitter")   # verwackelt
+stripchart(koerpergroesse, method = "stack")    # gestapelt
+```
+
+## 2. Histogramm
+
+Das Histogramm visualisiert die **Verteilung**: In welchem Bereich liegen die Daten, wo liegen viele, wo wenige?
+
+**Konstruktion:**
+
+1. Bildung von (meist gleich breiten) **Klassen** „von … bis und mit …“, also $(a, b]$.
+2. Anzahl Werte pro Klasse bestimmen.
+3. Darstellung mit Balken **ohne Lücken** (Unterschied zum Balkendiagramm!).
+
+```r
+hist(faithful$waiting)                                    # Klassen automatisch
+hist(faithful$waiting, breaks = seq(40, 100, 5),          # eigene Klassen
+     labels = TRUE, col = "lightblue",
+     xlab = "Wartezeit [min]", ylab = "Absolute Häufigkeit",
+     main = "Old-Faithful-Geysir")
+table(cut(faithful$waiting, breaks = seq(40, 100, 5)))    # Häufigkeiten pro Klasse
+```
+
+### Anzahl Klassen
+
+Die Klassenbreite kann das Bild stark beeinflussen, vor allem bei kleinen Stichproben. Faustregeln für die Anzahl Klassen $k$ bei $n$ Beobachtungen:
+
+| Regel | Formel |
+| --- | --- |
+| Wurzelregel | $k = \lfloor\sqrt n\rfloor$ bzw. $k \approx \sqrt n$ |
+| Zehnerlog | $k = \lfloor 10\cdot\log_{10}(n)\rfloor$ |
+| Sturges (Default in R) | $k \approx 1 + \log_2(n)$ |
+
+Ratschlag: verschiedene Breiten ausprobieren und das Histogramm wählen, das die Form am besten zeigt.
+
+### Ungleiche Klassenbreiten: Dichte
+
+:::danger[Häufigster Fehler]
+Bei **ungleichen** Klassenbreiten darf die Balkenhöhe **nicht** die Anzahl sein, sonst sehen breite Klassen viel zu gross aus. Die **Fläche** muss proportional zur relativen Häufigkeit sein.
+:::
+
+$$
+\text{Balkenhöhe (Dichte)} = \frac{\text{Anzahl Beobachtungen in der Klasse}}{n \cdot (\text{obere} - \text{untere Klassengrenze})}
+$$
+
+Beispiel Old Faithful: Klasse $(40, 55]$ mit 59 von 272 Werten hat die Höhe $\frac{59}{272 \cdot 15} = 0.014$, die Fläche ist $0.014 \cdot 15 = 0.217$ = relative Häufigkeit.
+
+```r
+hist(faithful$waiting, freq = FALSE,                    # Dichte statt Anzahl
+     breaks = c(40, 50, 55, 60, 75, 80, 85, 100))
+```
+
+### Form der Verteilung
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **symmetrisch** | lässt sich an einer senkrechten Achse spiegeln |
+| **rechtsschief** | links steiler Anstieg, rechts langer flacher Ausläufer (z. B. Einkommen, Wartezeiten) |
+| **linksschief** | umgekehrt: langer Ausläufer nach links |
+| **unimodal / bimodal / multimodal** | ein / zwei / mehrere Gipfel |
+
+## 3. Empirische Verteilungsfunktion
+
+<Box typ="definition" titel="Empirische Verteilungsfunktion">
+
+$$
+F_n(x) = \frac{\text{Anzahl Beobachtungen} \le x}{n}
+$$
+
+Sie zeigt die **kumulierten relativen Häufigkeiten**, eine Treppenfunktion von 0 bis 1.
+
+</Box>
+
+```r
+plot(ecdf(koerpergroesse))
+ecdf(koerpergroesse)(180)    # 0.625: 62.5 % sind 180 cm oder kleiner
+```
+
+## 4. Lagemasse
+
+**Lagemasse** beschreiben, um welchen „mittleren“ Wert die Daten liegen (nur bei unimodalen Verteilungen wirklich sinnvoll). **Streumasse** (Woche 4) beschreiben, wie breit die Verteilung ist.
+
+<Box typ="definition" titel="Arithmetisches Mittel">
+
+$$
+\bar x = \frac{1}{n}\sum_{i=1}^n x_i = \frac{x_1 + x_2 + \dots + x_n}{n}
+$$
+
+- Kann Werte annehmen, die im Datensatz nicht vorkommen.
+- Liegt immer zwischen Minimum und Maximum.
+- Entspricht dem **Schwerpunkt**: Extreme Werte ziehen ihn mit ihrer Hebelwirkung beliebig weit. **Nicht robust!**
+
+</Box>
+
+<Box typ="definition" titel="Median">
+
+Daten ordnen: $x_{[1]} \le x_{[2]} \le \dots \le x_{[n]}$. Dann
+
+$$
+\tilde x = \begin{cases} x_{[(n+1)/2]} & n \text{ ungerade} \\[1mm] \tfrac12\left(x_{[n/2]} + x_{[n/2+1]}\right) & n \text{ gerade} \end{cases}
+$$
+
+50 % der Werte sind kleiner (oder gleich), 50 % grösser (oder gleich). **Robust** gegenüber Ausreissern.
+
+</Box>
+
+<Box typ="beispiel" titel="Mittelwert vs. Median">
+
+| Daten | $\bar x$ | $\tilde x$ | Modus |
+| --- | --- | --- | --- |
+| 3, 3, 4, 5, 6 | $21/5 = 4.2$ | $x_{[3]} = 4$ | 3 |
+| 1, 2, 3, 1000 | $1006/4 = 251.5$ | $\tfrac12(2 + 3) = 2.5$ | nicht sinnvoll |
+
+Ein einziger Ausreisser (z. B. Tippfehler) verfälscht den Mittelwert grob, der Median bleibt stabil.
+
+</Box>
+
+```r
+mean(x); median(x)
+names(which.max(table(x)))   # Modus (diskrete Daten)
+```
+
+### Wann Mittelwert, wann Median?
+
+- **Symmetrisch, ohne Ausreisser:** Mittelwert geeignet (≈ Median).
+- **Rechtsschief:** Mittelwert > Median. Der Mittelwert ist für die Mehrheit **zu hoch**, der Median liegt dort, wo die Mehrheit ist.
+- **Linksschief:** Mittelwert < Median.
+
+:::tip[Merkregel]
+Der Mittelwert wird in Richtung des **langen Schwanzes** gezogen. Mittelwert > Median ⇒ rechtsschief.
+:::
+
+## 5. Ausprobieren
+
+Gib eigene Daten ein, verändere die Klassenbreite und füge einen Ausreisser hinzu:
+
+<Kennzahlen client:only="react" />
+
+## Aufgaben
+
+<Aufgabe nr="3.1" titel="Mittelwert und Median" level="leicht">
+
+Berechne von Hand Mittelwert und Median von $2, 4, 4, 5, 7, 9, 10, 15$.
+
+<Check client:load frage="\bar x,\ \tilde x =" loesung={[7, 6]} />
+
+<Fragment slot="loesung">
+
+$\bar x = 56/8 = 7$. $n = 8$ ist gerade: $\tilde x = \frac12(x_{[4]} + x_{[5]}) = \frac12(5 + 7) = 6$. Mittelwert > Median: leicht rechtsschief (wegen der 15).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.2" titel="Histogramm mit ungleichen Klassen" level="mittel">
+
+Von 200 Mitarbeitenden verdienen 120 zwischen 4000 und 6000 CHF und 80 zwischen 6000 und 10000 CHF. Wie hoch müssen die beiden Balken im Dichte-Histogramm sein?
+
+<Check client:load frage="h_1,\ h_2 =" loesung={[0.0003, 0.0001]} toleranz={0.000001} />
+
+<Fragment slot="loesung">
+
+$h_1 = \frac{120}{200 \cdot 2000} = 0.0003$, $h_2 = \frac{80}{200 \cdot 4000} = 0.0001$. Obwohl in der zweiten Klasse „nur“ 1.5-mal weniger Leute sind, ist ihr Balken dreimal tiefer, weil sie doppelt so breit ist.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.3" titel="Schiefe erkennen" level="leicht">
+
+Bei den Monatslöhnen in einer Firma ist $\bar x = 7800$ und $\tilde x = 6500$. Wie ist die Verteilung vermutlich geformt, und welches Lagemass beschreibt den „typischen“ Lohn besser?
+
+<Fragment slot="loesung">
+
+Mittelwert > Median ⇒ **rechtsschief** (wenige sehr hohe Löhne). Der **Median** beschreibt den typischen Lohn besser.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Stripchart** (`stripchart`, jitter/stack), **Histogramm** (`hist`, Klassen $(a,b]$, keine Lücken), **ecdf** (`plot(ecdf(x))`).
+- Klassenanzahl: $\sqrt n$, $10\log_{10} n$, Sturges $1 + \log_2 n$ (R-Default).
+- Ungleiche Klassen: Höhe = Anzahl / ($n$ · Breite), Fläche = relative Häufigkeit (`freq = FALSE`).
+- Formen: symmetrisch, rechts-/linksschief, uni-/bi-/multimodal.
+- **Mittelwert** (Schwerpunkt, nicht robust), **Median** (Mitte, robust), **Modus** (häufigster Wert).

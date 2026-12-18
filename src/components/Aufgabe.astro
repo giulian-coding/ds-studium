@@ -1,0 +1,45 @@
+---
+/**
+ * Übungsaufgabe mit aufklappbarem Hinweis und Lösung.
+ *
+ * <Aufgabe nr="1.3" titel="Nullstellen" level="leicht">
+ *   Aufgabentext …
+ *   <Fragment slot="hinweis">Tipp …</Fragment>
+ *   <Fragment slot="loesung">Lösungsweg …</Fragment>
+ * </Aufgabe>
+ */
+interface Props {
+	nr?: string;
+	titel?: string;
+	level?: 'leicht' | 'mittel' | 'schwer';
+}
+const { nr, titel, level } = Astro.props;
+const hatHinweis = Astro.slots.has('hinweis');
+const hatLoesung = Astro.slots.has('loesung');
+const sterne = { leicht: '●○○', mittel: '●●○', schwer: '●●●' };
+---
+
+<div class="aufgabe">
+	<p class="aufgabe-head">
+		<span class="aufgabe-nr">Aufgabe{nr && ` ${nr}`}</span>
+		{titel && <span class="aufgabe-titel">{titel}</span>}
+		{level && <span class="aufgabe-level" title={level}>{sterne[level]} {level}</span>}
+	</p>
+	<slot />
+	{
+		hatHinweis && (
+			<details>
+				<summary>Hinweis</summary>
+				<slot name="hinweis" />
+			</details>
+		)
+	}
+	{
+		hatLoesung && (
+			<details>
+				<summary>Lösung</summary>
+				<slot name="loesung" />
+			</details>
+		)
+	}
+</div>

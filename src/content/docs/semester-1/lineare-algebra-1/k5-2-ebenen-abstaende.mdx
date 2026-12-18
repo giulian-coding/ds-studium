@@ -1,0 +1,164 @@
+---
+title: 'Kapitel 5.2: Ebenen und Abstände'
+description: Parameterform, Normalenform und Koordinatengleichung von Ebenen, Umrechnungen, gegenseitige Lage und Schnittwinkel von Ebenen, Abstände Punkt–Gerade, Punkt–Ebene, parallele Ebenen und windschiefe Geraden.
+sidebar:
+  order: 8
+  label: 'K5.2 · Ebenen & Abstände'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Eine Ebene ist ein **Punkt + zwei Richtungen** oder ein **Punkt + Normalenvektor**. Mit dem Normalenvektor werden Abstände zu einer einzigen Formel.
+:::
+
+## 1. Darstellungen einer Ebene
+
+<Box typ="definition" titel="Parameterdarstellung">
+
+$$
+E:\ \overrightarrow{OP} = \overrightarrow{OA} + \lambda\vec v + \mu\vec w, \qquad \lambda, \mu\in\mathbb{R}
+$$
+
+mit zwei **nicht kollinearen** Richtungsvektoren $\vec v, \vec w$. Durch drei Punkte $A, B, C$ (nicht auf einer Geraden): $\vec v = \overrightarrow{AB}$, $\vec w = \overrightarrow{AC}$.
+
+</Box>
+
+<Box typ="definition" titel="Normalenform und Koordinatengleichung">
+
+$$
+E:\ \vec n\cdot(\overrightarrow{OP} - \overrightarrow{OA}) = 0 \qquad\Longleftrightarrow\qquad ax + by + cz + d = 0
+$$
+
+mit $\vec n = \begin{pmatrix}a\\b\\c\end{pmatrix}\perp E$ und $d = -\vec n\cdot\overrightarrow{OA}$. Ist $|\vec n| = 1$: Hessesche Normalenform.
+
+</Box>
+
+<Box typ="satz" titel="Umrechnen">
+
+- **Parameter → Koordinaten:** $\vec n = \vec v\times\vec w$, dann $d = -\vec n\cdot\overrightarrow{OA}$.
+- **Koordinaten → Parameter:** drei Punkte der Ebene wählen (z. B. Spurpunkte) oder zwei Vektoren $\perp\vec n$ suchen (z. B. für $\vec n = (a, b, c)^T$: $\vec v = (-b, a, 0)^T$ und $\vec w = (-c, 0, a)^T$).
+
+</Box>
+
+<Box typ="beispiel" titel="Ebene durch A(1;0;0), B(0;2;0), C(0;0;3)">
+
+$\vec v = \begin{pmatrix}-1\\2\\0\end{pmatrix}$, $\vec w = \begin{pmatrix}-1\\0\\3\end{pmatrix}$, $\vec n = \vec v\times\vec w = \begin{pmatrix}6\\3\\2\end{pmatrix}$, $d = -6$:
+
+$$
+E:\ 6x + 3y + 2z - 6 = 0 \qquad\left(\text{Achsenabschnittsform } \tfrac x1 + \tfrac y2 + \tfrac z3 = 1\right)
+$$
+
+Probe mit $B$ und $C$: $6 - 6 = 0$ ✓.
+
+</Box>
+
+:::tip[Koeffizienten lesen]
+In $ax + by + cz + d = 0$ ist $(a, b, c)^T$ **direkt** ein Normalenvektor. $c = 0$ heisst: $E$ ist parallel zur $z$-Achse.
+:::
+
+## 2. Lage zweier Ebenen
+
+- $\vec n_1, \vec n_2$ **kollinear** ⇒ **echt parallel** oder **identisch** (Punktprobe: Liegt $A_1$ in $E_2$?).
+- Sonst **schneidend** in einer **Schnittgerade**: das LGS aus beiden Koordinatengleichungen lösen (eine freie Variable ⇒ Parameterform). Richtungsvektor der Schnittgerade $= \vec n_1\times\vec n_2$.
+
+**Schnittwinkel:** $\theta = \arccos\dfrac{\vec n_1\cdot\vec n_2}{|\vec n_1||\vec n_2|}$, bei stumpfem Winkel $180^\circ - \theta$.
+
+**Gerade ∩ Ebene:** Die Parameterform der Geraden in die Koordinatengleichung einsetzen ⇒ eine Gleichung für $\lambda$. Eine Lösung: Schnittpunkt. $0 = 0$: Gerade liegt in $E$. $0 = c \ne 0$: parallel.
+
+## 3. Abstände
+
+<Box typ="satz" titel="Punkt–Gerade (ℝ²) und Punkt–Ebene (ℝ³)">
+
+$$
+D = \frac{|ax_0 + by_0 + c|}{\sqrt{a^2 + b^2}}, \qquad D = \frac{|ax_0 + by_0 + cz_0 + d|}{\sqrt{a^2 + b^2 + c^2}} = \frac{|\vec n\cdot\overrightarrow{AP}|}{|\vec n|}
+$$
+
+Herleitung: Abstand = Betrag der **Projektion** von $\overrightarrow{AP}$ auf $\vec n$. Liegt die Gerade/Ebene in Parameterform vor, zuerst $\vec n$ bestimmen.
+
+</Box>
+
+<Box typ="satz" titel="Punkt–Gerade im Raum">
+
+$$
+D = \frac{|\overrightarrow{AP}\times\vec v|}{|\vec v|} \qquad (\text{aus } \sin\varphi = D/|\overrightarrow{AP}|)
+$$
+
+</Box>
+
+<Box typ="satz" titel="Parallele Ebenen, windschiefe Geraden">
+
+- **Parallele Ebenen** (bzw. Gerade ∥ Ebene): Abstand eines beliebigen Punktes der einen von der anderen.
+- **Windschiefe Geraden** $g_1: A_1 + \lambda\vec v_1$, $g_2: A_2 + \mu\vec v_2$: $\vec n = \vec v_1\times\vec v_2$ steht auf beiden senkrecht, und
+
+$$
+D = \frac{|\overrightarrow{A_1A_2}\cdot(\vec v_1\times\vec v_2)|}{|\vec v_1\times\vec v_2|} = \frac{|[\overrightarrow{A_1A_2}\ \vec v_1\ \vec v_2]|}{|\vec v_1\times\vec v_2|}
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="Windschiefe Geraden aus 5.1">
+
+$\vec v_1\times\vec v_2 = \begin{pmatrix}1\\1\\0\end{pmatrix}\times\begin{pmatrix}0\\1\\1\end{pmatrix} = \begin{pmatrix}1\\-1\\1\end{pmatrix}$, $\overrightarrow{A_1A_2} = \begin{pmatrix}-1\\1\\-2\end{pmatrix}$ ⇒ $D = \frac{|-1 - 1 - 2|}{\sqrt3} = \frac{4}{\sqrt3} \approx 2.309$.
+
+</Box>
+
+## Aufgaben
+
+<Aufgabe nr="5.4" titel="Abstand Punkt–Ebene" level="leicht">
+
+Abstand von $P = (1; 1; 1)$ zu $E: 6x + 3y + 2z - 6 = 0$?
+
+<Check client:load frage="D =" loesung={[5 / 7]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+$|\vec n| = \sqrt{36 + 9 + 4} = 7$. $D = \frac{|6 + 3 + 2 - 6|}{7} = \frac57$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.5" titel="Gerade schneidet Ebene" level="mittel">
+
+Wo schneidet $g: t\begin{pmatrix}1\\1\\1\end{pmatrix}$ die Ebene $E: 6x + 3y + 2z = 6$?
+
+<Fragment slot="loesung">
+
+Einsetzen: $6t + 3t + 2t = 6 \Rightarrow t = \frac{6}{11}$ ⇒ $S = \left(\frac{6}{11};\ \frac{6}{11};\ \frac{6}{11}\right)$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.6" titel="Schnittwinkel zweier Ebenen" level="mittel">
+
+Winkel zwischen $E_1: 6x + 3y + 2z = 6$ und $E_2: x + y + z = 1$?
+
+<Check client:load frage="\theta\ [^\circ] =" loesung={[24.87]} toleranz={0.05} />
+
+<Fragment slot="loesung">
+
+$\cos\theta = \frac{6 + 3 + 2}{7\sqrt3} = \frac{11}{7\sqrt3} \approx 0.9073$ ⇒ $\theta \approx 24.87^\circ$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.7" titel="Abstand Punkt–Gerade im Raum" level="mittel">
+
+Abstand von $P = (3; 2; 4)$ zu $g: \begin{pmatrix}1\\0\\0\end{pmatrix} + \lambda\begin{pmatrix}0\\1\\0\end{pmatrix}$?
+
+<Check client:load frage="D =" loesung={[4.4721]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+$\overrightarrow{AP} = \begin{pmatrix}2\\2\\4\end{pmatrix}$, $\overrightarrow{AP}\times\vec v = \begin{pmatrix}2\cdot0 - 4\cdot1\\ 4\cdot0 - 2\cdot0\\ 2\cdot1 - 2\cdot0\end{pmatrix} = \begin{pmatrix}-4\\0\\2\end{pmatrix}$, $D = \frac{\sqrt{20}}{1} \approx 4.472$.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Ebene: $A + \lambda\vec v + \mu\vec w$ oder $ax + by + cz + d = 0$ mit $\vec n = \vec v\times\vec w = (a, b, c)^T$.
+- Ebenen: $\vec n$ kollinear ⇒ parallel/identisch, sonst Schnittgerade (LGS). Winkel über die Normalenvektoren.
+- Abstand Punkt–Ebene: $\frac{|ax_0 + by_0 + cz_0 + d|}{|\vec n|}$; Punkt–Gerade (ℝ³): $\frac{|\overrightarrow{AP}\times\vec v|}{|\vec v|}$; windschief: $\frac{|\overrightarrow{A_1A_2}\cdot(\vec v_1\times\vec v_2)|}{|\vec v_1\times\vec v_2|}$.

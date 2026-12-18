@@ -1,0 +1,73 @@
+---
+title: 'Semesterendprüfungen: Muster und Strategie'
+description: Analyse der Analysis-1-Semesterendprüfungen HS22–HS25 – Aufbau, Themen pro Jahr, wiederkehrende Aufgabentypen, Punktestrategie und Links zu den Pattern-Seiten.
+sidebar:
+  order: 0
+  label: 'Übersicht & Strategie'
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+:::note[Worum geht's?]
+Hier geht es nicht darum, alte Prüfungen komplett nachzurechnen. Gezeigt wird, **welche Aufgabentypen immer wieder kommen**, mit welchen **Tricks** man sie löst und wie die **schwierigen Teilaufgaben** funktionieren. Grundlage sind die vier Semesterendprüfungen HS22–HS25 mit ihren Musterlösungen und die Prüfungsvorbereitung aus Woche 14.
+:::
+
+## Rahmenbedingungen (in allen vier Jahren gleich)
+
+| | |
+| --- | --- |
+| Umfang | **6 Aufgaben à 12 Punkte** = 72 Punkte |
+| Dauer | **90 Minuten**, also ca. **15 Minuten pro Aufgabe** |
+| Hilfsmittel | **10 A4-Seiten Zusammenfassung**, Formelsammlung, einfacher Taschenrechner (nicht grafikfähig, kein CAS) |
+| Bewertung | Lösungsweg muss **nachvollziehbar** sein, Punkte gibt es für jeden Teilschritt |
+
+## Welche Themen kamen wann?
+
+| Thema | HS22 | HS23 | HS24 | HS25 | Häufigkeit |
+| --- | :-: | :-: | :-: | :-: | --- |
+| Polynome (Faktorisieren, Parameter, Tangente, Skizze $p$/$p'$) | A1 | A1, A2 | A1 | A2, A4 | **immer** |
+| Ableitungen (Produkt-, Quotienten-, Kettenregel) | A2 | A5 | A4 | A1 | **immer** |
+| Newton-Verfahren | A2c | A5b | A4c | A1b | **immer** |
+| Grenzwerte von Folgen | A3 | A3 | A3 | A3 | **immer** |
+| Stetige Ergänzung (hebbare Lücke) | A3c | | | A3b | oft |
+| Differenzierbarkeit stückweise | | | A3b | | selten |
+| ε-N-Bestimmung | | A3b | | | selten |
+| Integral / Fläche (oft mit Parameter) | A4 | A2c | A2 | A4c | **immer** |
+| Arithmetische Folge/Reihe | A5a | A4a | A5b | A5b, c | **immer** |
+| Geometrische Folge/Reihe | A5b | A4b | A5a | A5a | **immer** |
+| Extremalproblem | A6 | A6 | A6 | A6 | **immer** |
+
+:::tip[Fazit]
+Wer **Polynome, Ableitungsregeln + Newton, Folgen-Grenzwerte, Flächen, arithmetische und geometrische Reihen sowie Extremalprobleme** sicher beherrscht, deckt praktisch die ganze Prüfung ab. Fast jede Prüfung enthält zudem einen **Parameter**, den man aus einer Bedingung bestimmen muss.
+:::
+
+## Pattern-Seiten
+
+<CardGrid>
+	<LinkCard title="1 · Polynome" description="Nullstelle raten + Division, Polynom aus Bedingungen, Parameter, Tangente, p und p′ skizzieren" href="/semester-1/analysis-1-pruefung/polynome/" />
+	<LinkCard title="2 · Ableitungen & Newton" description="Regeln kombinieren, vereinfachen, Newton-Schritt sauber aufschreiben" href="/semester-1/analysis-1-pruefung/ableitungen-newton/" />
+	<LinkCard title="3 · Grenzwerte & Stetigkeit" description="Die vier Grenzwert-Tricks, ε-N mit log, stetige Ergänzung, Parameter für Differenzierbarkeit" href="/semester-1/analysis-1-pruefung/grenzwerte-stetigkeit/" />
+	<LinkCard title="4 · Integral & Flächen" description="Schnittpunkte, wer ist oben, zusammengesetzte Flächen, Fläche mit Parameter" href="/semester-1/analysis-1-pruefung/integral-flaechen/" />
+	<LinkCard title="5 · Folgen & Reihen" description="Aus zwei Gliedern d oder q, Summen mit Bedingungen, Textaufgaben (Zacken, Velo, Spirale)" href="/semester-1/analysis-1-pruefung/folgen-reihen/" />
+	<LinkCard title="6 · Extremalprobleme" description="Zylinder, Kosten, Dreieck/Rechteck unter Kurve, Fläche mit Parameter maximieren" href="/semester-1/analysis-1-pruefung/extremalprobleme/" />
+</CardGrid>
+
+## Strategie für die 90 Minuten
+
+1. **Erst überfliegen** (2 Min.): Die Aufgaben sind unabhängig. Mit dem sichersten Typ beginnen, das ist meist Folgen/Reihen oder Grenzwerte.
+2. **Teilaufgaben sind oft unabhängig.** Steht „Falls Sie a) nicht lösen konnten, verwenden Sie …“, dann **unbedingt** mit dem Ersatzwert weiterrechnen, so gibt es die vollen Punkte für den Rest (HS22 A1, HS25 A2, HS24 A6).
+3. **Formel zuerst hinschreiben.** Die Musterlösungen vergeben eigene Punkte für „Formel für die arithmetische Reihe“, „Newton-Formel“, „Ableitung berechnet“, „Stammfunktion angegeben“.
+4. **„Keine 2. Ableitung verlangt“** heisst: Zeit sparen, nur $f' = 0$ lösen.
+5. **Zahlen:** Exakte Werte als Bruch oder Wurzel behalten, erst am Schluss runden. TR auf **RAD**.
+6. **Kontrollen** sind billig: Polynomdivision per Ausmultiplizieren, Fläche positiv?, Newton-Schritt plausibel nahe der Nullstelle?
+
+## Prüfungsvorbereitung Woche 14
+
+In Woche 14 wurden folgende Aufgaben besprochen (alle sind auf den Pattern-Seiten erklärt):
+
+- SEP HS23 A5: Ableitungen und Newton-Verfahren
+- SEP HS24 A1: Polynom $x^3 - 3x + 2$, Skizze $p'$, Tangente
+- SEP HS24 A3: Grenzwerte und Differenzierbarkeit mit Parametern
+- SEP HS22 A4: Fläche zwischen kubischer Funktion und Parabel
+- SEP HS22 A5: arithmetische Folge, Zacken-Aufgabe (geometrisch)
+- SEP HS22 A6: Extremalproblem mit Parameter $a$

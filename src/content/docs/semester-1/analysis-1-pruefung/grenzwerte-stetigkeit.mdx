@@ -1,0 +1,148 @@
+---
+title: 'Pattern 3: Grenzwerte, Stetigkeit, Differenzierbarkeit'
+description: Grenzwertaufgaben aus den Semesterendprüfungen HS22–HS25 – die vier Tricks mit allen Prüfungsbeispielen, ε-N-Bestimmung mit Logarithmus, stetige Ergänzung, Parameter für Differenzierbarkeit.
+sidebar:
+  order: 3
+  label: '3 · Grenzwerte & Stetigkeit'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[In jeder Prüfung]
+Aufgabe 3 ist **jedes Jahr** Grenzwerte (zwei Folgengrenzwerte à 3–4 Punkte), dazu eines von: stetige Ergänzung (HS22, HS25), ε-N (HS23), Differenzierbarkeit mit Parametern (HS24).
+:::
+
+## Muster A: Folgengrenzwerte, alle Prüfungsbeispiele
+
+| Prüfung | Grenzwert | Trick | Ergebnis |
+| --- | --- | --- | --- |
+| HS22 | $\left(1 - \frac4n\right)^{4n}$ | e-Form, $a = -4$, $c = 4$ | $e^{-16}$ |
+| HS22 | $\sqrt{\frac{n^4+16n^2+4}{16n^4-n^2-4}}$ | durch $n^4$, Wurzel ist stetig | $\frac14$ |
+| HS23 | $\frac{3n-1}{n(n+1)}$ | durch $n^2$ (Zählergrad < Nennergrad) | $0$ |
+| HS23 | $2\left(\frac{n+1}n\right)^{-n}$ | $\left[(1+\frac1n)^n\right]^{-1}$ | $\frac2e$ |
+| HS24 | $\sqrt{\frac{5^{n-1}+2^n}{5^{n+1}-5}}$ | durch $5^{n-1}$ (grösste Basis) | $\frac15$ |
+| HS24 | $\left(1 + \frac{5}{6n}\right)^{-3n}$ | e-Form, $e^{\frac{5\cdot(-3)}{6}}$ | $e^{-5/2}$ |
+| HS25 | $\frac{2n^3+7n-1}{3n^3-\pi n^2+5}$ | durch $n^3$ | $\frac23$ |
+| HS25 | $\sqrt{n^2+n} - \sqrt{n^2-n}$ | 3. Binom | $1$ |
+
+<Box typ="satz" titel="e-Form allgemein">
+
+$$
+\lim_{n\to\infty}\left(1 + \frac{a}{b\,n}\right)^{c\,n} = e^{\frac{a\cdot c}{b}}
+$$
+
+**Herleitung** (für die volle Punktzahl hinschreiben): $s = \frac{bn}{a}$ substituieren, dann ist $cn = \frac{ac}{b}s$ und $\left(1 + \frac1s\right)^{s\cdot\frac{ac}{b}} \to e^{ac/b}$.
+
+</Box>
+
+:::caution[Typische Fehler]
+- $\left(1 + \frac1n\right)^n \to 1$? **Falsch!** $1^\infty$ ist unbestimmt, das Ergebnis ist $e$.
+- Bei $\frac{n+1}{n}$ zuerst umschreiben: $\frac{n+1}{n} = 1 + \frac1n$.
+- Bei Exponentialtermen nicht durch $n^k$ teilen, sondern durch die **grösste Basis**: $\frac{5^{n-1}}{5^{n-1}} = 1$, $\frac{5^{n+1}}{5^{n-1}} = 25$, $\frac{2^n}{5^{n-1}} = 5\left(\frac25\right)^n \to 0$.
+- Wurzel aussen: erst den Grenzwert des Inneren, dann die Wurzel (Stetigkeit).
+:::
+
+## Muster B: ε-N mit Logarithmus (HS23 A3b)
+
+<Box typ="beispiel" titel="a_n = (2ⁿ⁻¹ − 7)/2ⁿ, ε = 0.01">
+
+1. **Grenzwert:** $a_n = \frac{2^{n-1}}{2^n} - \frac{7}{2^n} = \frac12 - \frac{7}{2^n} \to \frac12$.
+2. **Abstand:** $|a - a_n| = \left|\frac12 - \frac12 + \frac{7}{2^n}\right| = \frac{7}{2^n}$.
+3. **Ungleichung lösen:** $\frac{7}{2^n} < 0.01 \iff 2^n > 700 \iff n > \log_2 700 = \frac{\ln 700}{\ln 2} \approx 9.45$.
+4. **N angeben:** Gefordert ist „$\forall n > N$“, also $N = \lfloor 9.45\rfloor = 9$.
+
+</Box>
+
+:::tip[Auf die Formulierung achten]
+„$\forall n > N$“ ⇒ $N = \lfloor g(\varepsilon)\rfloor$. „$\forall n \ge N_0$“ ⇒ $N_0 = \lfloor g(\varepsilon)\rfloor + 1$. Bei Potenzen $q^n$ immer mit $\ln$ bzw. $\log_2$ nach $n$ auflösen.
+:::
+
+## Muster C: Stetige Ergänzung
+
+<Box typ="satz" titel="Rezept">
+
+1. Prüfen, dass Zähler **und** Nenner bei $x_0$ null werden ($\frac00$, hebbar).
+2. Polynomdivision Zähler $: (x - x_0)$ (oder faktorisieren).
+3. Gekürzten Ausdruck bei $x_0$ auswerten ⇒ Wert für $y_0$ bzw. $c$.
+
+</Box>
+
+- **HS22:** $\frac{x^3 - 5x^2 + 6x}{x - 2} = \frac{x(x-2)(x-3)}{x-2} = x(x-3)$ ⇒ $y_0 = 2\cdot(-1) = -2$.
+- **HS25:** $\frac{x^3 + 2x^2 - 10x - 15}{x - 3} = x^2 + 5x + 5$ ⇒ $c = 9 + 15 + 5 = 29$.
+
+## Muster D: Parameter für Differenzierbarkeit (HS24 A3b)
+
+<Box typ="beispiel" titel="sin(x) | ax² + bx + c | 5x − 2">
+
+$f(x) = \sin x$ ($x \le 0$), $ax^2 + bx + c$ ($0 < x < 1$), $5x - 2$ ($x \ge 1$).
+
+| Nahtstelle | Bedingung | Gleichung |
+| --- | --- | --- |
+| $x = 0$ | stetig | $\sin 0 = c$ ⇒ $c = 0$ |
+| $x = 0$ | gleiche Steigung | $\cos 0 = b$ ⇒ $b = 1$ |
+| $x = 1$ | stetig | $a + b + c = 3$ ⇒ $a = 2$ |
+| $x = 1$ | gleiche Steigung | $2a + b = 5$ ✓ (passt!) |
+
+$a = 2,\ b = 1,\ c = 0$. **Achtung:** 4 Gleichungen, 3 Unbekannte. Die letzte Gleichung ist eine **Kontrolle**. Wäre sie verletzt, müsste man begründen, dass es **keine** Lösung gibt (die Aufgabe fragt explizit danach).
+
+</Box>
+
+## Übungsaufgaben
+
+<Aufgabe nr="G1" titel="e-Form" level="leicht">
+
+$\displaystyle\lim_{n\to\infty}\left(1 + \frac{3}{n}\right)^{2n}$
+
+<Check client:load frage="e^{?}:\ ? =" loesung={[6]} />
+
+<Fragment slot="loesung">
+
+$a = 3$, $b = 1$, $c = 2$ ⇒ $e^{6}$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="G2" titel="Gemischte Basen" level="mittel">
+
+$\displaystyle\lim_{n\to\infty}\frac{4^n + 3^{n+1}}{2^{2n+1} - 1}$
+
+<Check client:load loesung={[0.5]} />
+
+<Fragment slot="hinweis">
+
+$2^{2n+1} = 2\cdot 4^n$. Die grösste Basis ist also 4.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+Durch $4^n$: $\frac{1 + 3\left(\frac34\right)^n}{2 - 4^{-n}} \to \frac12$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="G3" titel="ε-N" level="mittel">
+
+$a_n = \frac{3n+1}{n}$. Bestimme den Grenzwert und das kleinste $N$ mit $|a_n - a| < 0.001$ für alle $n > N$.
+
+<Check client:load frage="N =" loesung={[1000]} />
+
+<Fragment slot="loesung">
+
+$a = 3$, $|a_n - 3| = \frac1n < 0.001 \iff n > 1000$ ⇒ $N = 1000$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="G4" titel="Keine Lösung?" level="schwer">
+
+Gibt es $a, b$, sodass $f(x) = x^2$ ($x \le 1$), $ax + b$ ($1 < x < 2$), $4$ ($x \ge 2$) überall differenzierbar ist?
+
+<Fragment slot="loesung">
+
+Bei 1: stetig $a + b = 1$, Steigung $a = 2$ ⇒ $b = -1$. Bei 2: stetig $2a + b = 3 \ne 4$ ✗, Steigung $a = 0 \ne 2$ ✗. **Nicht möglich:** Die Bedingungen widersprechen sich, es gibt nicht einmal Stetigkeit.
+
+</Fragment>
+</Aufgabe>

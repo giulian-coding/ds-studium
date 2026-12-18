@@ -1,0 +1,112 @@
+---
+title: 'Woche 1: Einführung und Datenerhebung'
+description: Wozu Statistik? Aufgaben der Statistik, Grundgesamtheit, Vollerhebung, Stichprobe, Repräsentativität und Bias.
+sidebar:
+  order: 1
+  label: 'W1 · Einführung & Datenerhebung'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+Statistik ist die **Lehre von Methoden im Umgang mit Daten**, die dazu dienen, **faktenbasierte Entscheidungen** zu treffen. In Woche 1 geht es um die Grundbegriffe der Datenerhebung und darum, wie man die Qualität einer Erhebung beurteilt.
+:::
+
+## 1. Wozu Statistik?
+
+- **Entscheidungen treffen:** Beschlüsse in Politik, Wissenschaft und Wirtschaft sollen auf Fakten (oft Zahlen) beruhen.
+- **Kritisch lesen:** Fachliteratur und Presse argumentieren quantitativ. Daten und Auswertungen kritisch lesen zu können, ist eine Schlüsselkompetenz.
+- **Forschen:** Wer etwas wissenschaftlich untersucht, kommt um statistische Methoden nicht herum.
+
+> „It is a capital mistake to theorize before one has data.“ (Sherlock Holmes)
+
+Reale Daten sind fast immer **unsicher und ungenau**. Statistik hilft, trotzdem informierte Entscheidungen zu treffen.
+
+## 2. Aufgaben der Statistik
+
+| Aufgabe | Teilgebiet | Leitfrage |
+| --- | --- | --- |
+| **Planen** | Versuchsplanung | Wie plane ich ein Experiment, damit das Ergebnis schlüssig ist? |
+| **Beschreiben** | Deskriptive Statistik | Daten aufbereiten, zusammenfassen, darstellen (Grafiken, Tabellen, Kennzahlen). Informationsgewinn durch **Verdichtung**. |
+| **Suchen** | Explorative Statistik | Was steckt in den Daten? Zusammenhänge aufspüren, **Hypothesen generieren**. |
+| **Schliessen** | Induktive Statistik | Welche Schlüsse darf man aus einer Stichprobe ziehen? Ist ein Ergebnis signifikant? |
+
+ExpD deckt Planen, Erheben und Beschreiben ab. Wahrscheinlichkeitsrechnung (WaRe) und schliessende Statistik (GStat) folgen in den nächsten Semestern.
+
+## 3. Grundbegriffe der Datenerhebung
+
+<Box typ="definition" titel="Grundgesamtheit (Population)">
+
+Die Menge **aller** für eine Untersuchung relevanten Elemente. Sie hängt von der Fragestellung ab, z. B. alle WI-Studierenden eines Jahrgangs, alle in der Schweiz wohnhaften Personen oder alle Kunden eines KMU.
+
+</Box>
+
+<Box typ="definition" titel="Vollerhebung und Stichprobe">
+
+- **Vollerhebung (Census):** Bei **jedem** Element der Grundgesamtheit werden die Eigenschaften erhoben (z. B. früher die Volkszählung).
+- **Stichprobe:** Die Eigenschaften werden nur in einer **Teilmenge** erhoben. Die Auswahl kann zufällig, systematisch, willkürlich usw. sein.
+
+</Box>
+
+Ab einer gewissen Grösse der Grundgesamtheit ist eine Vollerhebung weder mit vernünftigem Aufwand machbar noch nötig. Man arbeitet mit einer **Stichprobe**. In jeder Stichprobe steckt eine **Zufallskomponente**: Eine zweite Stichprobe liefert leicht andere Werte.
+
+<Box typ="definition" titel="Repräsentativität">
+
+Eine Stichprobe ist **repräsentativ**, wenn sie alle typischen Merkmale der Grundgesamtheit getreu ihrer relativen Häufigkeit abbildet. Eine gute Stichprobe ist **genügend gross** und **unverzerrt**.
+
+</Box>
+
+<Box typ="definition" titel="Bias (Verzerrung)">
+
+Ein **Bias** liegt vor, wenn die Stichprobe die Grundgesamtheit verzerrt abbildet (nicht repräsentativ ist) oder wenn Erhebung und Auswertung die Ergebnisse **systematisch in eine Richtung** schieben.
+
+</Box>
+
+<Box typ="beispiel" titel="Survivorship Bias: Bomber im 2. Weltkrieg">
+
+Man untersuchte die Einschusslöcher an **zurückgekehrten** Bombern, um zu entscheiden, wo man Verstärkungen anbringt. Die Stichprobe ist aber nicht repräsentativ: Flugzeuge, die an den **kritischen** Stellen getroffen wurden, sind gar nicht zurückgekommen. Verstärken muss man also gerade dort, wo die zurückgekehrten Bomber **keine** Löcher hatten.
+
+</Box>
+
+:::caution[Prüfungsrelevant]
+Die Inhalte der **Bias-Kurzpräsentationen** sind laut Dozent prüfungsrelevant. Typische Biases: Selection Bias, Survivorship Bias, Selbstselektion (freiwillige Umfragen), Non-Response, Bestätigungsfehler (Confirmation Bias).
+:::
+
+## Aufgaben
+
+<Aufgabe nr="1.1" titel="Grundgesamtheit und Stichprobe" level="leicht">
+
+Was ist jeweils die Grundgesamtheit? Ist die Stichprobe geeignet?
+
+1. „Sollten in der Stadt Zürich mehr Parkplätze angeboten werden?“ Befragung von 150 Passanten im Zürcher Hauptbahnhof.
+2. „Wie stark überbucht die Lufthansa ihre Flüge?“ Auszählung von Tickets und Sitzen in 40 zufällig ausgewählten Flügen.
+3. „Wie hoch ist der durchschnittliche Hämoglobinwert bei Frauen?“ Frauen, die zur Blutspende-Aktion an der Uni Zürich kommen.
+
+<Fragment slot="loesung">
+
+1. Grundgesamtheit: Einwohner (bzw. Stimmberechtigte) der Stadt Zürich. **Nicht geeignet:** Am HB sind überdurchschnittlich viele ÖV-Nutzer und Auswärtige, die Stichprobe ist verzerrt.
+2. Grundgesamtheit: alle Lufthansa-Flüge. **Geeignet**, sofern die Flüge wirklich zufällig über Strecken, Wochentage und Saisons ausgewählt wurden.
+3. Grundgesamtheit: alle Frauen (einer Region). **Nicht geeignet:** Blutspenderinnen sind eine Selbstselektion (gesund, jung, Studentinnen). Wer zu tiefe Werte hat, darf gar nicht spenden.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="1.2" titel="Online-Umfrage" level="leicht">
+
+20minuten.ch führt eine freiwillige Online-Umfrage zur täglichen Internetzeit durch. Ist das Ergebnis repräsentativ für die Schweizer Bevölkerung?
+
+<Fragment slot="loesung">
+
+Nein. Es nehmen nur Personen teil, die (a) online sind, (b) 20minuten lesen und (c) freiwillig mitmachen (**Selbstselektion**). Alle drei Effekte führen dazu, dass die Internetzeit **überschätzt** wird.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Statistik = Methoden im Umgang mit Daten für faktenbasierte Entscheidungen.
+- Aufgaben: **Planen, Beschreiben, Suchen, Schliessen**. ExpD: Planen, Erheben, Beschreiben.
+- **Grundgesamtheit** = alle relevanten Elemente, **Stichprobe** = Teilmenge, **Vollerhebung** = alle.
+- **Repräsentativ:** bildet die typischen Merkmale der Grundgesamtheit in ihren relativen Häufigkeiten ab.
+- **Bias:** systematische Verzerrung, z. B. durch Selbstselektion oder Survivorship.

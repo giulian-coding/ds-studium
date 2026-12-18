@@ -1,0 +1,167 @@
+---
+title: 'Woche 7: Korrelation'
+description: Kovarianz, Pearson- und Spearman-Korrelation, Eigenschaften, Fallstricke, Korrelation vs. Kausalität, Confounder und Stratifizierung.
+sidebar:
+  order: 7
+  label: 'W7 · Korrelation'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Korrelation from '@components/interactive/Korrelation.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Den Zusammenhang zweier metrischer Variablen mit **einer Kennzahl** beschreiben: Kovarianz, Pearson- und Spearman-Korrelation, und warum Korrelation nie ohne Streudiagramm und nie als Kausalität gelesen werden darf.
+:::
+
+## 1. Kovarianz
+
+**Idee:** Lege das Achsenkreuz in den Schwerpunkt $(\bar x, \bar y)$. Bei positivem Zusammenhang liegen die meisten Punkte in den Quadranten I und III, dort ist $(x_i - \bar x)(y_i - \bar y) > 0$. Bei negativem in II und IV, dort ist das Produkt $< 0$.
+
+<Box typ="definition" titel="Kovarianz">
+
+$$
+\operatorname{Cov}(x, y) = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar x)(y_i - \bar y)
+$$
+
+</Box>
+
+- Gibt nur die **Richtung** an, nicht die Stärke.
+- Hängt vom **Massstab** ab: Umsatz und Werbung in Mio. CHF ergeben $\operatorname{Cov} = 0.871$, in CHF $8.7\cdot 10^{11}$, also $10^{12}$-mal grösser bei gleichem Zusammenhang.
+- **Nicht robust.**
+- $\operatorname{Cov}(x, x) = \operatorname{Var}(x)$.
+
+⇒ Man **standardisiert** die Kovarianz und erhält die Korrelation.
+
+## 2. Pearson-Korrelation
+
+<Box typ="definition" titel="Pearson-Korrelation">
+
+$$
+r_{xy} = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sqrt{\sum (x_i - \bar x)^2}\sqrt{\sum (y_i - \bar y)^2}} = \frac{\operatorname{Cov}(x, y)}{s_x\, s_y}
+$$
+
+Misst die Stärke des **linearen** Zusammenhangs. In R: `cor(x, y)`.
+
+</Box>
+
+<Box typ="satz" titel="Eigenschaften (−1 ≤ r ≤ 1)">
+
+- $r > 0$: positiv (je grösser x, desto grösser y). $r < 0$: negativ.
+- $r = \pm 1$: alle Punkte **exakt auf einer Geraden** mit positiver bzw. negativer Steigung.
+- $r$ nahe $\pm 1$: Punkte streuen **eng** um eine Gerade.
+- $r \approx 0$: **kein linearer** Zusammenhang. Ein anderer (z. B. U-förmiger) ist möglich!
+- $r$ ist **nicht die Steigung** der Geraden.
+
+</Box>
+
+:::danger[Nie ohne Streudiagramm!]
+Die Form des Zusammenhangs wird von $r$ nicht geprüft, geht aber als Annahme (Linearität) in die Berechnung ein. Datensätze mit Idealfall, Inhomogenität (Gruppen), leerer Ecke, Ausreisser oder nichtlinearem Zusammenhang können **alle dasselbe $r = 0.7$** haben.
+:::
+
+<Box typ="beispiel" titel="Umsatz und Werbung (12 Jahre)">
+
+$\operatorname{Cov} = 0.8712$, $s_{\text{Umsatz}}^2 = 8.7097$, $s_{\text{Werbung}}^2 = 0.1333$:
+
+$$
+r = \frac{0.8712}{\sqrt{8.7097}\cdot\sqrt{0.1333}} = \frac{0.8712}{2.951 \cdot 0.365} = 0.808
+$$
+
+</Box>
+
+## 3. Spearman-Korrelation (Rangkorrelation)
+
+<Box typ="definition" titel="Spearman-Korrelation">
+
+Ersetze die Werte durch ihre **Ränge** und berechne darauf die Pearson-Korrelation:
+
+$$
+r_s = \frac{\sum \left(R(x_i) - \frac{n+1}{2}\right)\left(R(y_i) - \frac{n+1}{2}\right)}{\sqrt{\sum \left(R(x_i) - \frac{n+1}{2}\right)^2}\sqrt{\sum \left(R(y_i) - \frac{n+1}{2}\right)^2}}
+$$
+
+Misst die Stärke des **monotonen** Zusammenhangs. In R: `cor(x, y, method = "spearman")`.
+
+</Box>
+
+- $r_s = \pm 1$: Punkte liegen exakt auf einer **monotonen Kurve**.
+- **Spearman vorziehen**, wenn der Zusammenhang **monoton, aber nicht linear** ist, wenn es **Ausreisser** geben könnte oder die Werte nicht glockenförmig verteilt sind.
+- Beispiel Autos: Stadt vs. Autobahn ist linear (Pearson 0.97, Spearman 0.97). PS vs. Verbrauch ist gekrümmt (Pearson −0.82, Spearman −0.91), dort ist Spearman besser.
+
+Probier es aus:
+
+<Korrelation client:only="react" />
+
+## 4. Korrelation ≠ Kausalität
+
+- Kleine Korrelationen können **rein zufällig** von 0 verschieden sein. Vorsicht bei kleinem $n$: Bei 2 Punkten ist $r$ immer $\pm 1$.
+- Auch ein klarer Zusammenhang ist **kein Beweis für Ursache und Wirkung**:
+  - **Umgekehrte Richtung:** X hängt von Y ab oder Y von X (TV-Konsum und Lesetest-Score).
+  - **Confounder** (dritte Grösse Z) beeinflusst X **und** Y.
+  - Reiner **Zufall** (Unsinn-Korrelationen, tylervigen.com).
+
+<Box typ="beispiel" titel="Scheinkorrelation durch Confounder (Inhomogenität)">
+
+- **Körpergewicht und manuelle Geschicklichkeit** bei 6–10-jährigen Kindern korrelieren positiv. Confounder: **Alter**. Ältere Kinder sind schwerer **und** geschickter.
+- **Schuhgrösse und Einkommen** korrelieren positiv. Confounder: **Geschlecht**. Im Streudiagramm sieht man zwei Gruppen (Männer, Frauen).
+
+</Box>
+
+:::tip[Stratifizierung]
+Daten nach der möglichen Störgrösse **aufteilen** (z. B. Farbe pro Gruppe). Ein positiver Gesamtzusammenhang kann innerhalb jeder Gruppe **negativ** sein (vgl. Simpson-Paradoxon, Woche 10). **Fachwissen** ist für die Interpretation unerlässlich.
+:::
+
+## Aufgaben
+
+<Aufgabe nr="7.1" titel="Korrelation von Hand" level="mittel">
+
+$x = (1, 2, 3, 4, 5)$, $y = (2, 4, 5, 4, 5)$. Berechne $\operatorname{Cov}(x, y)$ und $r_{xy}$.
+
+<Check client:load frage="r_{xy} =" loesung={[0.7745967]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+$\bar x = 3$, $\bar y = 4$. Abweichungen $x$: $-2, -1, 0, 1, 2$, $y$: $-2, 0, 1, 0, 1$.
+
+- $\sum (x_i - \bar x)(y_i - \bar y) = 4 + 0 + 0 + 0 + 2 = 6$ ⇒ $\operatorname{Cov} = 6/4 = 1.5$.
+- $\sum (x_i - \bar x)^2 = 10$, $\sum (y_i - \bar y)^2 = 6$.
+- $r = \frac{6}{\sqrt{10}\sqrt{6}} = \frac{6}{7.746} = 0.775$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7.2" titel="Spearman von Hand" level="mittel">
+
+Gleiche Daten. Bestimme die Ränge von $y$ (Bindungen mitteln) und daraus $r_s$.
+
+<Check client:load frage="r_s =" loesung={[0.7378648]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+Ränge $x$: $1, 2, 3, 4, 5$. Ränge $y = (2, 4, 5, 4, 5)$: $2 \to 1$, die beiden 4er teilen sich Rang 2 und 3 und bekommen $2.5$, die beiden 5er bekommen $4.5$. Also $R(y) = (1, 2.5, 4.5, 2.5, 4.5)$, Mittel 3.
+
+$\sum (R_x - 3)(R_y - 3) = (-2)(-2) + (-1)(-0.5) + 0 + (1)(-0.5) + (2)(1.5) = 4 + 0.5 - 0.5 + 3 = 7$.
+$\sum (R_x - 3)^2 = 10$, $\sum (R_y - 3)^2 = 4 + 0.25 + 2.25 + 0.25 + 2.25 = 9$.
+$r_s = 7/\sqrt{90} = 0.738$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7.3" titel="Interpretation" level="leicht">
+
+In Schweizer Gemeinden korreliert die Anzahl Störche positiv mit der Geburtenrate. Bringen Störche Babys?
+
+<Fragment slot="loesung">
+
+Nein. Ein wahrscheinlicher **Confounder** ist der Grad der Ländlichkeit: Auf dem Land gibt es mehr Störche **und** (tendenziell) mehr Geburten pro Einwohner. Korrelation ist keine Kausalität.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Kovarianz** $\frac{1}{n-1}\sum (x_i - \bar x)(y_i - \bar y)$: nur Richtung, massstabsabhängig.
+- **Pearson** $r = \operatorname{Cov}/(s_x s_y) \in [-1, 1]$: linearer Zusammenhang, `cor(x, y)`.
+- **Spearman**: Pearson auf Rängen, monotoner Zusammenhang, robuster, `method = "spearman"`.
+- $r \approx 0$ heisst nur „kein **linearer** Zusammenhang“. $r$ ist nicht die Steigung.
+- **Immer Streudiagramm ansehen. Korrelation ≠ Kausalität** (Confounder, Umkehrung, Zufall).

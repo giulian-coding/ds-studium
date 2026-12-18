@@ -1,0 +1,195 @@
+---
+title: 'Woche 9: Kettenregel, Inversenregel, Trigonometrie'
+description: Kettenregel mit Beweis und Beispielen, Inversenregel, Ableitung von ln und Potenzen x^α, trigonometrische Funktionen, Ableitungen von sin und cos.
+sidebar:
+  order: 9
+  label: 'W9 · Ketten- & Inversenregel'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Zwei neue Ableitungsregeln: die **Kettenregel** für verschachtelte Funktionen und die **Inversenregel** für Umkehrfunktionen. Damit leiten wir $\ln x$, beliebige Potenzen $x^\alpha$, $a^x$ sowie $\sin$ und $\cos$ ab.
+:::
+
+## 1. Kettenregel
+
+<Box typ="satz" titel="Kettenregel">
+
+$$
+\big(g(f(x))\big)' = g'(f(x)) \cdot f'(x)
+$$
+
+„Äussere Ableitung (mit der inneren Funktion eingesetzt) mal innere Ableitung.“
+
+In Leibniz-Notation mit $y = f(x)$, $z = g(y)$: $\frac{dz}{dx} = \frac{dz}{dy}\cdot\frac{dy}{dx}$.
+
+</Box>
+
+**Beweisidee:** Mit $y_0 = f(x_0)$, $y = f(x_0 + h)$ wird der Differenzenquotient erweitert:
+
+$$
+\frac{g(f(x_0+h)) - g(f(x_0))}{h} = \underbrace{\frac{g(y) - g(y_0)}{y - y_0}}_{\to\, g'(y_0)}\cdot\underbrace{\frac{f(x_0+h) - f(x_0)}{h}}_{\to\, f'(x_0)}
+$$
+
+<Box typ="beispiel" titel="(x³ − 2)²">
+
+Innen $f(x) = x^3 - 2$, $f' = 3x^2$. Aussen $g(y) = y^2$, $g' = 2y$.
+
+$$
+\big((x^3-2)^2\big)' = 2(x^3-2)\cdot 3x^2 = 6x^5 - 12x^2
+$$
+
+Kontrolle durch Ausmultiplizieren: $(x^6 - 4x^3 + 4)' = 6x^5 - 12x^2$ ✓
+
+</Box>
+
+<Box typ="beispiel" titel="Wichtige Folgerungen">
+
+- $a^x = e^{x\ln a}$ ⇒ $(a^x)' = e^{x\ln a}\cdot\ln a = \ln(a)\cdot a^x$
+- $\left(\frac{1}{v(x)}\right)' = -\frac{v'(x)}{v(x)^2}$ (aussen $\frac1y$, Ableitung $-\frac{1}{y^2}$)
+- $\left(\frac{1}{(x^2+3)^3}\right)' = \big((x^2+3)^{-3}\big)' = -3(x^2+3)^{-4}\cdot 2x = -\frac{6x}{(x^2+3)^4}$
+- $\left(e^{g(x)}\right)' = e^{g(x)}\cdot g'(x)$, $\big(\ln g(x)\big)' = \frac{g'(x)}{g(x)}$, $\left(\sqrt{g(x)}\right)' = \frac{g'(x)}{2\sqrt{g(x)}}$
+
+</Box>
+
+:::tip[Merkregel]
+Von **aussen nach innen** ableiten und jede innere Ableitung als Faktor anhängen. Bei mehrfacher Verschachtelung entstehen mehrere Faktoren: $\big(\sin(e^{2x})\big)' = \cos(e^{2x})\cdot e^{2x}\cdot 2$.
+:::
+
+## 2. Inversenregel
+
+<Box typ="satz" titel="Inversenregel">
+
+Ist $f$ bijektiv und differenzierbar mit $y = f(x)$, dann gilt
+
+$$
+\big(f^{-1}\big)'(y) = \frac{1}{f'(x)} = \frac{1}{f'\big(f^{-1}(y)\big)}
+$$
+
+</Box>
+
+**Beweis:** $f^{-1}(f(x)) = x$ mit der Kettenregel ableiten: $(f^{-1})'(y)\cdot f'(x) = 1$.
+
+<Box typ="satz" titel="Ableitung des Logarithmus">
+
+$y = e^x$, $x = \ln y$: $\ln'(y) = \frac{1}{(e^x)'} = \frac{1}{e^x} = \frac1y$. Also
+
+$$
+(\ln x)' = \frac1x, \qquad \int\frac1x\,dx = \ln|x| + C
+$$
+
+Der Betrag macht die Stammfunktion auch für $x < 0$ gültig.
+
+</Box>
+
+<Box typ="satz" titel="Beliebige Potenzen">
+
+$x^\alpha = e^{\alpha\ln x}$ ⇒ $(x^\alpha)' = e^{\alpha\ln x}\cdot\frac\alpha x = \alpha x^{\alpha-1}$ für **alle** $\alpha \in \mathbb{R}$.
+
+$$
+\int x^\alpha\,dx = \begin{cases}\frac{x^{\alpha+1}}{\alpha+1} + C & \alpha \ne -1\\ \ln|x| + C & \alpha = -1\end{cases}
+$$
+
+</Box>
+
+## 3. Trigonometrische Funktionen
+
+| Eigenschaft | Formel |
+| --- | --- |
+| Symmetrie | $\cos$ gerade, $\sin$ ungerade |
+| Pythagoras | $\sin^2\varphi + \cos^2\varphi = 1$ |
+| Tangens | $\tan\varphi = \frac{\sin\varphi}{\cos\varphi}$, Lücken bei $\left(k + \frac12\right)\pi$ |
+| Verschiebung | $\cos\left(\varphi - \frac\pi2\right) = \sin\varphi$, $\sin\left(\varphi - \frac\pi2\right) = -\cos\varphi$ |
+| Kehrwerte | $\cot = \frac1{\tan}$, $\sec = \frac1{\cos}$, $\csc = \frac1{\sin}$ |
+| Additionstheoreme | $\sin(x+y) = \sin x\cos y + \cos x\sin y$, $\cos(x+y) = \cos x\cos y - \sin x\sin y$ |
+| Periode | $f(t + T) = f(t)$, bei $\sin$ und $\cos$ ist $T = 2\pi$ |
+
+**Werte:** $\sin 0 = 0$, $\sin\frac\pi6 = \frac12$, $\sin\frac\pi4 = \frac{\sqrt2}2$, $\sin\frac\pi3 = \frac{\sqrt3}2$, $\sin\frac\pi2 = 1$. Beim $\cos$ in umgekehrter Reihenfolge.
+
+<Box typ="satz" titel="Ableitungen von sin und cos">
+
+$$
+\sin'(x) = \cos(x), \qquad \cos'(x) = -\sin(x)
+$$
+
+</Box>
+
+**Motivation:** Bei der Kreisbewegung $\vec r(t) = \big(r\cos(\omega t),\ r\sin(\omega t)\big)$ steht die Geschwindigkeit senkrecht zu $\vec r$: $\vec v = \big(-r\omega\sin(\omega t),\ r\omega\cos(\omega t)\big)$.
+
+**Beweis** mit dem Additionstheorem:
+
+$$
+\frac{\sin(x+h) - \sin x}{h} = \cos x\cdot\frac{\sin h}{h} + \sin x\cdot\frac{\cos h - 1}{h} \to \cos x\cdot 1 + \sin x\cdot 0
+$$
+
+$\lim\limits_{h\to0}\frac{\sin h}{h} = 1$ folgt aus dem Einschliessen am Einheitskreis: $\cos h \le \frac{\sin h}{h} \le 1$.
+
+:::caution[Bogenmass!]
+Alle Ableitungsformeln gelten nur im **Bogenmass** (rad). Taschenrechner auf RAD stellen.
+:::
+
+## Aufgaben
+
+<Aufgabe nr="9.1" titel="Kettenregel üben" level="leicht">
+
+Leite ab: (a) $\sin(x^5)$, (b) $e^{-x^2}$, (c) $\ln(x^2+1)$, (d) $\sqrt{5-x}$, (e) $\cos^3(x)$.
+
+<Fragment slot="loesung">
+
+(a) $5x^4\cos(x^5)$. (b) $-2x\,e^{-x^2}$. (c) $\frac{2x}{x^2+1}$. (d) $-\frac{1}{2\sqrt{5-x}}$. (e) $3\cos^2(x)\cdot(-\sin x) = -3\sin x\cos^2 x$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="9.2" titel="SEP HS25: −ln(cos x) − x²" level="mittel">
+
+Berechne $f'(x)$ und $f''(x)$ für $f(x) = -\ln(\cos x) - x^2$.
+
+<Fragment slot="hinweis">
+
+$(\ln g)' = \frac{g'}{g}$ und $\frac{\sin}{\cos} = \tan$. Für $f''$ brauchst du $\tan' = \frac{1}{\cos^2} = 1 + \tan^2$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$f'(x) = -\frac{-\sin x}{\cos x} - 2x = \tan x - 2x$.
+
+$f''(x) = \frac{1}{\cos^2 x} - 2 = 1 + \tan^2 x - 2 = \tan^2 x - 1$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="9.3" titel="Inversenregel" level="mittel">
+
+Berechne mit der Inversenregel die Ableitung von $\sqrt{y}$ als Umkehrfunktion von $y = x^2$ ($x \ge 0$).
+
+<Fragment slot="loesung">
+
+$(\sqrt{y})' = \frac{1}{(x^2)'} = \frac{1}{2x} = \frac{1}{2\sqrt y}$. Das stimmt mit der Potenzregel für $y^{1/2}$ überein.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="9.4" titel="Ableitungswert" level="leicht">
+
+$f(x) = e^{\sin x}$. Berechne $f'(0)$.
+
+<Check client:load frage="f'(0) =" loesung={[1]} />
+
+<Fragment slot="loesung">
+
+$f'(x) = e^{\sin x}\cos x$, also $f'(0) = e^0\cdot 1 = 1$.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Kettenregel:** $(g(f(x)))' = g'(f(x))\,f'(x)$, also aussen mal innen.
+- **Inversenregel:** $(f^{-1})'(y) = \frac{1}{f'(f^{-1}(y))}$.
+- $(\ln x)' = \frac1x$, $\int\frac1x\,dx = \ln|x|$, $(x^\alpha)' = \alpha x^{\alpha-1}$ für alle $\alpha$, $(a^x)' = \ln(a)\,a^x$.
+- $\sin' = \cos$, $\cos' = -\sin$ (Bogenmass!), $\lim\frac{\sin h}{h} = 1$.

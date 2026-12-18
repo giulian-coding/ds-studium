@@ -1,0 +1,111 @@
+---
+title: 'Woche 14: Stichproben und Abschluss'
+description: Population vs. Stichprobe, Bias, Zufallsstichproben, Streuung von Stichprobenmittelwerten in Abhängigkeit der Stichprobengrösse, Rückblick über das ganze Modul.
+sidebar:
+  order: 14
+  label: 'W14 · Stichproben & Abschluss'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Stichproben from '@components/interactive/Stichproben.tsx';
+
+:::note[Worum geht's?]
+Die Kernfrage der Statistik: **Wie genau bildet eine Stichprobe die Grundgesamtheit ab?** Wir simulieren das und sehen, dass grössere Stichproben genauere Schätzungen liefern. Das ist die Brücke zur schliessenden Statistik (GStat).
+:::
+
+## 1. Population vs. Stichprobe
+
+| Population (Grundgesamtheit) | Stichprobe |
+| --- | --- |
+| alle Information bekannt | nur ein Teil bekannt |
+| **Parameter** direkt bestimmbar (z. B. $\mu$, $\sigma$) | nur **Schätzwerte** (z. B. $\bar x$, $s$) |
+| keine Informationsunsicherheit | **Informationsunsicherheit** |
+
+In der angewandten Statistik hat man es **fast immer mit Stichproben** zu tun.
+
+<Box typ="definition" titel="Bias (Verzerrung)">
+
+Ein Bias entsteht, wenn die Stichprobe die Population **nicht richtig abbildet** oder Erhebung und Auswertung die Ergebnisse **systematisch in eine Richtung** schieben. Gegen Bias helfen keine grösseren Stichproben, nur ein besseres Design (z. B. echte Zufallsauswahl).
+
+</Box>
+
+## 2. Beispiel Velozählung Zürich
+
+Am Mythenquai werden **alle** Velos pro Viertelstunde automatisch gezählt (2020), das ist hier die Population: $\mu = 11.98$, $\sigma = 16.29$, stark **rechtsschief**.
+
+Ohne Zählgerät müsste man an zufälligen Tagen und Zeiten selbst zählen, also eine **Zufallsstichprobe** ziehen:
+
+```r
+pop <- velozaehlung_2020$`Mythenquai Richtung Innenstadt`
+s1  <- sample(x = pop, size = 15)     # 15 zufällige Viertelstunden
+mean(s1)                              # z. B. 10.6
+```
+
+Drei Studierende mit je $n = 15$ erhalten $\bar x = 10.6$, $8.9$, $14.4$. Jede Stichprobe liefert einen **anderen** Mittelwert, der um $\mu = 12$ streut.
+
+## 3. Wie stark streuen die Stichprobenmittelwerte?
+
+Wiederhole die Stichprobe $K = 1000$-mal und schau dir die Verteilung der Mittelwerte an:
+
+<Stichproben client:only="react" />
+
+Ergebnis aus der Vorlesung (je 1000 Stichproben):
+
+| $n$ | Mittelwert der Mittelwerte | SD der Mittelwerte |
+| --- | --- | --- |
+| 10 | 11.76 | 5.137 |
+| 50 | 11.91 | 2.367 |
+| 100 | 11.94 | 1.530 |
+| 500 | 11.97 | 0.732 |
+| 1000 | 11.98 | 0.511 |
+
+<Box typ="satz" titel="Stichprobengrösse und Genauigkeit">
+
+- Die Stichprobenmittelwerte liegen im Mittel beim **Populationsmittelwert** (keine systematische Verzerrung bei Zufallsauswahl).
+- Ihre **Streuung nimmt mit wachsendem $n$ ab**. Je grösser die Stichprobe, desto genauer die Schätzung.
+- Kleine Stichproben unterliegen einer **starken Zufallskomponente**.
+
+</Box>
+
+:::tip[Ausblick (GStat)]
+Die SD der Mittelwerte ist ungefähr $\sigma/\sqrt n$: $16.29/\sqrt{100} = 1.63$ ≈ 1.53. Vierfache Stichprobe heisst halbe Streuung. Das wird in der schliessenden Statistik als **Standardfehler** formalisiert.
+:::
+
+## 4. Rückblick ExpD
+
+```
+Datenerhebung ─▶ Datentypen ─▶ 1 Variable ─▶ 2 Variablen ─▶ > 2 Variablen ─▶ Stichproben
+ (W1)            (W2)          (W2–4)        (W5–7)          (W10–13)         (W14)
+                                       Transformationen (W9) · R-Werkzeuge (W8)
+```
+
+## Aufgaben
+
+<Aufgabe nr="14.1" titel="Grössere Stichprobe gegen Bias?" level="leicht">
+
+Eine Online-Umfrage hat 50 000 statt 500 Teilnehmende. Ist das Ergebnis dadurch repräsentativer?
+
+<Fragment slot="loesung">
+
+Nein. Eine grössere Stichprobe verkleinert nur die **zufällige** Streuung. Der **systematische** Fehler (Bias durch Selbstselektion, nur Online-Nutzer) bleibt gleich gross. Man erhält eine sehr präzise Schätzung des **falschen** Werts.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="14.2" titel="Wie viel grösser?" level="mittel">
+
+Mit $n = 25$ streuen die Mittelwerte mit SD 4. Wie gross muss $n$ ungefähr sein, damit die SD nur noch 1 ist?
+
+<Fragment slot="loesung">
+
+SD $\sim 1/\sqrt n$. Für einen Faktor 4 kleinere SD braucht es eine $4^2 = 16$-mal grössere Stichprobe: $n \approx 400$.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Population: Parameter bekannt. Stichprobe: nur Schätzwerte mit Unsicherheit.
+- **Bias** = systematische Verzerrung, mit grösserem $n$ nicht behebbar.
+- Stichprobenmittelwerte streuen um $\mu$, ihre Streuung sinkt mit wachsendem $n$ (≈ $\sigma/\sqrt n$).

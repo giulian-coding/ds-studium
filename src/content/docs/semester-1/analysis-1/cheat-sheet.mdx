@@ -1,0 +1,35 @@
+---
+title: 'Cheat Sheet Analysis 1 (8 Seiten)'
+description: Druckbare 8-seitige Zusammenfassung von Analysis 1 (Wochen 1–13) mit den Mustern der Semesterendprüfungen HS22–HS25.
+sidebar:
+  order: 99
+  hidden: true # wird in astro.config.mjs explizit als letzter Eintrag verlinkt
+---
+
+import { LinkButton } from '@astrojs/starlight/components';
+
+Die Zusammenfassung für die Prüfung, **8 A4-Seiten** zum Ausdrucken (Vorgabe für Mathe-Module). Weil in der Prüfung zusätzlich die **Formelsammlung** erlaubt ist, konzentriert sich das Blatt auf Rezepte, Tricks und Prüfungsmuster statt auf Grundformeln.
+
+<LinkButton href="/cheatsheets/analysis-1.pdf" icon="document" target="_blank">PDF öffnen</LinkButton>
+
+## Inhalt
+
+| Seite | Thema |
+| --- | --- |
+| 1 | **Auf einen Blick:** alle wichtigen Formeln und Rezepte in einer Tabelle |
+| 1–2 | Funktionen, Transformationen, Symmetrie, Graphen der Grundfunktionen, Polynome |
+| 2–3 | Ableitung, alle Regeln, **vollständige Ableitungstabelle**, Kurvendiskussion |
+| 3–4 | Integral, Stammfunktionen, Hauptsatz, Flächen |
+| 4–5 | Folgen, Summenzeichen, arithmetische und geometrische Reihen, ε-Konvergenz |
+| 5–6 | Monotonie, **die vier Grenzwert-Tricks** mit allen Prüfungsbeispielen, e, Umkehrfunktion, ln, Trigonometrie |
+| 6–7 | Gebrochenrationale Funktionen, Stetigkeit/Differenzierbarkeit, **Newton** (alle 4 Prüfungsaufgaben), Extremalprobleme |
+| 7–8 | **Semesterendprüfung:** Muster pro Aufgabentyp, schwierige Teilaufgaben erklärt |
+| 8 | Musteraufgaben, typische Fehler |
+
+:::tip[Drucken]
+Doppelseitig (4 Blätter) in Originalgrösse drucken (A4, „Tatsächliche Grösse“).
+:::
+
+:::note[Neu erzeugen]
+Die LaTeX-Quelle liegt in `cheatsheets/analysis-1.tex`, das Seitenlimit steht dort als `\maxseiten`. Nach Änderungen `npm run cheatsheets` ausführen.
+:::

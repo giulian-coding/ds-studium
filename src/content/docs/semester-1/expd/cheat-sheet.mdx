@@ -1,0 +1,36 @@
+---
+title: 'Cheat Sheet ExpD (10 Seiten)'
+description: Druckbare 10-seitige Zusammenfassung der Explorativen Datenanalyse für die Prüfung – Formeln, R-Befehle, Grafiken lesen, Rechenbeispiele und Prüfungsrezepte.
+sidebar:
+  order: 99
+  hidden: true # wird in astro.config.mjs explizit als letzter Eintrag verlinkt
+---
+
+import { LinkButton } from '@astrojs/starlight/components';
+
+Die Zusammenfassung für die Prüfung, **10 A4-Seiten = 5 Blätter doppelseitig**. Das ist genau das Maximum, das laut Probeprüfung erlaubt ist.
+
+<LinkButton href="/cheatsheets/expd.pdf" icon="document" target="_blank">PDF öffnen</LinkButton>
+
+## Inhalt
+
+| Seite | Thema |
+| --- | --- |
+| 1 | **Auf einen Blick:** welche Darstellung für welche Daten, Kernformeln, Grundbegriffe |
+| 2–3 | Datentypen, eine kategorielle Variable, eine metrische Variable (Histogramm, ecdf), Lagemasse, Quantile, Streumasse, Boxplot |
+| 3 | Bivariat (Kreuztabelle, Mosaikplot, Boxplots, Streudiagramm), Korrelation |
+| 4 | R-Werkzeuge (Listen, apply, reshape, merge), Transformationen, Simpson-Paradoxon, multivariate Grafiken |
+| 5 | PCA, Stichproben, R-Grundlagen |
+| 6 | **Grafiken lesen** (Boxplot, Verteilungsformen, Streudiagramme mit r, Biplot), **Rechenbeispiele von Hand** |
+| 7 | Antwortformulierungen, Prüfungsrezepte, typische Fehler, **Probeprüfung: Lösungscode** |
+| 8 | Probeprüfung (Fortsetzung), **Plot-Vorlagen** mit Beschriftung und Legende |
+| 9 | Mosaikplot-Konstruktion, Übungsdatensätze in R, Glossar |
+| 10 | **R-Funktionen von A bis Z** |
+
+:::tip[Drucken]
+**Doppelseitig** (5 Blätter) in Originalgrösse (A4, „Tatsächliche Grösse“, nicht „An Seite anpassen“) drucken.
+:::
+
+:::note[Neu erzeugen]
+Die LaTeX-Quellen liegen in `cheatsheets/expd.tex`. Nach Änderungen `npm run cheatsheets` ausführen, das baut die PDFs neu und kopiert sie nach `public/cheatsheets/`.
+:::

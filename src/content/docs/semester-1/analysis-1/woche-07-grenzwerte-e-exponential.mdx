@@ -1,0 +1,211 @@
+---
+title: 'Woche 7: Grenzwerte berechnen, Zahl e, Exponentialfunktion'
+description: Elementare Grenzwerte, Grenzwertsätze, die vier Standard-Tricks für Grenzwerte von Folgen, Eulersche Zahl e, Exponentialfunktion und ihre Ableitung.
+sidebar:
+  order: 7
+  label: 'W7 · Grenzwerte, e, Exponential'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Grenzwerte **berechnen** statt mit ε beweisen: mit einer Liste bekannter Grenzwerte, den Grenzwertsätzen und vier Tricks, die in **jeder** Semesterendprüfung vorkommen. Dazu die Zahl $e$ und die Exponentialfunktion mit $(e^x)' = e^x$.
+:::
+
+## 1. Elementare Grenzwerte
+
+| Grenzwert | Wert |
+| --- | --- |
+| $\lim\limits_{n\to\infty} \frac1n$ | $0$ (allgemein $\frac{1}{n^k} \to 0$ für $k > 0$) |
+| $\lim\limits_{n\to\infty} q^n$ | $0$ für $\lvert q\rvert < 1$ |
+| $\lim\limits_{n\to\infty} \sqrt[n]{a}$ | $1$ für $a > 0$ |
+| $\lim\limits_{n\to\infty} \sqrt[n]{n}$ | $1$ |
+| $\lim\limits_{n\to\infty} \left(1 + \frac1n\right)^n$ | $e \approx 2.71828$ |
+| $\lim\limits_{n\to\infty} \left(1 + \frac{a}{n}\right)^n$ | $e^a$ |
+
+<Box typ="satz" titel="Grenzwertsätze">
+
+Sind $a_n \to a$ und $b_n \to b$ konvergent, dann gilt:
+
+$$
+\lambda a_n \to \lambda a,\quad a_n \pm b_n \to a \pm b,\quad a_n b_n \to ab,\quad \frac{a_n}{b_n} \to \frac ab\ (b \ne 0),\quad f(a_n) \to f(a)\ (f \text{ stetig})
+$$
+
+</Box>
+
+:::caution[Nur für konvergente Bausteine!]
+„$\infty - \infty$“, „$\frac{\infty}{\infty}$“, „$0\cdot\infty$“ und „$1^\infty$“ sind **unbestimmte Formen**. Hier muss man zuerst umformen (Tricks unten), bevor man die Sätze anwenden darf.
+:::
+
+## 2. Die vier Standard-Tricks
+
+| Typ | Trick |
+| --- | --- |
+| Polynom / Polynom | Zähler und Nenner durch die **höchste Potenz von $n$** teilen |
+| Exponentialterme $a^n$ | durch die Potenz mit der **grössten Basis** teilen |
+| $\sqrt{\cdot} - \sqrt{\cdot}$ | mit der Summe **erweitern** (3. binomische Formel) |
+| $\left(1 + \frac{a}{bn}\right)^{cn}$ | auf $\left(1 + \frac1s\right)^s \to e$ zurückführen: Ergebnis $e^{ac/b}$ |
+
+<Box typ="beispiel" titel="Trick 1: höchste Potenz">
+
+$$
+\lim_{n\to\infty}\frac{2n^6 - n^3}{7n^6 + n^5 - 3} = \lim\frac{2 - \frac{1}{n^3}}{7 + \frac1n - \frac{3}{n^6}} = \frac27
+$$
+
+**Faustregel:** Zählergrad < Nennergrad: $0$. Gleich: Verhältnis der Leitkoeffizienten. Grösser: $\pm\infty$.
+
+</Box>
+
+<Box typ="beispiel" titel="Trick 2: grösste Basis">
+
+$$
+\lim_{n\to\infty}\frac{7^{n-1} + 2^{n+1}}{7^n + 5} = \lim\frac{\frac17 + 2\left(\frac27\right)^n}{1 + \frac{5}{7^n}} = \frac17
+$$
+
+Durch $7^n$ geteilt: $\frac{7^{n-1}}{7^n} = \frac17$, $\frac{2^{n+1}}{7^n} = 2\left(\frac27\right)^n \to 0$.
+
+</Box>
+
+<Box typ="beispiel" titel="Trick 3: Wurzeldifferenz">
+
+$$
+\sqrt{n^2+n} - \sqrt{n^2-1} = \frac{(n^2+n) - (n^2-1)}{\sqrt{n^2+n} + \sqrt{n^2-1}} = \frac{n+1}{\sqrt{n^2+n}+\sqrt{n^2-1}} = \frac{1 + \frac1n}{\sqrt{1+\frac1n} + \sqrt{1 - \frac1{n^2}}} \to \frac12
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="Trick 4: e-Grenzwert">
+
+$$
+\lim_{n\to\infty}\left(1 + \frac{2}{3n}\right)^{4n}: \quad s = \frac{3n}{2} \Rightarrow 4n = \frac{8}{3}s \Rightarrow \lim_{s\to\infty}\left[\left(1 + \frac1s\right)^s\right]^{8/3} = e^{8/3}
+$$
+
+Kurzformel: $\left(1 + \frac{a}{bn}\right)^{cn} \to e^{ac/b}$, hier $a = 2, b = 3, c = 4$.
+
+</Box>
+
+<Box typ="beispiel" titel="Mit Wurzel aussen">
+
+$\sqrt[3]{\frac{8n^2+7n}{2n^2+15}} \to \sqrt[3]{4}$: Die Wurzel ist stetig, also erst den Bruch berechnen ($\to 4$), dann die Wurzel ziehen.
+
+</Box>
+
+## 3. Die Eulersche Zahl e
+
+**Beschränktheit** von $x_n = \left(1+\frac1n\right)^n$: Mit dem binomischen Lehrsatz und $\binom nk \frac1{n^k} \le \frac{1}{k!} \le \frac{1}{2^{k-1}}$:
+
+$$
+x_n = 1 + \sum_{k=1}^n \binom nk\frac1{n^k} \le 1 + \sum_{k=1}^{n}\frac{1}{2^{k-1}} < 1 + \frac{1}{1 - \frac12} = 3
+$$
+
+**Monotonie:** Man zeigt $\frac{x_{n+1}}{x_n} \ge 1$ mit der **Bernoulli-Ungleichung** $(1-a)^n \ge 1 - na$ für $0 \le a \le 1$.
+
+<Box typ="definition" titel="Eulersche Zahl">
+
+Nach dem Monotoniekriterium konvergiert $x_n$. Wir **definieren**
+
+$$
+e := \lim_{n\to\infty}\left(1 + \frac1n\right)^n \approx 2.71828
+$$
+
+</Box>
+
+**Binomialkoeffizient:** $\binom nk = \frac{n!}{k!(n-k)!} = \frac{n(n-1)\cdots(n-k+1)}{k!}$, z. B. $\binom62 = 15$, $\binom53 = 10$, $\binom74 = 35$.
+
+## 4. Exponentialfunktion
+
+<Box typ="definition" titel="Exponentialfunktion">
+
+$f: \mathbb{R}\to\mathbb{R}^+$, $f(x) = a^x$ mit $a > 0$, $a \ne 1$. Streng monoton **wachsend** für $a > 1$, **fallend** für $0 < a < 1$. Immer $a^x > 0$, $a^0 = 1$.
+
+</Box>
+
+**Ableitung:** $(a^x)' = \lim_{h\to0}\frac{a^{x+h} - a^x}{h} = a^x \cdot \underbrace{\lim_{h\to0}\frac{a^h - 1}{h}}_{f'(0)}$.
+
+Welche Basis hat $f'(0) = 1$? Aus $\frac{a^h-1}{h} = 1$ folgt $a = (1+h)^{1/h}$, mit $n = \frac1h$ also $a = \left(1+\frac1n\right)^n \to e$.
+
+<Box typ="satz" titel="Natürliche Exponentialfunktion">
+
+$$
+(e^x)' = e^x
+$$
+
+Die einzige Funktion (bis auf einen Faktor), die gleich ihrer Ableitung ist. Jede Exponentialfunktion lässt sich schreiben als $a^x = e^{x\ln a}$ (Woche 8), daher $(a^x)' = \ln(a)\, a^x$.
+
+</Box>
+
+## Aufgaben (Prüfungsniveau)
+
+<Aufgabe nr="7.1" titel="SEP HS22: e-Grenzwert" level="mittel">
+
+$\displaystyle\lim_{n\to\infty}\left(1 - \frac4n\right)^{4n}$
+
+<Check client:load frage="e^{?}:\ ? =" loesung={[-16]} />
+
+<Fragment slot="loesung">
+
+$\left(1 + \frac{-4}{n}\right)^{4n}$: $a = -4$, $b = 1$, $c = 4$ ⇒ $e^{-16}$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7.2" titel="SEP HS22: Wurzel aus Bruch" level="leicht">
+
+$\displaystyle\lim_{n\to\infty}\sqrt{\frac{n^4+16n^2+4}{16n^4-n^2-4}}$
+
+<Check client:load loesung={[0.25]} />
+
+<Fragment slot="loesung">
+
+Durch $n^4$ teilen: Der Bruch geht gegen $\frac{1}{16}$, die Wurzel davon ist $\frac14$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7.3" titel="SEP HS24: grösste Basis unter der Wurzel" level="mittel">
+
+$\displaystyle\lim_{n\to\infty}\sqrt{\frac{5^{n-1}+2^n}{5^{n+1}-5}}$
+
+<Check client:load loesung={[0.2]} />
+
+<Fragment slot="loesung">
+
+Durch $5^{n-1}$ teilen: $\frac{1 + 2\left(\frac25\right)^{n-1}}{25 - \frac{5}{5^{n-1}}} \to \frac{1}{25}$, Wurzel: $\frac15$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7.4" titel="SEP HS23: negativer Exponent" level="mittel">
+
+$\displaystyle\lim_{n\to\infty} 2\cdot\left(\frac{n+1}{n}\right)^{-n}$
+
+<Check client:load loesung={[0.7357589]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+$\left(\frac{n+1}{n}\right)^{-n} = \left[\left(1 + \frac1n\right)^n\right]^{-1} \to e^{-1}$. Ergebnis $\frac2e \approx 0.7358$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7.5" titel="SEP HS25: Wurzeldifferenz" level="mittel">
+
+$\displaystyle\lim_{n\to\infty}\left(\sqrt{n^2+n} - \sqrt{n^2-n}\right)$
+
+<Check client:load loesung={[1]} />
+
+<Fragment slot="loesung">
+
+Erweitern: $\frac{(n^2+n)-(n^2-n)}{\sqrt{n^2+n}+\sqrt{n^2-n}} = \frac{2n}{n\left(\sqrt{1+\frac1n} + \sqrt{1-\frac1n}\right)} \to \frac{2}{2} = 1$.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Liste: $\frac1n \to 0$, $q^n \to 0$ ($|q|<1$), $\sqrt[n]{a} \to 1$, $\sqrt[n]{n} \to 1$, $\left(1+\frac an\right)^n \to e^a$.
+- Grenzwertsätze nur für konvergente Bausteine. Bei $\frac\infty\infty$, $\infty - \infty$, $1^\infty$ erst umformen.
+- Tricks: **höchste Potenz**, **grösste Basis**, **3. Binom**, **e-Form** $e^{ac/b}$.
+- $e = \lim(1+\frac1n)^n$ (monoton + beschränkt). $(e^x)' = e^x$, $(a^x)' = \ln(a)\,a^x$.

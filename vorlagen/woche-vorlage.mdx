@@ -1,0 +1,62 @@
+---
+# Kopieren nach: src/content/docs/semester-X/<modul>/woche-NN-<thema>.mdx
+title: 'Woche N: Thema'
+description: Kurzbeschreibung für Suche und Vorschau.
+sidebar:
+  order: N
+  label: 'WN · Thema'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Ein, zwei Sätze zum Ziel der Woche.
+:::
+
+## 1. Erster Abschnitt
+
+<Box typ="definition" titel="Begriff">
+
+Definition mit Formel $f(x) = x^2$.
+
+</Box>
+
+<Box typ="satz" titel="Name des Satzes">
+
+$$
+\sum_{k=0}^{n} k = \frac{n(n+1)}{2}
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="Beispiel">
+
+Vorgerechnetes Beispiel.
+
+</Box>
+
+<Aufgabe nr="N.1" titel="Titel" level="leicht">
+
+Aufgabentext.
+
+<Check client:load frage="x =" loesung={[2]} />
+
+<Fragment slot="hinweis">
+
+Tipp.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+Lösungsweg.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Punkt 1
+- Punkt 2

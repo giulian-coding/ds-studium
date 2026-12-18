@@ -1,0 +1,108 @@
+---
+title: 'R 7: R Markdown'
+description: Reproduzierbare Berichte mit R Markdown – Aufbau eines Rmd-Files, YAML-Kopf, Code Chunks und Chunk-Optionen, Inline-Code, Markdown-Syntax, Tabellen mit kable und pander, Word- und PDF-Output (Praktikum 9).
+sidebar:
+  order: 7
+  label: '7 · R Markdown'
+---
+
+import Box from '@components/Box.astro';
+
+:::note[Worum geht's?]
+R Markdown verbindet **Text, R-Code und Ergebnisse** in einem Dokument (*Literate Programming*). Ändern sich die Daten, wird der ganze Bericht neu erzeugt (*Reproducible Research*). Für die Semesterarbeit (kompilierbares Rmd/Quarto-Skript) wichtig, in der Prüfung **nicht explizit gefragt**.
+:::
+
+## 1. Ablauf
+
+```
+.Rmd  ──knitr──▶  .md  ──pandoc──▶  Word / HTML / PDF
+```
+
+RStudio: *File → New File → R Markdown* (z. B. Word), dann **Knit** (Ctrl + Shift + K).
+
+## 2. Aufbau eines Rmd-Files
+
+````markdown
+---
+title: "Explorative Analyse Mietpreise"
+author: "Vorname Name"
+date: "17.12.2026"
+output: word_document        # html_document, pdf_document
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE)
+wg <- readRDS("daten/wohnungen.rds")     # Pfad relativ zum Rmd-File!
+```
+
+# Einleitung
+
+Der Datensatz enthält `r nrow(wg)` Wohnungen.
+
+```{r boxplot-miete, fig.width = 6, fig.height = 4, fig.cap = "Miete nach Ort"}
+boxplot(Miete ~ Ort, data = wg)
+```
+````
+
+1. **YAML-Kopf** zwischen `---`: Titel, Autor, Datum, Ausgabeformat.
+2. **Text** in Markdown.
+3. **Code Chunks** zwischen ```` ```{r} ```` und ```` ``` ````.
+
+## 3. Chunk-Optionen
+
+Optionen stehen **auf einer Zeile** im Chunk-Kopf, wie Funktionsargumente.
+
+| Option | Wirkung |
+| --- | --- |
+| `echo = FALSE` | Code nicht anzeigen, nur das Ergebnis |
+| `eval = FALSE` | Code nicht ausführen (nur zeigen) |
+| `include = FALSE` | ausführen, aber nichts ausgeben (für Setup) |
+| `message = FALSE`, `warning = FALSE` | Meldungen und Warnungen unterdrücken |
+| `results = "asis"` | Ausgabe roh übernehmen (für Tabellen) |
+| `cache = TRUE` | Ergebnisse zwischenspeichern (lange Rechnungen) |
+| `fig.width`, `fig.height` | Grösse der Abbildung (Inches) |
+| `fig.align = "center"`, `fig.cap = "…"` | Ausrichtung, Bildunterschrift |
+
+**Globale Optionen** im ersten Chunk: `knitr::opts_chunk$set(echo = FALSE, …)`. Sie gelten für alle **folgenden** Chunks. **Chunk-Namen** (`{r boxplot-miete}`) erleichtern die Navigation, dürfen aber nicht doppelt vorkommen.
+
+**Inline-Code:** `` `r mean(wg$Miete)` `` setzt das Ergebnis direkt in den Text.
+
+## 4. Markdown-Syntax
+
+| Syntax | Ergebnis |
+| --- | --- |
+| `*kursiv*`, `**fett**` | *kursiv*, **fett** |
+| `# Titel`, `## Untertitel` | Überschriften Ebene 1, 2 |
+| `* Punkt` / `1. Punkt` | Aufzählung / nummerierte Liste (Einzug für Unterpunkte) |
+| `[Text](https://…)` | Link |
+| `![Titel](bild.png)` | Bild |
+| `$\bar x$` | Formel (LaTeX) |
+
+## 5. Tabellen
+
+```r
+knitr::kable(head(mtcars[, 1:4]), digits = 1, caption = "Erste Zeilen")   # einfach, alle Formate
+pander::pandoc.table(head(mtcars[, 1:4]), style = "simple")              # Word/HTML/PDF
+```
+
+`kableExtra::kable_styling()` bietet weitere Formatierungen (z. B. gestreift).
+
+## 6. Weiteres
+
+- **PDF** braucht ein TeX-System: `install.packages("tinytex"); tinytex::install_tinytex()`.
+- Mehrere Dateien: Haupt-Rmd mit Child-Chunks ```` ```{r, child = "Teil_A.Rmd"} ````. Die Teil-Dateien haben **keinen** YAML-Kopf.
+- Word-Vorlage: `output: word_document: reference_docx: vorlage.docx`.
+- **Quarto** (`.qmd`) ist der Nachfolger mit fast gleicher Syntax.
+
+:::caution[Typische Knit-Fehler]
+- Objekt nicht gefunden: Das Rmd läuft in einer **frischen** R-Session, alles muss im Dokument selbst geladen werden (kein Workspace!).
+- Datei nicht gefunden: Pfade relativ zum **Ordner des Rmd-Files**.
+- Paket fehlt: `library()` im Setup-Chunk.
+:::
+
+## Zusammenfassung
+
+- YAML-Kopf + Markdown-Text + Code Chunks; Knit erzeugt Word/HTML/PDF.
+- Optionen: `echo`, `eval`, `include`, `message`, `warning`, `fig.*`; global über `opts_chunk$set`.
+- Inline: `` `r ausdruck` ``. Tabellen mit `kable`.
+- Alles nötige im Dokument laden, Pfade relativ zum Rmd.

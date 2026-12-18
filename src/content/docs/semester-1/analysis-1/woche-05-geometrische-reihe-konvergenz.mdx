@@ -1,0 +1,393 @@
+---
+title: 'Woche 5: Geometrische Reihe und Konvergenz'
+description: Geometrische Folge und Reihe, Konvergenz von Folgen und Reihen, ε-Definition des Grenzwerts, Grenzwert der geometrischen Reihe.
+sidebar:
+  order: 5
+  label: 'W5 · Geometrische Reihe & Konvergenz'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Folge from '@components/interactive/Folge.tsx';
+import EpsilonSchlauch from '@components/interactive/EpsilonSchlauch.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Das zweite wichtige Beispiel ist die **geometrische** Folge: Von Glied zu Glied wird mit einem festen Faktor $q$ **multipliziert**. Ihre Reihe kann einen **Grenzwert** haben. Das führt zur Frage, was ein Grenzwert genau ist: Wir lernen die exakte **ε-Definition der Konvergenz**.
+:::
+
+## 1. Geometrische Folge
+
+<Box typ="definition" titel="Geometrische Folge">
+
+Eine Folge heisst **geometrisch**, wenn der Quotient zweier Nachbarglieder konstant ist:
+
+$$
+\frac{a_{k+1}}{a_k} = q \quad\text{für alle } k \in \mathbb{N}_0 \qquad (q \text{ darf negativ sein!})
+$$
+
+- Rekursiv: $a_{k+1} = a_k \cdot q$, Startwert $a_0$
+- Explizit: $a_k = a_0 \cdot q^k$
+
+</Box>
+
+<Box typ="beispiel" titel="a₀ = 2, q = 3">
+
+| $k$ | 0 | 1 | 2 | 3 | 4 | … | $k$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| $a_k$ | 2 | 6 | 18 | 54 | 162 | … | $2 \cdot 3^k$ |
+| $s_k$ | 2 | 8 | 26 | 80 | 242 | … | $3^{k+1} - 1$ |
+
+</Box>
+
+:::tip[Arithmetisch vs. geometrisch]
+**Arithmetisch:** immer dieselbe **Differenz** $d$ addieren. **Geometrisch:** immer mit demselben **Faktor** $q$ multiplizieren.
+:::
+
+## 2. Geometrische Reihe
+
+Gesucht ist eine Formel für $s_n = \sum_{k=0}^n a_0 q^k = a_0 \sum_{k=0}^n q^k$. Wir brauchen also $Q := 1 + q + q^2 + \dots + q^n$.
+
+**Trick:** $Q$ und $q \cdot Q$ untereinanderschreiben und subtrahieren:
+
+$$
+\begin{array}{rcl}
+Q &=& 1 + q + q^2 + \dots + q^n \\
+q \cdot Q &=& \phantom{1 + {}} q + q^2 + \dots + q^n + q^{n+1} \\
+\hline
+(1 - q)\,Q &=& 1 - q^{n+1}
+\end{array}
+$$
+
+Fast alles hebt sich weg (Teleskopsumme). Für $q \neq 1$ dürfen wir durch $1 - q$ teilen.
+
+<Box typ="satz" titel="Geometrische Reihe (endlich)">
+
+Für $q \neq 1$ gilt
+
+$$
+s_n = \sum_{k=0}^{n} a_0 q^k = a_0 \cdot \frac{1 - q^{n+1}}{1 - q} = a_0 \cdot \frac{q^{n+1} - 1}{q - 1}.
+$$
+
+Für $q = 1$ ist die Folge konstant und $s_n = (n+1)\,a_0$.
+
+</Box>
+
+<Box typ="beispiel" titel="a₀ = 3, q = 3/7">
+
+Die Folge ist $3, \frac97, \frac{27}{49}, \frac{81}{343}, \dots$
+
+$$
+s_0 = 3, \quad s_1 = 3 + \tfrac97 = \tfrac{30}{7}, \quad s_2 = \tfrac{237}{49}, \quad s_3 = \tfrac{1740}{343}
+$$
+
+Allgemein:
+
+$$
+s_n = 3\cdot\frac{1 - \left(\frac37\right)^{n+1}}{1 - \frac37} = \frac{21}{4}\left(1 - \left(\tfrac37\right)^{n+1}\right)
+$$
+
+Kontrolle: $s_1 = \frac{21}{4}\left(1 - \frac{9}{49}\right) = \frac{21}{4}\cdot\frac{40}{49} = \frac{30}{7}$ ✓. Weil $\left(\frac37\right)^{n+1} \to 0$, strebt $s_n$ gegen $\frac{21}{4}$.
+
+</Box>
+
+## 3. Konvergenz von Folgen
+
+Uns interessiert, wie sich eine Folge $a_n$ für **grosse $n$** verhält. Es gibt zwei Möglichkeiten:
+
+1. Die Folge strebt gegen eine feste Zahl $a$. Sie **konvergiert**, und $a$ heisst **Grenzwert** oder **Limes**.
+2. Es gibt keinen solchen Grenzwert. Die Folge **divergiert**.
+
+Da eine Reihe auch eine Folge ist (von Partialsummen), gilt der Begriff genauso für Reihen.
+
+<Box typ="beispiel" titel="Konvergent oder divergent?">
+
+| Folge | Glieder | Verhalten |
+| --- | --- | --- |
+| $a_k = \frac1k$ | $1, \frac12, \frac13, \frac14, \dots$ | $\to 0$, konvergent |
+| $b_k = k^2$ | $0, 1, 4, 9, 16, \dots$ | $\to \infty$, divergent |
+| $c_k = (-1)^k$ | $1, -1, 1, -1, \dots$ | springt hin und her, divergent |
+| $d_k = \frac{k+1}{k}$ | $2, \frac32, \frac43, \frac54, \dots$ | $\to 1$, konvergent |
+| $e_k = \left(1 + \frac1k\right)^k$ | $2, \frac94, \frac{64}{27}, \dots$ | $\to e \approx 2.718$, konvergent (Euler-Folge) |
+
+</Box>
+
+<Box typ="satz" titel="Geometrische Folge aₖ = qᵏ">
+
+$$
+\lim_{k\to\infty} q^k = \begin{cases} 0 & -1 < q < 1 \\ 1 & q = 1 \\ \text{divergent} & q > 1 \text{ oder } q \le -1 \end{cases}
+$$
+
+</Box>
+
+:::caution[Achtung]
+Auf den Folien steht „Grenzwert 0 für $-1 < q \le 1$“. Für $q = 1$ ist die Folge aber konstant $1, 1, 1, \dots$ mit Grenzwert **1**, nicht 0.
+:::
+
+### Die ε-Definition
+
+„Strebt gegen“ ist noch unpräzise. Die exakte Definition lautet:
+
+<Box typ="definition" titel="Konvergenz, Grenzwert">
+
+Eine Folge $a_n$ besitzt den **Grenzwert** $a \in \mathbb{R}$, falls es zu **jedem** $\varepsilon > 0$ ein $N_0$ gibt, sodass
+
+$$
+|a_n - a| < \varepsilon \quad\text{für alle } n \ge N_0.
+$$
+
+Man schreibt $\displaystyle\lim_{n\to\infty} a_n = a$ oder $a_n \to a\ (n \to \infty)$.
+
+</Box>
+
+**In Worten:** Egal wie schmal man den **ε-Schlauch** um $a$ wählt, ab einem gewissen Index $N_0$ liegen **alle** weiteren Glieder darin. Je kleiner $\varepsilon$, desto grösser wird in der Regel $N_0$.
+
+<EpsilonSchlauch client:only="react" start="quot" />
+
+<Box typ="beispiel" titel="Beweis: (n+1)/n → 1">
+
+$$
+|c_n - 1| = \left|\frac{n+1}{n} - 1\right| = \left|\frac{n + 1 - n}{n}\right| = \frac1n < \varepsilon \iff n > \frac1\varepsilon
+$$
+
+Wir wählen also $N_0 = \left\lfloor \frac1\varepsilon \right\rfloor + 1$ (nächst tiefere ganze Zahl plus 1). Zum Beispiel:
+
+| $\varepsilon$ | $N_0$ | Kontrolle $c_{N_0} - 1$ |
+| --- | --- | --- |
+| $0.1$ | $11$ | $\frac1{11} \approx 0.0909 < 0.1$ ✓ |
+| $0.03$ | $34$ | $\frac1{34} \approx 0.0294 < 0.03$ ✓ |
+| $0.009$ | $112$ | $\frac1{112} \approx 0.00893 < 0.009$ ✓ |
+
+Da das für **jedes** $\varepsilon > 0$ funktioniert, ist $\lim_{n\to\infty} \frac{n+1}{n} = 1$ bewiesen.
+
+</Box>
+
+:::tip[Divergenz zeigen]
+Wähle im Widget die Folge $(-1)^n$: Für $\varepsilon < 1$ fallen immer wieder Glieder aus dem Schlauch um 1 (und genauso um jeden anderen Kandidaten). Es gibt also keinen Grenzwert.
+:::
+
+## 4. Konvergenz von Reihen
+
+<Box typ="definition" titel="Konvergente Reihe">
+
+Die Reihe $s_n = \sum_{k=0}^n a_k$ heisst **konvergent**, wenn die Folge $(s_n)$ konvergiert. Ihr Grenzwert wird geschrieben als
+
+$$
+s = \lim_{n\to\infty} \sum_{k=0}^n a_k = \sum_{k=0}^{\infty} a_k.
+$$
+
+</Box>
+
+<Box typ="bemerkung">
+
+Oft nennt man $\sum_{k=0}^\infty a_k$ selbst „die Reihe“. Genau genommen ist $s_n$ die Reihe, und $s$ nur ihr Grenzwert, den es nur bei Konvergenz gibt.
+
+</Box>
+
+<Box typ="beispiel" titel="Berühmte Reihen">
+
+| Reihe | Wert | |
+| --- | --- | --- |
+| $\sum_{k=0}^\infty \left(\frac12\right)^k = 1 + \frac12 + \frac14 + \frac18 + \dots$ | $2$ | konvergent |
+| Grandi: $\sum_{k=0}^\infty (-1)^k = 1 - 1 + 1 - 1 + \dots$ | – | divergent |
+| Harmonisch: $\sum_{k=1}^\infty \frac1k = 1 + \frac12 + \frac13 + \dots$ | $\infty$ | divergent |
+| Alternierend harmonisch: $\sum_{k=1}^\infty \frac{(-1)^{k-1}}{k} = 1 - \frac12 + \frac13 - \dots$ | $\ln 2$ | konvergent |
+| Leibniz: $\sum_{k=0}^\infty \frac{(-1)^k}{2k+1} = 1 - \frac13 + \frac15 - \dots$ | $\frac\pi4$ | konvergent |
+| Basler Problem: $\sum_{k=1}^\infty \frac1{k^2} = 1 + \frac14 + \frac19 + \dots$ | $\frac{\pi^2}{6}$ (Euler, 1735) | konvergent |
+| $\sum_{k=1}^\infty k = 1 + 2 + 3 + \dots$ | $\infty$ | divergent |
+
+</Box>
+
+<Box typ="bemerkung" titel="Warum divergiert die harmonische Reihe?">
+
+Obwohl $\frac1k \to 0$, wächst die Summe über alle Grenzen. Fasse Blöcke zusammen:
+
+$$
+1 + \tfrac12 + \underbrace{\tfrac13 + \tfrac14}_{\ge \frac14 + \frac14 = \frac12} + \underbrace{\tfrac15 + \dots + \tfrac18}_{\ge 4 \cdot \frac18 = \frac12} + \underbrace{\tfrac19 + \dots + \tfrac1{16}}_{\ge \frac12} + \dots
+$$
+
+Man bekommt unendlich viele Blöcke, die jeweils mindestens $\frac12$ beitragen. **Folgerung:** $a_k \to 0$ ist notwendig, aber **nicht hinreichend** für Konvergenz der Reihe.
+
+</Box>
+
+<Box typ="bemerkung" titel="1 + 2 + 3 + … = −1/12 ?">
+
+Mit einer erweiterten Summationsmethode (Ramanujan-Summation) kann man der divergenten Reihe den Wert $-\frac{1}{12}$ zuordnen. Im üblichen Sinn ist sie aber divergent. Darauf kommt die Vorlesung später zurück.
+
+</Box>
+
+## 5. Grenzwert der geometrischen Reihe
+
+Aus $s_n = a_0 \frac{1 - q^{n+1}}{1 - q}$ und $q^{n+1} \to 0$ für $|q| < 1$ folgt direkt:
+
+<Box typ="satz" titel="Unendliche geometrische Reihe">
+
+$$
+\sum_{k=0}^{\infty} a_0\, q^k = \begin{cases} \dfrac{a_0}{1 - q} & |q| < 1 \\[2mm] \text{divergent} & |q| \ge 1 \;(a_0 \neq 0) \end{cases}
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="16, 12, 9, 27/4, 81/16, …">
+
+$a_0 = 16$, $q = \frac{12}{16} = \frac34$. Wegen $|q| < 1$ konvergiert die Reihe:
+
+$$
+\sum_{k=0}^\infty 16\left(\tfrac34\right)^k = \frac{16}{1 - \frac34} = \frac{16}{\frac14} = 64
+$$
+
+</Box>
+
+Die Folge (orange) geht gegen 0, die Reihe (blau) gegen 64. Probiere auch negative $q$ und $|q| \ge 1$ aus:
+
+<Folge client:only="react" typ="geometrisch" a0={16} q={0.75} />
+
+## Aufgaben
+
+<Aufgabe nr="5.1" titel="Geometrisch?" level="leicht">
+
+Welche Folgen sind geometrisch? Gib gegebenenfalls $a_0$, $q$ und das explizite Bildungsgesetz an.
+
+1. $5, 10, 20, 40, \dots$
+2. $81, -27, 9, -3, \dots$
+3. $1, 4, 9, 16, \dots$
+4. $7, 7, 7, 7, \dots$
+
+<Fragment slot="loesung">
+
+1. Geometrisch, $a_0 = 5$, $q = 2$: $a_k = 5 \cdot 2^k$.
+2. Geometrisch, $a_0 = 81$, $q = -\frac13$: $a_k = 81 \cdot \left(-\frac13\right)^k$.
+3. Nicht geometrisch: $\frac41 = 4 \neq \frac94$.
+4. Geometrisch mit $q = 1$ (und gleichzeitig arithmetisch mit $d = 0$).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.2" titel="Endliche geometrische Summe" level="leicht">
+
+Berechne $\displaystyle\sum_{k=0}^{9} 2^k$.
+
+<Check client:load loesung={[1023]} />
+
+<Fragment slot="loesung">
+
+$a_0 = 1$, $q = 2$, $n = 9$: $\frac{2^{10} - 1}{2 - 1} = 1023$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.3" titel="Unendliche geometrische Reihen" level="mittel">
+
+Berechne, falls konvergent:
+
+1. $\sum_{k=0}^{\infty} \left(-\frac12\right)^k$
+2. $\sum_{k=1}^{\infty} 3 \cdot \left(\frac14\right)^k$ (Achtung: Start bei $k = 1$)
+3. $\sum_{k=0}^{\infty} \left(\frac54\right)^k$
+4. $0.\overline{9} = 0.999\ldots$ als geometrische Reihe
+
+<Check client:load frage="\text{Teil 1: }" loesung={[2 / 3]} />
+
+<Fragment slot="hinweis">
+
+Bei 2: Das erste Glied ist $3 \cdot \frac14$, nicht 3. Bei 4: $0.999\ldots = \frac{9}{10} + \frac{9}{100} + \frac{9}{1000} + \dots$
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+1. $\frac{1}{1 + \frac12} = \frac23$.
+2. $a_0 = \frac34$ (erstes Glied), $q = \frac14$: $\frac{3/4}{3/4} = 1$.
+3. $|q| = \frac54 > 1$: divergent.
+4. $a_0 = \frac9{10}$, $q = \frac1{10}$: $\frac{9/10}{9/10} = 1$. Also ist $0.\overline{9} = 1$ exakt.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.4" titel="N₀ bestimmen" level="mittel">
+
+Gegeben ist $a_n = \frac{1}{n^2}$ mit Grenzwert $0$. Ab welchem $N_0$ gilt $|a_n - 0| < 0.01$ für alle $n \ge N_0$?
+
+<Check client:load frage="N_0 =" loesung={[11]} />
+
+<Fragment slot="loesung">
+
+$\frac1{n^2} < 0.01 \iff n^2 > 100 \iff n > 10$. Also $N_0 = 11$. Für $n = 10$ ist $\frac1{100} = 0.01$ nicht **echt** kleiner.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.5" titel="ε-Beweis" level="schwer">
+
+Beweise mit der ε-Definition: $\displaystyle\lim_{n\to\infty} \frac{2n + 3}{n} = 2$. Bestimme $N_0$ für $\varepsilon = 0.001$.
+
+<Check client:load frage="N_0 =" loesung={[3001]} />
+
+<Fragment slot="loesung">
+
+$$
+\left|\frac{2n+3}{n} - 2\right| = \frac{3}{n} < \varepsilon \iff n > \frac{3}{\varepsilon}
+$$
+
+Wähle $N_0 = \left\lfloor\frac3\varepsilon\right\rfloor + 1$. Dann gilt für alle $n \ge N_0$: $|a_n - 2| < \varepsilon$. Da $\varepsilon > 0$ beliebig war, ist der Grenzwert 2.
+
+Für $\varepsilon = 0.001$: $\frac3\varepsilon = 3000$, also $N_0 = 3001$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.6" titel="Konvergent oder divergent?" level="mittel">
+
+Entscheide und gib gegebenenfalls den Grenzwert an:
+
+1. $a_k = (-1)^k \cdot k$
+2. $a_k = \frac{3k + 1}{k + 2}$
+3. $a_k = 0.9^k$
+4. $s_n = \sum_{k=1}^n \frac{1}{k}$
+5. $s_n = \sum_{k=0}^n 1.1^k$
+
+<Fragment slot="hinweis">
+
+Bei 2: Zähler und Nenner durch $k$ teilen.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+1. Divergent, Betrag wächst über alle Grenzen und Vorzeichen wechselt.
+2. $\frac{3 + 1/k}{1 + 2/k} \to 3$, konvergent.
+3. $|q| < 1$, also $\to 0$, konvergent.
+4. Harmonische Reihe, divergent.
+5. Geometrische Reihe mit $q = 1.1 > 1$, divergent.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.7" titel="Springender Ball" level="schwer">
+
+Ein Ball fällt aus $2\,\text{m}$ Höhe und springt jedes Mal auf $\frac34$ der vorherigen Höhe zurück. Welchen Gesamtweg legt er zurück (theoretisch unendlich viele Sprünge)?
+
+<Check client:load frage="s =" loesung={[14]} />
+
+<Fragment slot="hinweis">
+
+Der erste Fall ist $2\,\text{m}$. Danach geht jeder Sprung hoch **und** wieder runter: $2 \cdot \left(2 \cdot \frac34\right) + 2 \cdot \left(2\cdot\left(\frac34\right)^2\right) + \dots$
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$$
+s = 2 + 2\sum_{k=1}^{\infty} 2\left(\tfrac34\right)^k = 2 + 2 \cdot \frac{2 \cdot \frac34}{1 - \frac34} = 2 + 2 \cdot 6 = 14\,\text{m}
+$$
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Geometrische Folge:** $\frac{a_{k+1}}{a_k} = q$, $a_k = a_0 q^k$.
+- **Geometrische Reihe:** $s_n = a_0\frac{1 - q^{n+1}}{1 - q}$ für $q \ne 1$.
+- **Konvergenz:** $\lim a_n = a$, falls für jedes $\varepsilon > 0$ ein $N_0$ existiert mit $|a_n - a| < \varepsilon$ für alle $n \ge N_0$.
+- Eine Reihe konvergiert, wenn die Folge ihrer Partialsummen konvergiert.
+- **Unendliche geometrische Reihe:** $\sum_{k=0}^\infty a_0 q^k = \frac{a_0}{1-q}$ für $|q| < 1$, sonst divergent.
+- $a_k \to 0$ reicht **nicht** für Konvergenz der Reihe (harmonische Reihe!).

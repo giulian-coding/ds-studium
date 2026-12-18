@@ -1,0 +1,400 @@
+\documentclass[12pt]{extarticle}
+\newcommand{\maxseiten}{8}  % Mathe-Modul: 8 Seiten (Vorgabe)
+\input{preamble.tex}
+\usetikzlibrary{positioning}
+\fancyhead[L]{\color{akzent}\bfseries\small Lineare Algebra 1 · Cheat Sheet}
+\fancyhead[R]{\color{grau}\small HS 2026 · Kapitel 1--5}
+\newcommand{\vv}[1]{\vec{#1}}
+% kompakte Spaltenvektoren im Fliesstext, grosse in abgesetzten Formeln
+\newcommand{\col}[3]{\left(\begin{smallmatrix}#1\\#2\\#3\end{smallmatrix}\right)}
+\newcommand{\coll}[2]{\left(\begin{smallmatrix}#1\\#2\end{smallmatrix}\right)}
+\newcommand{\Col}[3]{\begin{pmatrix}#1\\#2\\#3\end{pmatrix}}
+
+\begin{document}\fontsize{13.5pt}{16.5pt}\selectfont % zwischen 12 und 14pt, damit genau 8 Seiten
+
+\topbar{Auf einen Blick}\par\vspace{2pt}
+{\renewcommand{\arraystretch}{1.5}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\leavevmode\bfseries\color{akzent}}p{3.9cm}L@{}}
+\toprule
+Betrag, Einheitsv. & $|\vv a|=\sqrt{a_x^2+a_y^2+a_z^2}$ $\cdot$ $\vv e_a=\vv a/|\vv a|$ $\cdot$ $\overrightarrow{AB}=\overrightarrow{OB}-\overrightarrow{OA}$\\
+Skalarprodukt & $\vv a\cdot\vv b=|\vv a||\vv b|\cos\varphi=\sum a_ib_i$ $\cdot$ $=0\iff\perp$ $\cdot$ $\varphi=\arccos\frac{\vv a\cdot\vv b}{|\vv a||\vv b|}$ $\cdot$ Proj.\ $\vv b_a=\frac{\vv a\cdot\vv b}{|\vv a|^2}\vv a$\\
+Vektorprodukt & $\vv a\times\vv b\perp\vv a,\vv b$ $\cdot$ $|\vv a\times\vv b|$ = Parallelogramm $\cdot$ $=\vv0\iff$ kollinear $\cdot$ $\vv a\times\vv b=-\vv b\times\vv a$\\
+Spatprodukt & $[\vv a\,\vv b\,\vv c]=\vv a\cdot(\vv b\times\vv c)=\det(\vv a,\vv b,\vv c)$ = $\pm$Volumen $\cdot$ $=0\iff$ komplanar\\
+Matrizenprodukt & $(m\times n)(n\times p)=m\times p$, $c_{ij}$ = Zeile $i$ $\cdot$ Spalte $j$ $\cdot$ $AB\ne BA$\\
+Inverse, Transp. & $\left(\begin{smallmatrix}a&b\\c&d\end{smallmatrix}\right)^{-1}=\frac1{ad-bc}\left(\begin{smallmatrix}d&-b\\-c&a\end{smallmatrix}\right)$ $\cdot$ $(AB)^{-1}=B^{-1}A^{-1}$ $\cdot$ $(AB)^T=B^TA^T$\\
+LGS lösbar? & $\operatorname{rg}A<\operatorname{rg}(A|\vv b)$: keine $\cdot$ $=n$: genau eine $\cdot$ $<n$: $\infty$ ($n-r$ Parameter)\\
+Determinante & $\det(AB)=\det A\det B$ $\cdot$ $\det(\lambda A)=\lambda^n\det A$ $\cdot$ $\det A^{-1}=\frac1{\det A}$ $\cdot$ Dreieck: Diagonalprodukt\\
+Äquivalenzsatz & $\det A\ne0\iff\operatorname{rg}A=n\iff$ invertierbar $\iff$ Spalten unabhängig $\iff$ $A\vv x=\vv b$ eindeutig\\
+Cramer & $x_k=\det A_k/\det A$ ($k$-te Spalte durch $\vv b$ ersetzt)\\
+Gerade & $\overrightarrow{OA}+\lambda\vv v$ $\cdot$ in $\mathbb R^2$: $ax+by+c=0$, $\vv n=\coll ab$, $\vv v\leftrightarrow\vv n$: tauschen + ein Vorzeichen\\
+Ebene & $\overrightarrow{OA}+\lambda\vv v+\mu\vv w$ $\cdot$ $ax+by+cz+d=0$ mit $\vv n=\vv v\times\vv w$, $d=-\vv n\cdot\overrightarrow{OA}$\\
+Abstände & Pkt–Ebene $\frac{|ax_0+by_0+cz_0+d|}{|\vv n|}$ $\cdot$ Pkt–Gerade (3D) $\frac{|\overrightarrow{AP}\times\vv v|}{|\vv v|}$ $\cdot$ windschief $\frac{|\overrightarrow{A_1A_2}\cdot(\vv v_1\times\vv v_2)|}{|\vv v_1\times\vv v_2|}$\\
+\bottomrule
+\end{tabularx}}
+\vspace{4pt}
+
+\begin{multicols*}{2}
+
+% =====================================================================
+\section{Vektoren (K1.1)}
+\Def{Vektor} Richtung + Orientierung + Betrag $|\vv v|$. Gleich, wenn alle drei gleich (freie Vektoren). Gebunden: Ortsvektor $\overrightarrow{OP}$, $\overrightarrow{AB}$.
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Nullvektor $\vv0$ & Betrag 0\\
+Einheitsvektor & Betrag 1\\
+Gegenvektor $-\vv a$ & umgekehrte Orientierung\\
+kollinear & $\vv a=\lambda\vv b$ (parallel/antiparallel)\\
+orthogonal & senkrecht, $\vv a\cdot\vv b=0$\\
+komplanar & in einer Ebene, $[\vv a\,\vv b\,\vv c]=0$\\
+\bottomrule
+\end{tabularx}
+\textbf{Operationen:} Addition (aneinanderhängen/Parallelogramm, kommutativ, assoziativ); $\vv a-\vv b=\vv a+(-\vv b)$; \textbf{Chasles:} $\overrightarrow{AB}+\overrightarrow{BC}=\overrightarrow{AC}$; $\lambda\vv a$: Betrag $|\lambda||\vv a|$, $\lambda<0$ dreht Orientierung.\\
+\Def{Linearkombination} $\lambda_1\vv a_1+\dots+\lambda_n\vv a_n$.
+
+\subsection{Komponenten}
+$\vv a=a_x\vv e_x+a_y\vv e_y+a_z\vv e_z=\col{a_x}{a_y}{a_z}$ (Rechtssystem). Alles komponentenweise.\\
+$\overrightarrow{AB}=\col{b_x-a_x}{b_y-a_y}{b_z-a_z}$ („Spitze minus Fuss“), Abstand $|\overrightarrow{AB}|$.\\
+Mittelpunkt $\overrightarrow{OM}=\frac12(\overrightarrow{OA}+\overrightarrow{OB})$; Schwerpunkt $\frac13(\overrightarrow{OA}+\overrightarrow{OB}+\overrightarrow{OC})$.\\
+\Bsp{} $\col2{-1}2$: Betrag $3$, $\vv e=\frac13\col2{-1}2$.\\
+\Tipp Faktoren ausklammern; bei Richtungs-/Normalenvektoren darf man sie ganz weglassen.
+
+% =====================================================================
+\section{Skalar-, Vektor-, Spatprodukt (K1.2)}
+\subsection{Skalarprodukt}
+\fbx{\vv a\cdot\vv b=|\vv a||\vv b|\cos\varphi=a_xb_x+a_yb_y+a_zb_z,\quad0^\circ\le\varphi\le180^\circ}
+Kommutativ, distributiv, $\lambda(\vv a\cdot\vv b)=(\lambda\vv a)\cdot\vv b$, $\vv a\cdot\vv a=|\vv a|^2$, Schwarz: $|\vv a\cdot\vv b|\le|\vv a||\vv b|$.\\
+$>0$ spitz, $<0$ stumpf, $=0$ rechter Winkel. $\vv e_x\cdot\vv e_x=1$, $\vv e_x\cdot\vv e_y=0$.\\
+\textbf{Projektion} von $\vv b$ auf $\vv a$: $\vv b_a=\frac{\vv a\cdot\vv b}{|\vv a|^2}\vv a=(\vv e_a\cdot\vv b)\vv e_a$; Länge $\frac{|\vv a\cdot\vv b|}{|\vv a|}$; $\vv b-\vv b_a\perp\vv a$.\\
+\Bsp{} $\col123\cdot\col4{-5}6=12$, $\varphi=\arccos\frac{12}{\sqrt{14}\sqrt{77}}\approx68.56^\circ$.
+
+\begin{center}
+\begin{tikzpicture}[scale=0.85,>=stealth]
+  \draw[->,thick,akzent] (0,0)--(4,0) node[right]{$\vec a$};
+  \draw[->,thick,warnc] (0,0)--(2.5,2) node[above]{$\vec b$};
+  \draw[dashed,grau] (2.5,2)--(2.5,0);
+  \draw[->,very thick,bspc] (0,0)--(2.5,0) node[below,pos=0.6]{$\vec b_a$};
+  \draw (2.3,0)--(2.3,0.2)--(2.5,0.2);
+  \draw (0.7,0) arc (0:38.7:0.7); \node at (0.95,0.3) {\scriptsize$\varphi$};
+\end{tikzpicture}\hfill
+\begin{tikzpicture}[scale=0.85,>=stealth]
+  \fill[bspc!15] (0,0)--(3,0)--(4,1.2)--(1,1.2)--cycle;
+  \draw[->,thick,akzent] (0,0)--(3,0) node[below]{$\vec a$};
+  \draw[->,thick,warnc] (0,0)--(1,1.2) node[left]{$\vec b$};
+  \draw[->,very thick,satzc] (0,0)--(0,2.2) node[above]{$\vec a\times\vec b$};
+  \node[font=\scriptsize] at (2.1,0.6) {Fläche $|\vec a\times\vec b|$};
+\end{tikzpicture}
+\end{center}
+
+\subsection{Vektorprodukt (nur $\mathbb R^3$)}
+\fbx{\vv a\times\vv b=\Col{a_x}{a_y}{a_z}\times\Col{b_x}{b_y}{b_z}=\Col{a_yb_z-a_zb_y}{a_zb_x-a_xb_z}{a_xb_y-a_yb_x}}
+1.~$\perp\vv a,\vv b$; 2.~$|\vv a\times\vv b|=|\vv a||\vv b|\sin\varphi$ = Parallelogrammfläche (Dreieck $\frac12$); 3.~Rechtssystem.\\
+Anti-kommutativ, distributiv, $\vv a\times\vv a=\vv0$, $\vv a\times\vv b=\vv0\iff$ kollinear. $\vv e_x\times\vv e_y=\vv e_z$, $\vv e_y\times\vv e_z=\vv e_x$, $\vv e_z\times\vv e_x=\vv e_y$.\\
+\textbf{Schema:} Vektoren 2× untereinander, oberste und unterste Zeile streichen, über Kreuz. \textbf{Kontrolle:} Ergebnis $\cdot\,\vv a=0$!\\
+\Bsp{} $\col123\times\col4{-5}6=\col{27}6{-13}$ ($27+12-39=0$ $\checkmark$), Fläche $\sqrt{934}\approx30.56$.
+
+\subsection{Spatprodukt}
+\fbx{[\vv a\,\vv b\,\vv c]=\vv a\cdot(\vv b\times\vv c)=\begin{vmatrix}a_x&b_x&c_x\\a_y&b_y&c_y\\a_z&b_z&c_z\end{vmatrix}}
+$|[\ldots]|$ = Spatvolumen, Tetraeder $\frac16$. $=0\iff$ komplanar $\iff$ linear abhängig. Zyklisch vertauschen: gleich; zwei tauschen: Vorzeichen.\\
+\Bsp{} $\col102,\col210,\col031$: $V=13$. Komplanar machen: $\det=0$ nach Parameter lösen.
+
+\subsection{Lineare Unabhängigkeit ($\mathbb R^n$)}
+\Def{} $\vv a_1,\dots,\vv a_m$ linear unabhängig, wenn $\lambda_1\vv a_1+\dots+\lambda_m\vv a_m=\vv0$ \emph{nur} für alle $\lambda_i=0$. Abhängig $\iff$ einer ist Linearkombination der anderen.
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+1 Vektor & abhängig $\iff\vv0$\\
+2 Vektoren & abhängig $\iff$ kollinear\\
+3 im $\mathbb R^3$ & abhängig $\iff$ komplanar $\iff\det=0$\\
+$m>n$ im $\mathbb R^n$ & immer abhängig\\
+allgemein & Spalten-Matrix: $\operatorname{rg}=m$ $\iff$ unabhängig\\
+\bottomrule
+\end{tabularx}
+
+% =====================================================================
+\section{Matrizen (K2)}
+$A=(a_{ij})\in\mathbb R^{m\times n}$: $m$ Zeilen, $n$ Spalten, „\textbf{Z}eile vor \textbf{S}palte“.\\
+Quadratisch, Diagonal-, \textbf{Einheitsmatrix} $I_n$, obere/untere Dreiecksmatrix, \textbf{symmetrisch} $a_{ij}=a_{ji}$ ($A^T=A$).\\
+Addition/Skalar: elementweise, nur gleiches Format.
+\subsection{Produkt}
+\fbx{c_{ij}=\sum_{k=1}^na_{ik}b_{kj}\qquad(m\times\underline n)(\underline n\times p)=m\times p}
+\textbf{Falk-Schema:} $B$ oben rechts, $A$ unten links, $c_{ij}$ im Kreuzungspunkt.
+\begin{itemize}
+\item \textbf{nicht kommutativ:} $AB\ne BA$ (oft $BA$ undefiniert). Diagonalmatrizen kommutieren.
+\item assoziativ, distributiv, $AI=IA=A$; $A^k$ nur quadratisch.
+\item \Bsp{} $\begin{pmatrix}1&-2\\-1&3\end{pmatrix}\begin{pmatrix}1&-3\\1&2\end{pmatrix}=\begin{pmatrix}-1&-7\\2&9\end{pmatrix}$, umgekehrt $\begin{pmatrix}4&-11\\-1&4\end{pmatrix}$.
+\item Prozess: $\vv v_{k}=A^k\vv v_0$ (Bevölkerung, Übergänge).
+\end{itemize}
+
+\subsection{Inverse}
+$AA^{-1}=A^{-1}A=I$ (regulär), sonst singulär.\\
+$(A^{-1})^{-1}=A$, $(AB)^{-1}=B^{-1}A^{-1}$, $(\lambda A)^{-1}=\frac1\lambda A^{-1}$, $(A^T)^{-1}=(A^{-1})^T$.\\
+\textbf{2×2:} $\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$ (Diagonale tauschen, Nebendiagonale $-$). \Bsp{} $\begin{pmatrix}4&7\\2&6\end{pmatrix}^{-1}=\frac1{10}\begin{pmatrix}6&-7\\-2&4\end{pmatrix}$.\\
+\textbf{n×n:} $(A|I)\xrightarrow{\text{Gauss-Jordan}}(I|A^{-1})$; Nullzeile links $\Rightarrow$ nicht invertierbar.\\
+$A\vv x=\vv b\Rightarrow\vv x=A^{-1}\vv b$; $AX=C\Rightarrow X=A^{-1}C$ (von \textbf{links}!).
+
+\subsection{Transponierte, orthogonal}
+$[A^T]_{ij}=a_{ji}$, $m\times n\to n\times m$. $(A^T)^T=A$, $(A+B)^T=A^T+B^T$, $(\lambda A)^T=\lambda A^T$, $(AB)^T=B^TA^T$.\\
+$\vv a\cdot\vv b=\vv a^T\vv b$. $A^TA$, $AA^T$ immer symmetrisch.\\
+\Def{orthogonal} $A^TA=AA^T=I$, d.\,h.\ $A^{-1}=A^T$; Spalten orthonormal (Drehungen, Spiegelungen), $\det=\pm1$.
+
+% =====================================================================
+\section{Lineare Gleichungssysteme (K3)}
+$A\vv x=\vv b$; erweiterte Matrix $(A|\vv b)$. \textbf{Homogen} ($\vv b=\vv0$): triviale Lösung $\vv x=\vv0$ existiert immer.\\
+\textbf{Zeilenumformungen} (Lösungsmenge bleibt): 1.~tauschen, 2.~$\cdot\lambda\ne0$, 3.~Vielfaches einer \emph{anderen} Zeile addieren.\\
+\Def{ZSF} Nullzeilen unten, Pivot jeder Zeile rechts vom Pivot darüber. \textbf{Reduziert:} Pivots $=1$, darüber und darunter 0. Pivot-Spalten = führende Variablen, Rest = \textbf{freie} (Parameter).
+
+\subsection{Gauss / Gauss-Jordan}
+1.~$(A|\vv b)$ aufstellen; 2.~spaltenweise Pivot wählen (1 bevorzugen, Zeilen tauschen), darunter Nullen; 3.~Widerspruch $0=c\ne0$? 4.~rückwärts einsetzen. Gauss-Jordan: auch oberhalb Nullen, Pivots 1 $\to$ ablesen.\\
+\Bsp{} $x+y+z=6$, $x+2y+3z=14$, $2x+y-z=1$ $\Rightarrow(1,2,3)$.\\
+\Bsp{Parameterform} reduziert $\left(\begin{smallmatrix}1&2&0&|&2\\0&0&1&|&1\\0&0&0&|&0\end{smallmatrix}\right)$: $y=t$ frei, $\vv x=\col201+t\col{-2}10$.\\
+\Tipp Brüche vermeiden: $Z_i\leftarrow aZ_i-bZ_j$. Probe durch Einsetzen!
+
+\subsection{Rang und Lösbarkeit}
+$\operatorname{rg}A$ = Anzahl Nicht-Nullzeilen in ZSF = max.\ Anzahl unabhängiger Zeilen/Spalten, $\le\min(m,n)$.
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+$\operatorname{rg}A<\operatorname{rg}(A|\vv b)$ & keine Lösung\\
+$\operatorname{rg}A=\operatorname{rg}(A|\vv b)=n$ & genau eine\\
+$\operatorname{rg}A=\operatorname{rg}(A|\vv b)<n$ & $\infty$, $n-r$ freie Variablen\\
+\bottomrule
+\end{tabularx}
+Homogen, mehr Unbekannte als Gleichungen $\Rightarrow$ immer nichttriviale Lösungen.\\
+\textbf{Parameterdiskussion:} nie durch Ausdruck teilen, der 0 sein kann; kritische Werte (Pivot $=0$) separat.\\
+\Bsp{} $x+y=2$, $2x+ay=b$ $\to$ $(0\ \ a-2\,|\,b-4)$: $a\ne2$: eine; $a=2,b=4$: $\infty$; $a=2,b\ne4$: keine.\\
+\Bsp{} $x+y+z=1$, $x+ay+z=1$, $x+y+az=1$: $a\ne1$ eine ($x=1,y=z=0$), $a=1$: $\infty$ (2 Parameter).
+
+\subsection{Cramer 2×2}
+$x_1=\frac{\det A_1}{\det A}$, $x_2=\frac{\det A_2}{\det A}$. Sonderfälle: $\det A=\det A_1=\det A_2=0$: $\infty$; $\det A=0$, $\det A_k\ne0$: keine.\\
+\Bsp{} $2x+y=5$, $x-3y=-1$: $\det A=-7$, $\det A_1=-14$, $\det A_2=-7$ $\Rightarrow x=2,y=1$.
+
+% =====================================================================
+\section{Determinanten (K4)}
+$\begin{vmatrix}a&b\\c&d\end{vmatrix}=ad-bc$. \textbf{Sarrus} (nur 3×3): 2 Spalten anhängen, 3 Hauptdiagonalen $+$, 3 Nebendiagonalen $-$.\\
+\Bsp{} $\begin{vmatrix}2&1&3\\0&-1&4\\1&2&0\end{vmatrix}=0+4+0-(-3)-16-0=-9$.
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+E1 & $\det A^T=\det A$ (Zeilen $\leftrightarrow$ Spalten)\\
+E2 & 2 Zeilen tauschen: Vorzeichen\\
+E3 & Faktor einer Zeile herausziehen; $\det(\lambda A)=\lambda^n\det A$\\
+E4 & $\det=0$: Nullzeile, 2 gleiche Zeilen, Zeile = Linearkombination\\
+E5 & Vielfaches einer Zeile addieren: unverändert\\
+E6 & $\det(AB)=\det A\det B$, $\det A^k=(\det A)^k$\\
+E7 & Dreiecksmatrix: Produkt der Diagonale\\
+E8 & $\det A^{-1}=1/\det A$\\
+\bottomrule
+\end{tabularx}
+\Achtung $\det(A+B)\ne\det A+\det B$.\\
+\textbf{Laplace} (nach Zeile $i$): $\det A=\sum_j(-1)^{i+j}a_{ij}\det A_{ij}$ ($A_{ij}$: Zeile $i$, Spalte $j$ streichen). Vorzeichen-Schachbrett $\left(\begin{smallmatrix}+&-&+\\-&+&-\\+&-&+\end{smallmatrix}\right)$.\\
+\textbf{Rezept n×n:} mit E5 Nullen in einer Zeile/Spalte erzeugen $\to$ danach entwickeln $\to$ wiederholen. (Ohne Nullen: 5×5 = 60 2×2-Det.)\\
+\Bsp{} $\begin{vmatrix}1&0&2&1\\0&3&0&0\\2&1&1&0\\1&0&0&1\end{vmatrix}=3\begin{vmatrix}1&2&1\\2&1&0\\1&0&1\end{vmatrix}=3(-4)=-12$.\\
+\textbf{Cramer n×n:} $x_k=\det A_k/\det A$; gut für \emph{eine} Unbekannte.\\
+\Bsp{} $\det A=5$, $3\times3$: $\det2A=40$, $\det A^{-1}=\frac15$; $\det\begin{pmatrix}t&1\\4&t\end{pmatrix}=0\iff t=\pm2$.
+
+% =====================================================================
+\section{Geraden (K5.1)}
+\textbf{Parameterform} (2D/3D): $g:\overrightarrow{OP}=\overrightarrow{OA}+\lambda\vv v$; durch $A,B$: $\vv v=\overrightarrow{AB}$. Nicht eindeutig.\\
+\textbf{Punktprobe:} komponentenweise $\lambda$ bestimmen; überall gleich $\Rightarrow$ $Q\in g$.\\
+\textbf{Nur in $\mathbb R^2$:} Normalenform $\vv n\cdot(\overrightarrow{OP}-\overrightarrow{OA})=0$, Koordinatengl.\ $ax+by+c=0$, $\vv n=\coll ab$, $c=-\vv n\cdot\overrightarrow{OA}$. $|\vv n|=1$: Hesse.\\
+$\vv v=\coll{v_x}{v_y}\Rightarrow\vv n=\coll{-v_y}{v_x}$; $\vv n=\coll ab\Rightarrow\vv v=\coll{-b}a$.\\
+\Bsp{} $A(1;2)$, $B(4;6)$: $\vv v=\coll34$, $\vv n=\coll4{-3}$, $4x-3y+2=0$.\\
+\Achtung $ax+by+cz+d=0$ ist im Raum eine \emph{Ebene}!
+
+\subsection{Lage}
+\textbf{Ebene:} schneidend (Richtungen nicht kollinear) / echt parallel / identisch (Stützpunkt von $g_1$ auf $g_2$).\\
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,level distance=12mm,
+  level 1/.style={sibling distance=40mm},level 2/.style={sibling distance=20mm},
+  every node/.style={draw=akzent,rounded corners,fill=hell,align=center,inner sep=2pt}]
+\node {$\vec v_1,\vec v_2$ kollinear?}
+  child {node {gemeins.\ Punkt?}
+     child {node[fill=bspc!20] {identisch} edge from parent node[draw=none,fill=none,left]{ja}}
+     child {node[fill=bspc!20] {echt\\parallel} edge from parent node[draw=none,fill=none,right]{nein}}
+     edge from parent node[draw=none,fill=none,left]{ja}}
+  child {node {gemeins.\ Punkt?}
+     child {node[fill=bspc!20] {schneidend} edge from parent node[draw=none,fill=none,left]{ja}}
+     child {node[fill=warnc!20] {wind-\\schief} edge from parent node[draw=none,fill=none,right]{nein}}
+     edge from parent node[draw=none,fill=none,right]{nein}};
+\end{tikzpicture}
+\end{center}
+\textbf{Raum, Entscheidungsbaum:} $\vv v_1,\vv v_2$ kollinear? \emph{ja}: gemeinsamer Punkt? ja identisch, nein echt parallel. \emph{nein}: gemeinsamer Punkt? ja schneidend, nein \textbf{windschief}.\\
+Gemeinsamer Punkt: $A_1+\lambda\vv v_1=A_2+\mu\vv v_2$: 3 Gl., 2 Unbekannte; 2 Gl.\ lösen, 3.\ prüfen.\\
+\textbf{Schnittwinkel:} $\theta=\arccos\frac{\vv v_1\cdot\vv v_2}{|\vv v_1||\vv v_2|}$ (oder $\vv n$); $>90^\circ\Rightarrow180^\circ-\theta$.\\
+\Bsp{} $4x-3y+2=0$, $x+y-4=0$: $S(\frac{10}7;\frac{18}7)$, $\theta\approx81.87^\circ$.\\
+\textbf{Spurpunkt:} eine Koordinate $=0$ (Achse bzw.\ Koordinatenebene). \Bsp{} $\col123+\lambda\col1{-1}2$, $z=0$: $\lambda=-1.5$, $(-0.5;3.5;0)$.
+
+% =====================================================================
+\section{Ebenen und Abstände (K5.2)}
+\textbf{Parameterform:} $E:\overrightarrow{OA}+\lambda\vv v+\mu\vv w$ ($\vv v,\vv w$ nicht kollinear); 3 Punkte: $\vv v=\overrightarrow{AB}$, $\vv w=\overrightarrow{AC}$.\\
+\textbf{Koordinatenform:} $ax+by+cz+d=0$, $\vv n=\col abc=\vv v\times\vv w$, $d=-\vv n\cdot\overrightarrow{OA}$.\\
+\textbf{Zurück:} 3 Punkte wählen oder $\vv v=\col{-b}a0$, $\vv w=\col{-c}0a$ ($\perp\vv n$).\\
+\Bsp{} $A(1;0;0),B(0;2;0),C(0;0;3)$: $\vv n=\col632$, $6x+3y+2z-6=0$.\\
+\textbf{Lage:} $\vv n_1\parallel\vv n_2$ $\Rightarrow$ parallel/identisch (Punktprobe), sonst Schnittgerade (LGS, Richtung $\vv n_1\times\vv n_2$). Winkel über $\vv n_1,\vv n_2$.\\
+\textbf{Gerade $\cap$ Ebene:} Parameterform einsetzen $\to$ $\lambda$; $0=0$: liegt in $E$; $0=c\ne0$: parallel.\\
+\Bsp{} $t\col111\cap6x+3y+2z=6$: $t=\frac6{11}$. Winkel $E_1:6x{+}3y{+}2z{=}6$, $E_2:x{+}y{+}z{=}1$: $24.87^\circ$.
+
+\subsection{Abstände}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,>=stealth]
+  \fill[akzent!10] (0,0)--(5,0)--(6,1.3)--(1,1.3)--cycle; \node[font=\scriptsize] at (5.4,0.4){$E$};
+  \fill (2.2,0.6) circle (1.5pt) node[below left]{\scriptsize$A$};
+  \fill (3.6,0.65) circle (1.5pt) node[below]{\scriptsize$F$};
+  \fill (3.6,2.6) circle (1.5pt) node[right]{\scriptsize$P$};
+  \draw[->,thick,warnc] (2.2,0.6)--(3.6,2.6);
+  \draw[dashed,bspc,thick] (3.6,0.65)--(3.6,2.6) node[midway,right]{\scriptsize$D$};
+  \draw[->,thick,satzc] (1.2,0.7)--(1.2,1.9) node[left]{\scriptsize$\vec n$};
+\end{tikzpicture}
+\end{center}
+
+\fbx{D_{P,E}=\frac{|ax_0+by_0+cz_0+d|}{\sqrt{a^2+b^2+c^2}}=\frac{|\vv n\cdot\overrightarrow{AP}|}{|\vv n|}}
+(2D Punkt–Gerade analog mit $\frac{|ax_0+by_0+c|}{\sqrt{a^2+b^2}}$; Idee: Projektion von $\overrightarrow{AP}$ auf $\vv n$.)
+\fbx{D_{P,g}=\frac{|\overrightarrow{AP}\times\vv v|}{|\vv v|}\qquad D_{g_1,g_2}=\frac{|\overrightarrow{A_1A_2}\cdot(\vv v_1\times\vv v_2)|}{|\vv v_1\times\vv v_2|}}
+Parallele Ebenen / Gerade$\parallel$Ebene: Abstand eines Punktes. Parameterform gegeben $\to$ zuerst $\vv n$.\\
+\Bsp{} $P(1;1;1)$ zu $6x+3y+2z-6=0$: $\frac57$. Windschief $\col102{+}\lambda\col110$, $\col010{+}\mu\col011$: $\vv n=\col1{-1}1$, $D=\frac4{\sqrt3}\approx2.31$.\\
+\Bsp{} $P(3;2;4)$ zu $\col100+\lambda\col010$: $\overrightarrow{AP}\times\vv v=\col{-4}02$, $D=\sqrt{20}$.
+
+% =====================================================================
+\section{Rezepte für typische Aufgaben}
+\begin{itemize}
+\item \textbf{Ebene durch 3 Punkte:} $\vv v=\overrightarrow{AB}$, $\vv w=\overrightarrow{AC}$, $\vv n=\vv v\times\vv w$, $d=-\vv n\cdot\overrightarrow{OA}$; Probe mit $B$, $C$
+\item \textbf{Schnittgerade 2 Ebenen:} LGS aus beiden Koordinatengl., eine Variable $=t$ (bzw.\ $z=0$ für Punkt), Richtung $\vv n_1\times\vv n_2$
+\item \textbf{Lotfusspunkt auf $E$:} Lotgerade $P+t\vv n$ in $E$ einsetzen $\to t$ $\to F$; $D=|t||\vv n|$
+\item \textbf{Spiegelpunkt an $E$:} $P'=P+2t\vv n$ (gleiches $t$ wie beim Lotfusspunkt)
+\item \textbf{Lotfusspunkt auf $g$:} $\lambda=\frac{\overrightarrow{AP}\cdot\vv v}{|\vv v|^2}$, $F=A+\lambda\vv v$ (Projektion!)
+\item \textbf{Winkel Gerade–Ebene:} $\sin\varphi=\frac{|\vv n\cdot\vv v|}{|\vv n||\vv v|}$ (Sinus, weil $\vv n\perp E$)
+\item \textbf{Lage Gerade–Ebene:} $\vv n\cdot\vv v\ne0$: Schnittpunkt; $=0$: parallel oder in $E$ (Punktprobe)
+\item \textbf{Dreiecksfläche:} $\frac12|\overrightarrow{AB}\times\overrightarrow{AC}|$
+\item \textbf{Tetraedervolumen:} $\frac16|[\overrightarrow{AB}\,\overrightarrow{AC}\,\overrightarrow{AD}]|$
+\item \textbf{lin.\ unabhängig?:} als Spalten: $\det\ne0$ (quadratisch) bzw.\ $\operatorname{rg}=$ Anzahl Vektoren
+\item \textbf{Linearkombination finden:} $\vv b=\lambda_1\vv a_1+\lambda_2\vv a_2$ als LGS $(\vv a_1\ \vv a_2|\vv b)$ lösen
+\item \textbf{Inverse $n\times n$:} $(A|I)\to(I|A^{-1})$; Probe $AA^{-1}=I$
+\item \textbf{Parameter: eindeutig lösbar:} $\det A\ne0$ nach Parameter auflösen; Ausnahmewerte mit Gauss untersuchen
+\end{itemize}
+
+\section{Durchgerechnete Beispiele}
+\subsection{Gauss 3×3}
+$\left(\begin{smallmatrix}1&1&1&|&6\\2&-1&1&|&3\\1&2&-1&|&2\end{smallmatrix}\right)
+\xrightarrow[Z_3-Z_1]{Z_2-2Z_1}\left(\begin{smallmatrix}1&1&1&|&6\\0&-3&-1&|&-9\\0&1&-2&|&-4\end{smallmatrix}\right)
+\xrightarrow{3Z_3+Z_2}\left(\begin{smallmatrix}1&1&1&|&6\\0&-3&-1&|&-9\\0&0&-7&|&-21\end{smallmatrix}\right)$\\
+Rückwärts: $z=3$, $-3y-3=-9\Rightarrow y=2$, $x=6-2-3=1$.
+
+\subsection{Inverse 3×3}
+$A=\left(\begin{smallmatrix}2&1&1\\1&3&2\\1&0&0\end{smallmatrix}\right)$, $\det A=-1$ (nach Zeile 3 entwickeln: $1\cdot\left|\begin{smallmatrix}1&1\\3&2\end{smallmatrix}\right|=-1$).\\
+$(A|I)$: $Z_1\leftrightarrow Z_3$ (Pivot 1), eliminieren, normieren $\Rightarrow A^{-1}=\left(\begin{smallmatrix}0&0&1\\-2&1&3\\3&-1&-5\end{smallmatrix}\right)$.\\
+Probe Zeile 1 von $A$ mal Spalte 1: $0-2+3=1$ $\checkmark$.
+
+\subsection{Laplace 3×3}
+$\left|\begin{smallmatrix}1&2&1\\2&1&0\\1&0&1\end{smallmatrix}\right|$ nach Spalte 3 ($+,-,+$): $+1\left|\begin{smallmatrix}2&1\\1&0\end{smallmatrix}\right|-0+1\left|\begin{smallmatrix}1&2\\2&1\end{smallmatrix}\right|=-1-3=-4$.
+
+\subsection{Schnittgerade}
+$E_1:x+y+z=1$, $E_2:x-y+2z=3$. Richtung $\vv n_1\times\vv n_2=\col11 1\times\col1{-1}2=\col3{-1}{-2}$. Punkt mit $z=0$: $x+y=1$, $x-y=3$ $\Rightarrow(2;-1;0)$.\\
+$s:\col2{-1}0+t\col3{-1}{-2}$.
+
+\subsection{Lotfusspunkt, Spiegelpunkt}
+$P(1;1;1)$, $E:6x+3y+2z-6=0$. Lot $P+t\col632$ einsetzen: $5+49t=0\Rightarrow t=-\frac5{49}$.\\
+$F=\frac1{49}(19;34;39)$, $P'=\frac1{49}(-11;19;29)$, $D=|t|\cdot7=\frac57$.
+
+\subsection{Winkel Gerade–Ebene}
+$g:t\col111$, $E:6x+3y+2z=6$: $\sin\varphi=\frac{11}{7\sqrt3}\Rightarrow\varphi\approx65.13^\circ$; Schnittpunkt $t=\frac6{11}$.
+
+\subsection{Flächen, Volumen}
+$A(1;0;0),B(0;2;0),C(0;0;3)$: Dreieck $\frac12|\col632|=\frac72$; Tetraeder mit $O$: $\frac16\cdot6=1$.
+
+\subsection{Parameter per Determinante}
+Für welche $a$ ist $\left(\begin{smallmatrix}1&1&1\\1&a&1\\1&1&a\end{smallmatrix}\right)\vv x=\vv b$ eindeutig lösbar?
+$Z_2-Z_1$, $Z_3-Z_1$ $\Rightarrow$ Dreiecksform $\Rightarrow\det=1\cdot(a-1)^2$. Eindeutig $\iff a\ne1$; $a=1$ mit Gauss untersuchen.
+
+\subsection{Determinante über Dreiecksform}
+$\left|\begin{smallmatrix}2&4&6\\1&3&5\\0&1&4\end{smallmatrix}\right|\overset{E3}=2\left|\begin{smallmatrix}1&2&3\\1&3&5\\0&1&4\end{smallmatrix}\right|\overset{E5}=2\left|\begin{smallmatrix}1&2&3\\0&1&2\\0&0&2\end{smallmatrix}\right|\overset{E7}=2\cdot2=4$.
+
+\subsection{Linearkombination finden}
+$\col354=\lambda_1\col110+\lambda_2\col122$: aus Zeile 1, 2: $\lambda_1+\lambda_2=3$, $\lambda_1+2\lambda_2=5\Rightarrow\lambda_2=2$, $\lambda_1=1$; Zeile 3 prüfen: $0+4=4$ $\checkmark$.
+
+\subsection{Matrixgleichung}
+$AX=B$ mit $A=\left(\begin{smallmatrix}2&1\\5&3\end{smallmatrix}\right)$ ($\det=1$), $B=\left(\begin{smallmatrix}1&0\\2&1\end{smallmatrix}\right)$: $X=A^{-1}B=\left(\begin{smallmatrix}3&-1\\-5&2\end{smallmatrix}\right)B=\left(\begin{smallmatrix}1&-1\\-1&2\end{smallmatrix}\right)$. Probe $AX=B$ $\checkmark$.
+
+\subsection{Schneidende Geraden im Raum}
+$g_1:\col100+\lambda\col110$, $g_2:\col11{-1}+\mu\col101$. Nicht kollinear.\\
+$x$: $1+\lambda=1+\mu$; $y$: $\lambda=1$; $z$: $0=-1+\mu\Rightarrow\mu=1$; $x$-Probe: $2=2$ $\checkmark$ $\Rightarrow S(2;1;0)$.\\
+Winkel: $\cos\theta=\frac{1}{\sqrt2\sqrt2}=\frac12\Rightarrow\theta=60^\circ$.
+
+% =====================================================================
+\section{Spezialfälle und Formeln}
+\begin{itemize}
+\item \textbf{Hesse-Form:} $\frac{ax+by+cz+d}{|\vv n|}=0$; Einsetzen von $P$ gibt den \emph{orientierten} Abstand (Vorzeichen = Seite)
+\item \textbf{parallele Ebenen:} $ax+by+cz+d_1=0$, $\ldots+d_2=0$: $D=\frac{|d_1-d_2|}{|\vv n|}$
+\item \textbf{Gerade $\parallel$ Ebene:} $D$ = Abstand eines Geradenpunktes
+\item \textbf{Achsenabschnitte:} $\frac xp+\frac yq+\frac zr=1$: Spurpunkte $(p;0;0)$, $(0;q;0)$, $(0;0;r)$
+\item \textbf{Drehung um $\varphi$:} $R=\left(\begin{smallmatrix}\cos\varphi&-\sin\varphi\\\sin\varphi&\cos\varphi\end{smallmatrix}\right)$, orthogonal, $\det=1$, $R^{-1}=R^T=R(-\varphi)$
+\item \textbf{Spiegelung an $x$-Achse:} $\left(\begin{smallmatrix}1&0\\0&-1\end{smallmatrix}\right)$, $\det=-1$
+\item \textbf{Übergangsmatrix:} Spalten = Anteile „von“, Spaltensummen 1; $\vv v_{k+1}=A\vv v_k$
+\item \textbf{Kosten/Mengen:} Zeilenvektor Preise $\times$ Mengenmatrix = Kosten pro Spalte
+\end{itemize}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}l|ccccccc@{}}
+$\varphi$ & $0^\circ$ & $30^\circ$ & $45^\circ$ & $60^\circ$ & $90^\circ$ & $120^\circ$ & $180^\circ$\\\hline
+$\cos$ & $1$ & $\frac{\sqrt3}2$ & $\frac{\sqrt2}2$ & $\frac12$ & $0$ & $-\frac12$ & $-1$\\
+$\sin$ & $0$ & $\frac12$ & $\frac{\sqrt2}2$ & $\frac{\sqrt3}2$ & $1$ & $\frac{\sqrt3}2$ & $0$\\
+\end{tabular}
+\end{center}
+$\arccos$ liefert $[0^\circ,180^\circ]$; TR auf \textbf{DEG} für Winkel in Grad.
+
+% =====================================================================
+\section{Übungsaufgaben mit Kurzlösung}
+\begin{enumerate}
+\item $|\col122|$ und Einheitsvektor? \hfill \emph{$3$, $\frac13\col122$}
+\item Sind $\col2{-1}3$ und $\col151$ orthogonal? \hfill \emph{ja, $2-5+3=0$}
+\item $\col101\times\col011$? \hfill \emph{$\col{-1}{-1}1$}
+\item $\det\left(\begin{smallmatrix}3&1&0\\2&4&1\\1&0&2\end{smallmatrix}\right)$? \hfill \emph{$21$}
+\item $2x+y-z=1$, $x-y+z=2$, $3x+2y+z=10$? \hfill \emph{$(1;2;3)$}
+\item Abstand $P(2;1;3)$ zu $x+2y+2z=4$? \hfill \emph{$\frac{|2+2+6-4|}3=2$}
+\item Winkel bei $A$ im Dreieck $A(0;0;0)$, $B(1;0;0)$, $C(1;1;0)$? \hfill \emph{$45^\circ$}
+\item $\left(\begin{smallmatrix}1&2\\3&7\end{smallmatrix}\right)^{-1}$? \hfill \emph{$\left(\begin{smallmatrix}7&-2\\-3&1\end{smallmatrix}\right)$}
+\item Rang von $\left(\begin{smallmatrix}1&2&3\\2&4&6\\1&1&1\end{smallmatrix}\right)$? \hfill \emph{2}
+\item $\det A=5$ ($3\times3$): $\det(2A^{-1})$? \hfill \emph{$\frac85$}
+\item Lage $g_1:\col110+\lambda\col121$, $g_2:\col352+\mu\col{-2}{-4}{-2}$? \hfill \emph{identisch}
+\item Für welches $t$ sind $\col101,\col213,\col3t4$ komplanar? \hfill \emph{$t=1$}
+\item Spurpunkt von $\col123+\lambda\col1{-1}2$ mit $xy$-Ebene? \hfill \emph{$(-0.5;3.5;0)$}
+\item Normalenvektor von $E:\col100+\lambda\col{-1}20+\mu\col{-1}03$? \hfill \emph{$\col632$}
+\item Projektion von $\col122$ auf $\col212$? \hfill \emph{$\frac89\col212$}
+\item $\left(\begin{smallmatrix}1&2\\0&1\end{smallmatrix}\right)\left(\begin{smallmatrix}3&0\\1&2\end{smallmatrix}\right)$? \hfill \emph{$\left(\begin{smallmatrix}5&4\\1&2\end{smallmatrix}\right)$}
+\item $\det\left(\begin{smallmatrix}2&5&7\\0&3&1\\0&0&-1\end{smallmatrix}\right)$? \hfill \emph{$-6$ (E7)}
+\item Abstand $2x-y+2z=3$ und $2x-y+2z=-6$? \hfill \emph{$\frac{9}{3}=3$}
+\item Winkel $g:t\col111$ zu $6x+3y+2z=6$? \hfill \emph{$65.13^\circ$ (sin!)}
+\item $x+2y=4$, $2x+4y=8$? \hfill \emph{$\infty$: $x=4-2t$, $y=t$}
+\end{enumerate}
+
+\section{Welche Methode für $A\vec x=\vec b$?}
+\begin{center}
+\begin{tikzpicture}[font=\footnotesize,>=stealth,node distance=6mm,
+  box/.style={draw=akzent,rounded corners,fill=hell,align=center,inner sep=3pt,text width=27mm},
+  res/.style={draw=bspc,rounded corners,fill=bspc!15,align=center,inner sep=3pt,text width=27mm}]
+\node[box] (q) {$A$ quadratisch?};
+\node[box,below left=7mm and -8mm of q] (d) {$\det A\ne0$?};
+\node[res,below right=7mm and -8mm of q] (g) {Gauss, Rang\\vergleichen};
+\node[res,below left=7mm and -14mm of d] (e) {genau eine Lösung:\\Gauss, $A^{-1}\vec b$,\\Cramer (1 Unbek.)};
+\node[res,below right=7mm and -14mm of d] (n) {keine oder $\infty$:\\Gauss entscheidet};
+\draw[->] (q) -- node[left]{ja} (d); \draw[->] (q) -- node[right]{nein} (g);
+\draw[->] (d) -- node[left]{ja} (e); \draw[->] (d) -- node[right]{nein} (n);
+\end{tikzpicture}
+\end{center}
+\textbf{Faustregel:} Für Zahlenwerte ist Gauss fast immer am schnellsten. Die Determinante lohnt sich für \textbf{Parameterfragen} („für welche $a$ eindeutig?“), Cramer, wenn nur \textbf{eine} Unbekannte gefragt ist.
+
+% =====================================================================
+\section{Typische Fehler}
+\begin{itemize}
+\item $\overrightarrow{AB}=B-A$, nicht $A-B$.
+\item Vektorprodukt: Komponenten-Reihenfolge; immer mit Skalarprodukt prüfen.
+\item Winkel $>90^\circ$ bei Geraden/Ebenen $\Rightarrow$ Nebenwinkel.
+\item Matrizenprodukt: Format prüfen; $AB\ne BA$; von links/rechts multiplizieren.
+\item $(AB)^{-1}=B^{-1}A^{-1}$, $(AB)^T=B^TA^T$ (Reihenfolge!).
+\item Gauss: Zeile mit Vielfachem \emph{einer anderen} kombinieren; bei Parametern nicht durch $a-2$ teilen ohne Fallunterscheidung.
+\item Rang: Nicht-Nullzeilen erst \emph{nach} der ZSF zählen.
+\item $\det(\lambda A)=\lambda^n\det A$, nicht $\lambda\det A$.
+\item Sarrus nur für 3×3.
+\item Cramer nur bei $\det A\ne0$.
+\item Koordinatengleichung $ax+by+cz+d=0$ ist eine Ebene, keine Gerade.
+\item Abstand: Betrag im Zähler, durch $|\vv n|$ teilen.
+\end{itemize}
+
+\end{multicols*}
+\end{document}

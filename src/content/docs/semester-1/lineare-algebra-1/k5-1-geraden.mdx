@@ -1,0 +1,158 @@
+---
+title: 'Kapitel 5.1: Geraden'
+description: Parameterdarstellung, Normalenform und Koordinatengleichung von Geraden, Umrechnungen, gegenseitige Lage in Ebene und Raum (Entscheidungsbaum), Schnittpunkt, Schnittwinkel, Spurpunkte.
+sidebar:
+  order: 7
+  label: 'K5.1 · Geraden'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Geometrische Objekte mit Vektoren beschreiben: Eine Gerade ist ein **Punkt + Vielfache einer Richtung**. In der Ebene geht es auch mit einem **Normalenvektor**.
+:::
+
+## 1. Darstellungen einer Geraden
+
+<Box typ="definition" titel="Parameterdarstellung (Ebene und Raum)">
+
+$$
+g:\ \overrightarrow{OP} = \overrightarrow{OA} + \lambda\vec v, \quad \lambda\in\mathbb{R}
+$$
+
+$A$ ist ein **Stützpunkt** ($\overrightarrow{OA}$ der Stützvektor), $\vec v \ne \vec 0$ der **Richtungsvektor**. Gerade durch zwei Punkte $A, B$: $\vec v = \overrightarrow{AB}$. Die Darstellung ist **nicht eindeutig** (anderer Punkt, Vielfaches von $\vec v$).
+
+</Box>
+
+**Punktprobe:** Liegt $Q$ auf $g$? Gleichung $\overrightarrow{OQ} = \overrightarrow{OA} + \lambda\vec v$ komponentenweise lösen. Gibt jede Komponente **dasselbe** $\lambda$, liegt $Q$ auf $g$.
+
+<Box typ="definition" titel="Normalenform und Koordinatengleichung (nur Ebene ℝ²)">
+
+$$
+g:\ \vec n\cdot(\overrightarrow{OP} - \overrightarrow{OA}) = 0 \qquad\Longleftrightarrow\qquad ax + by + c = 0
+$$
+
+mit Normalenvektor $\vec n = \begin{pmatrix}a\\b\end{pmatrix}\perp g$ und $c = -\vec n\cdot\overrightarrow{OA}$. Ist $|\vec n| = 1$: **Hessesche Normalenform**.
+
+</Box>
+
+<Box typ="satz" titel="Umrechnen v ↔ n (in ℝ²)">
+
+$$
+\vec v = \begin{pmatrix}v_x\\v_y\end{pmatrix} \Rightarrow \vec n = \begin{pmatrix}-v_y\\v_x\end{pmatrix}\ \text{oder}\ \begin{pmatrix}v_y\\-v_x\end{pmatrix}, \qquad \vec n = \begin{pmatrix}a\\b\end{pmatrix} \Rightarrow \vec v = \begin{pmatrix}-b\\a\end{pmatrix}
+$$
+
+„Komponenten tauschen, ein Vorzeichen wechseln“.
+
+</Box>
+
+<Box typ="beispiel" titel="Gerade durch A(1; 2) und B(4; 6)">
+
+$\vec v = \begin{pmatrix}3\\4\end{pmatrix}$ ⇒ $\vec n = \begin{pmatrix}4\\-3\end{pmatrix}$, $c = -(4\cdot1 - 3\cdot2) = 2$ ⇒ $4x - 3y + 2 = 0$. Probe mit $B$: $16 - 18 + 2 = 0$ ✓.
+
+Von der Koordinatengleichung zurück: einen Punkt wählen (z. B. $x = 1 \Rightarrow y = 2$) und $\vec v = \begin{pmatrix}3\\4\end{pmatrix}$ aus $\vec n$.
+
+</Box>
+
+:::caution[Im Raum gibt es keine Koordinatengleichung einer Geraden]
+$ax + by + cz + d = 0$ ist im ℝ³ eine **Ebene**! Geraden im Raum beschreibt man mit der Parameterform (oder als Schnitt zweier Ebenen).
+:::
+
+## 2. Gegenseitige Lage
+
+### In der Ebene
+
+Zwei Geraden sind **schneidend**, **echt parallel** oder **identisch**.
+
+- Richtungsvektoren (oder Normalenvektoren) **nicht kollinear** ⇒ schneidend. Schnittpunkt: LGS lösen (bei Koordinatengleichungen 2×2-System).
+- **Kollinear** ⇒ parallel. Liegt der Stützpunkt von $g_1$ auf $g_2$, sind sie **identisch**, sonst **echt parallel**.
+
+### Im Raum: Entscheidungsbaum
+
+```
+                 Richtungsvektoren kollinear?
+                ja /                    \ nein
+    gemeinsamer Punkt?              gemeinsamer Punkt?
+     ja /       \ nein               ja /        \ nein
+   identisch  echt parallel      schneidend    windschief
+```
+
+**Gemeinsamer Punkt:** $\overrightarrow{OA_1} + \lambda\vec v_1 = \overrightarrow{OA_2} + \mu\vec v_2$ ergibt **3 Gleichungen, 2 Unbekannte**. Aus zwei Gleichungen $\lambda, \mu$ bestimmen, mit der dritten **prüfen**. Ist sie erfüllt ⇒ Schnittpunkt, sonst windschief.
+
+<Box typ="beispiel" titel="Windschief">
+
+$g_1: \begin{pmatrix}1\\0\\2\end{pmatrix} + \lambda\begin{pmatrix}1\\1\\0\end{pmatrix}$, $g_2: \begin{pmatrix}0\\1\\0\end{pmatrix} + \mu\begin{pmatrix}0\\1\\1\end{pmatrix}$. Nicht kollinear.
+
+$x$: $1 + \lambda = 0 \Rightarrow \lambda = -1$. $y$: $\lambda = 1 + \mu \Rightarrow \mu = -2$. $z$: $2 = \mu = -2$ ✗ ⇒ **windschief**.
+
+</Box>
+
+## 3. Schnittwinkel
+
+$$
+\theta = \arccos\frac{\vec v_1\cdot\vec v_2}{|\vec v_1||\vec v_2|} \quad\left(\text{bzw. mit } \vec n_1, \vec n_2\right)
+$$
+
+Ist $\theta > 90^\circ$, ist der Schnittwinkel der **Nebenwinkel** $180^\circ - \theta$. (Oder gleich mit Betrag im Zähler rechnen.)
+
+## 4. Spurpunkte
+
+<Box typ="definition" titel="Spurpunkt">
+
+Punkt der Geraden mit mindestens einer Koordinate 0, d. h. Schnittpunkt mit einer **Koordinatenachse** (in ℝ²) bzw. **Koordinatenebene** (in ℝ³: $xy$-Ebene $z = 0$, $yz$-Ebene $x = 0$, $xz$-Ebene $y = 0$).
+
+</Box>
+
+<Box typ="beispiel" titel="Spurpunkt mit der xy-Ebene">
+
+$g: \begin{pmatrix}1\\2\\3\end{pmatrix} + \lambda\begin{pmatrix}1\\-1\\2\end{pmatrix}$: $z = 3 + 2\lambda = 0 \Rightarrow \lambda = -1.5$ ⇒ $S_{xy} = (-0.5;\ 3.5;\ 0)$.
+
+</Box>
+
+## Aufgaben
+
+<Aufgabe nr="5.1" titel="Schnittpunkt in der Ebene" level="mittel">
+
+Schnittpunkt und Schnittwinkel von $g: 4x - 3y + 2 = 0$ und $h: x + y - 4 = 0$?
+
+<Check client:load frage="\text{Schnittwinkel } [^\circ] =" loesung={[81.87]} toleranz={0.05} />
+
+<Fragment slot="loesung">
+
+Aus $h$: $x = 4 - y$ in $g$: $16 - 4y - 3y + 2 = 0 \Rightarrow y = \frac{18}{7}$, $x = \frac{10}{7}$.
+
+$\vec n_g = \begin{pmatrix}4\\-3\end{pmatrix}$, $\vec n_h = \begin{pmatrix}1\\1\end{pmatrix}$: $\cos\theta = \frac{1}{5\sqrt2} \approx 0.1414$ ⇒ $\theta \approx 81.87^\circ$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.2" titel="Lage im Raum" level="mittel">
+
+$g_1: \begin{pmatrix}1\\1\\0\end{pmatrix} + \lambda\begin{pmatrix}1\\2\\1\end{pmatrix}$, $g_2: \begin{pmatrix}3\\5\\2\end{pmatrix} + \mu\begin{pmatrix}-2\\-4\\-2\end{pmatrix}$. Wie liegen sie zueinander?
+
+<Fragment slot="loesung">
+
+$\vec v_2 = -2\vec v_1$ ⇒ parallel. Liegt $A_2 = (3;5;2)$ auf $g_1$? $1 + \lambda = 3 \Rightarrow \lambda = 2$; $1 + 2\cdot2 = 5$ ✓; $0 + 2 = 2$ ✓ ⇒ **identisch**.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.3" titel="Punktprobe" level="leicht">
+
+Liegt $Q = (4; 0; 7)$ auf $g: \begin{pmatrix}1\\2\\3\end{pmatrix} + \lambda\begin{pmatrix}1\\-1\\2\end{pmatrix}$?
+
+<Fragment slot="loesung">
+
+$x$: $\lambda = 3$; $y$: $2 - 3 = -1 \ne 0$ ⇒ **nein**.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Parameterform $\overrightarrow{OA} + \lambda\vec v$ (ℝ² und ℝ³). In ℝ²: $ax + by + c = 0$ mit $\vec n = (a, b)^T$, $\vec v \leftrightarrow \vec n$ durch Tauschen und ein Vorzeichen.
+- Lage: Richtungen kollinear? Dann gemeinsamer Punkt? ⇒ identisch / parallel / schneidend / windschief.
+- Schnittwinkel über $\arccos$ der Richtungs- oder Normalenvektoren, stumpf ⇒ Nebenwinkel.
+- Spurpunkt: eine Koordinate = 0 setzen.

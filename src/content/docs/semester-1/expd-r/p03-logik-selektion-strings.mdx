@@ -1,0 +1,158 @@
+---
+title: 'R 3: Logik, Selektion, Zeichenketten, Speichern'
+description: Logische Vektoren und Operatoren, which/any/all/is.na, Daten filtern, neue Variablen bilden, Zeichenketten mit paste, grep, sub/gsub, substring, Daten mit write.table und write.xlsx speichern (Praktikum 4).
+sidebar:
+  order: 3
+  label: '3 · Logik, Selektion, Strings'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+Fast jede Datenanalyse beginnt mit **Filtern** („nur Frauen über 30“) und **Aufbereiten** (neue Variable, Text bereinigen). Genau das prüft die R-Aufgabe der Probeprüfung.
+:::
+
+## 1. Logische Vektoren
+
+```r
+v <- c(160, 145, 195, 173, 181)
+v > 175            # [1] FALSE FALSE  TRUE FALSE  TRUE
+v[v > 175]         # [1] 195 181      (logischer Vektor als Index)
+which(v > 170)     # [1] 3 4 5        (Positionen der TRUE)
+which.max(v)       # [1] 3
+any(v > 190)       # [1] TRUE
+all(v > 140)       # [1] TRUE
+sum(v > 170)       # [1] 3    TRUE zählt als 1 → Anzahl
+mean(v > 170)      # [1] 0.6  → Anteil!
+```
+
+| Operator | Bedeutung |
+| --- | --- |
+| `<`, `>`, `<=`, `>=` | Vergleich |
+| `==`, `!=` | gleich, ungleich |
+| `!` | nicht |
+| `&`, `\|` | und, oder (elementweise) |
+| `xor(a, b)` | entweder oder |
+| `&&`, `\|\|` | und/oder für **einzelne** Werte (z. B. in `if`) |
+| `%in%` | ist enthalten in: `x %in% c("a", "b")` |
+
+Reihenfolge: `!` vor `&` vor `|`. Im Zweifel Klammern setzen.
+
+:::caution[Kommazahlen nicht mit == vergleichen]
+`(0.3 - 0.2) == 0.1` ergibt `FALSE` (Maschinengenauigkeit). Stattdessen `isTRUE(all.equal(0.3 - 0.2, 0.1))` → `TRUE`.
+:::
+
+## 2. Daten filtern
+
+```r
+raucher <- data.frame(sbd = c(131, 132, 122, 119, 123, 115),
+                      geschlecht = c("Frau", "Frau", "Frau", "Mann", "Mann", "Mann"),
+                      typ = c("Nichtraucher", "Nichtraucher", "Raucher", "Raucher",
+                              "Nichtraucher", "Raucher"),
+                      alter = c(34, 36, 30, 32, 26, 23))
+
+# Mittlerer systolischer Blutdruck von Nichtraucherinnen über 30
+vSel <- raucher$geschlecht == "Frau" & raucher$typ == "Nichtraucher" & raucher$alter > 30
+mean(raucher$sbd[vSel])            # [1] 131.5
+
+# Personen mit sbd < 120 ODER älter als 33
+raucher[raucher$sbd < 120 | raucher$alter > 33, ]
+subset(raucher, sbd < 120 | alter > 33)     # gleichwertig, kürzer
+```
+
+## 3. Neue Variable bilden
+
+```r
+# Rmax30 = raucht und höchstens 30, sonst Rest
+vSel <- raucher$typ == "Raucher" & raucher$alter <= 30
+raucher$kat <- "Rest"
+raucher$kat[vSel] <- "Rmax30"
+# oder in einer Zeile:
+raucher$kat <- ifelse(raucher$typ == "Raucher" & raucher$alter <= 30, "Rmax30", "Rest")
+#   sbd geschlecht          typ alter    kat
+# 3 122       Frau      Raucher    30 Rmax30
+# 6 115       Mann      Raucher    23 Rmax30   (übrige: Rest)
+
+raucher$alter_monate <- raucher$alter * 12    # berechnete Spalte
+```
+
+## 4. Zeichenketten
+
+```r
+namen <- c("Urs", "Anna", "Max", "Pia", "Maaike")
+nchar(namen)                     # 3 4 3 3 6
+grep("a", namen)                 # 2 3 4 5         Positionen mit Treffer
+grepl("a", namen)                # FALSE TRUE TRUE TRUE TRUE
+substring(namen, 3, 4)           # "s" "na" "x" "a" "ai"
+paste(namen, 1:5, sep = "_")     # "Urs_1" "Anna_2" ...
+paste0("ID", 1:3)                # "ID1" "ID2" "ID3"
+toupper(namen); tolower(namen)
+sub("a", ".", namen)             # ersetzt nur das ERSTE "a": "M.aike"
+gsub("a", ".", namen)            # ersetzt ALLE:              "M..ike"
+strsplit("2026-12-17", "-")[[1]] # "2026" "12" "17"
+```
+
+:::danger[Die Punkt-Falle (Probeprüfung Aufgabe 6)]
+`gsub` und `sub` verwenden **reguläre Ausdrücke**. Dort heisst `.` „irgendein Zeichen“:
+
+```r
+gsub(".", "", "artnr.04800")                  # ""   alles gelöscht!
+gsub(".", "", "artnr.04800", fixed = TRUE)    # "artnr04800"
+as.integer(gsub("artnr.", "", "artnr.04800", fixed = TRUE))   # 4800
+```
+
+Mit **`fixed = TRUE`** wird der Text wörtlich gesucht. Achtung auch: `as.integer("04800")` verliert die führende Null.
+:::
+
+## 5. Speichern
+
+```r
+write.table(x = raucher, file = "raucher.txt", sep = ";",
+            col.names = TRUE, row.names = FALSE, fileEncoding = "UTF-8")
+write.csv(raucher, "raucher.csv", row.names = FALSE)
+
+library(openxlsx)                       # einmalig: install.packages("openxlsx")
+write.xlsx(raucher, "raucher.xlsx")
+saveRDS(raucher, "raucher.rds")         # für R am besten
+```
+
+## Aufgaben
+
+<Aufgabe nr="R3.1" titel="Filtern und Anteile" level="mittel">
+
+Mit `mtcars`: (a) Wie viele Autos haben mehr als 100 PS **und** weniger als 20 mpg? (b) Welcher Anteil der Autos hat Automatikgetriebe (`am == 0`)? (c) Wie heisst das Auto mit dem höchsten `hp`?
+
+<Fragment slot="loesung">
+
+```r
+sum(mtcars$hp > 100 & mtcars$mpg < 20)   # (a) 18
+mean(mtcars$am == 0)                      # (b) 0.59375
+rownames(mtcars)[which.max(mtcars$hp)]    # (c) "Maserati Bora"
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="R3.2" titel="IDs bereinigen" level="mittel">
+
+`id <- c("knr.0482", "knr.0017", "knr.1200")`. Erzeuge den Integer-Vektor `482 17 1200` und einen Text-Vektor `"K-0482" "K-0017" "K-1200"`.
+
+<Fragment slot="loesung">
+
+```r
+nr <- gsub("knr.", "", id, fixed = TRUE)   # "0482" "0017" "1200"
+as.integer(nr)                              # 482 17 1200
+paste0("K-", nr)                            # "K-0482" "K-0017" "K-1200"
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Bedingung → logischer Vektor → als Index: `d[bedingung, ]` oder `subset()`.
+- `which`, `any`, `all`, `is.na`, `%in%`; `sum()` zählt, `mean()` gibt den Anteil.
+- Neue Variable: `ifelse()` oder zuweisen per Selektion.
+- Text: `paste`/`paste0`, `nchar`, `grepl`, `sub` (erstes) / `gsub` (alle), **`fixed = TRUE`** bei Punkten.
+- Speichern: `write.table`, `write.csv`, `openxlsx::write.xlsx`, `saveRDS`.

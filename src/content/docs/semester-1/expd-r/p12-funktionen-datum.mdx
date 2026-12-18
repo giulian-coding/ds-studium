@@ -1,0 +1,190 @@
+---
+title: 'R 9: Funktionen, Error Handling, Datum und Uhrzeit'
+description: Eigene Funktionen in R (Syntax, Argumente, Rückgabe, lokale Objekte, ...), Fehlersuche mit traceback und debug, Datumsobjekte (Date, as.Date, format), Uhrzeiten (POSIXct) und Rechnen mit Zeit (Praktikum 12).
+sidebar:
+  order: 9
+  label: '9 · Funktionen & Datum'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+**Eigene Funktionen** fassen wiederkehrende Schritte zusammen (Probeprüfung Aufgabe 6e/f!). **Datumsobjekte** erlauben das Rechnen mit Zeitangaben.
+:::
+
+## 1. Eigene Funktionen
+
+<Box typ="definition" titel="Syntax">
+
+```r
+funname <- function(arg1, arg2 = standardwert) {
+  ergebnis <- ...          # Anweisungen
+  return(ergebnis)         # ohne return(): Wert der letzten Zeile
+}
+```
+
+</Box>
+
+```r
+f.maxi <- function(data) {
+  mx <- max(data, na.rm = TRUE)   # Maximum
+  i  <- which.max(data)           # Position
+  c(max = mx, pos = i)            # letzte Zeile = Rückgabe
+}
+f.maxi(c(3, 4, 78, 2))
+# max pos
+#  78   3
+```
+
+- Die Funktion muss **zuerst ausgeführt** (an die Konsole geschickt) werden, bevor man sie benutzen kann. Funktionen gehören deshalb an den **Anfang** des Skripts.
+- Objekte **innerhalb** der Funktion (`mx`, `i`) sind lokal und existieren ausserhalb nicht.
+- **Pflicht-** und **optionale** Argumente (mit Standardwert): `function(data, my.names = c("max", "pos"))`.
+- `...` reicht beliebige weitere Argumente weiter, z. B. an `plot()`:
+
+```r
+myplot <- function(x, ...) {
+  par(bg = "lightgrey", las = 1)
+  plot(x, ...)
+}
+myplot(-5:5, y = (-5:5)^2, col = "red", pch = 16)
+```
+
+:::caution[Schlechter Stil: globale Variablen]
+```r
+badExample <- function(x) 2 * x + y   # y kommt von "aussen"
+y <- 99; badExample(10)               # 119 – funktioniert nur zufällig
+```
+Alles, was eine Funktion braucht, gehört in die **Argumente**.
+:::
+
+`f.maxi` (ohne Klammern) zeigt den Code einer Funktion, `str(mad)` nur ihre Argumente, `args(mad)` ebenso.
+
+## 2. Funktion im Prüfungsstil (Probeprüfung A6)
+
+```r
+# d1: Data Frame mit Spalte col ("artnr.04800"), d2: Produkttabelle
+f <- function(d1, d2, col) {
+  d1[[col]] <- as.integer(gsub("artnr.", "", d1[[col]], fixed = TRUE))
+  merge(d1, d2, by = col)
+}
+
+# Variante: nur die häufigsten Produktnamen zurückgeben
+f2 <- function(d1, d2, col) {
+  d  <- f(d1, d2, col)
+  tb <- table(d$product_name)
+  names(tb)[tb == max(tb)]
+}
+```
+
+`d1[[col]]` greift über eine **Variable** mit dem Spaltennamen zu, `d1$col` würde eine Spalte namens „col“ suchen.
+
+## 3. Fehler finden
+
+- Fehlermeldung lesen und googeln (Stack Overflow).
+- `traceback()` direkt nach dem Fehler zeigt die Kette der aufgerufenen Funktionen.
+- `debug(func3)` bzw. `browser()` in der Funktion: Schritt für Schritt ausführen und Zwischenwerte ansehen.
+
+```r
+func1 <- function(x) x - func2(x)
+func2 <- function(y) y * func3(y)
+func3 <- function(z) { r <- log(z); if (r < 10) r^2 else r^3 }
+func1(2)       # 1.039094
+func1(-10)     # Warnung NaN, dann Error: "Fehlender Wert, wo TRUE/FALSE nötig ist"
+traceback()    # zeigt: func1 → func2 → func3; Ursache: log(-10) = NaN in der if-Bedingung
+```
+
+## 4. Datum: `Date`
+
+Ein `Date` speichert die **Anzahl Tage seit dem 1.1.1970**.
+
+```r
+d1 <- as.Date("2026-12-17")      # Standardformat JJJJ-MM-TT
+as.numeric(d1)                    # 20804
+d1 + 30                           # "2027-01-16"   (+ Tage)
+as.Date("2026-12-24") - d1        # Time difference of 7 days
+difftime(as.Date("2027-01-18"), d1, units = "weeks")   # 4.571429 weeks
+format(d1, "%d.%m.%Y")            # "17.12.2026"
+weekdays(d1); months(d1)          # je nach Systemsprache "Donnerstag"/"Thursday"
+seq(d1, by = "month", length.out = 3)   # "2026-12-17" "2027-01-17" "2027-02-17"
+Sys.Date()                        # heute
+```
+
+**Andere Formate einlesen** mit `format`:
+
+```r
+as.Date("19.3 77", format = "%d.%m %y")           # "1977-03-19"
+as.Date("7. August 1980", format = "%d. %B %Y")   # Monatsname ausgeschrieben
+as.Date("17. Okt 1997", format = "%d. %b %Y")     # abgekürzt (Sprache beachten!)
+smi$Date <- as.Date(smi$Date, format = "%d.%m.%Y")   # ganze Spalte umwandeln
+```
+
+| Code | Bedeutung |
+| --- | --- |
+| `%d` | Tag (01–31) |
+| `%m` | Monat (01–12) |
+| `%b` / `%B` | Monatsname kurz / lang |
+| `%y` / `%Y` | Jahr zweistellig / vierstellig |
+| `%H`, `%M`, `%S` | Stunde, Minute, Sekunde |
+
+Bei deutschen Monatsnamen ggf. `Sys.setlocale("LC_TIME", "de_CH.UTF-8")`.
+
+## 5. Uhrzeit: `POSIXct`
+
+Sekunden seit 1.1.1970, mit **Zeitzone** und Sommer-/Winterzeit.
+
+```r
+t1 <- as.POSIXct("2026-12-17 14:30:00", tz = "Europe/Zurich")
+t1 + 3600                  # "2026-12-17 15:30:00 CET"   (+ Sekunden!)
+format(t1, "%H:%M")        # "14:30"
+difftime(t2, t1, units = "mins")
+```
+
+:::caution[Date vs. POSIXct]
+`Date + 1` ist ein Tag später, `POSIXct + 1` eine **Sekunde**.
+:::
+
+Ist die Datumsspalte korrekt umgewandelt, zeichnen `plot()` und `ggplot()` (`geom_line()`) die Zeitachse automatisch richtig.
+
+## Aufgaben
+
+<Aufgabe nr="R9.1" titel="Eigene Kennzahl-Funktion" level="mittel">
+
+Schreibe eine Funktion `kennzahlen(x)`, die Mittelwert, Median, Standardabweichung und IQR als benannten Vektor zurückgibt, NAs ignoriert und auf 2 Stellen rundet. Teste sie mit `mtcars$mpg`.
+
+<Fragment slot="loesung">
+
+```r
+kennzahlen <- function(x, digits = 2) {
+  res <- c(mittel = mean(x, na.rm = TRUE), median = median(x, na.rm = TRUE),
+           sd = sd(x, na.rm = TRUE), iqr = IQR(x, na.rm = TRUE))
+  round(res, digits)
+}
+kennzahlen(mtcars$mpg)
+# mittel median     sd    iqr
+#  20.09  19.20   6.03   7.38
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="R9.2" titel="Tage bis zur Prüfung" level="leicht">
+
+Wie viele Tage liegen zwischen dem 17.12.2026 und der Prüfung am 18.01.2027? Welcher Wochentag ist der 18.01.2027?
+
+<Fragment slot="loesung">
+
+```r
+as.Date("2027-01-18") - as.Date("2026-12-17")   # Time difference of 32 days
+weekdays(as.Date("2027-01-18"))                 # "Montag" / "Monday"
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `f <- function(arg, opt = wert) { …; return(res) }`; zuerst ausführen, lokale Objekte, keine globalen Variablen.
+- `d[[col]]` für Spaltennamen in Variablen. Fehlersuche: `traceback()`, `debug()`.
+- `as.Date(x, format = "%d.%m.%Y")`, rechnen in Tagen, `format()` für die Ausgabe.
+- `as.POSIXct(…, tz = …)` für Uhrzeiten, rechnen in Sekunden; `difftime(…, units = …)`.

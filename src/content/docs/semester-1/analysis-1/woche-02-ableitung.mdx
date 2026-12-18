@@ -1,0 +1,380 @@
+---
+title: 'Woche 2: Ableitung'
+description: Begriff der Ableitung und ihre Interpretation – Differenzenquotient, Tangente, Linearisierung, h-Methode, Potenz-, Faktor- und Summenregel.
+sidebar:
+  order: 2
+  label: 'W2 · Ableitung'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Ableitung from '@components/interactive/Ableitung.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Die Ableitung $f'(x_0)$ beschreibt die **Steigung** des Graphen an der Stelle $x_0$. Mit ihr findet man zum Beispiel Extremalstellen, denn in einem lokalen Minimum oder Maximum ist die Steigung 0. Die Differentialrechnung geht auf **Newton** (1643–1727) und **Leibniz** (1646–1716) zurück, die sie unabhängig voneinander entwickelt haben.
+:::
+
+## 1. Von der Sekante zur Tangente
+
+Bei einer **Geraden** $y = mx + q$ ist die Steigung überall gleich, nämlich $m = \frac{\Delta y}{\Delta x}$. Bei einer allgemeinen Kurve ändert sich die Steigung von Punkt zu Punkt. Die Idee: Man legt eine **Sekante** durch zwei Kurvenpunkte und lässt den zweiten Punkt immer näher an den ersten heranrücken.
+
+<Box typ="definition" titel="Differenzenquotient">
+
+Der Quotient
+
+$$
+\frac{\Delta y}{\Delta x} = \frac{f(x_0 + h) - f(x_0)}{h}
+$$
+
+heisst **Differenzenquotient** von $f$. Er ist die Steigung der Sekante durch $(x_0, f(x_0))$ und $(x_0 + h, f(x_0 + h))$.
+
+</Box>
+
+<Box typ="definition" titel="Differenzierbarkeit, Ableitung">
+
+Existiert der Grenzwert
+
+$$
+f'(x_0) = \frac{df}{dx}(x_0) = \lim_{h \to 0} \frac{f(x_0 + h) - f(x_0)}{h},
+$$
+
+dann heisst $f$ an der Stelle $x_0$ **differenzierbar**, und $f'(x_0)$ ist die **Ableitung** von $f$ an der Stelle $x_0$.
+
+</Box>
+
+Schieb $h$ gegen 0 und beobachte, wie die Sekante zur Tangente wird:
+
+<Ableitung client:only="react" start="poly" />
+
+<Box typ="definition" titel="Ableitungsfunktion, höhere Ableitungen">
+
+- $f: D \to B$ heisst **differenzierbar**, wenn $f$ an jeder Stelle $x_0 \in D$ differenzierbar ist. Die Funktion $f': x \mapsto f'(x)$ heisst **Ableitungsfunktion**.
+- Ist $f'$ wieder differenzierbar, heisst deren Ableitung die **zweite Ableitung**: $f''(x_0) = \frac{d^2 f}{dx^2}(x_0)$.
+- Analog die **$n$-te Ableitung**: $f^{(n)}(x_0) = \frac{d^n f}{dx^n}(x_0)$.
+
+</Box>
+
+:::tip[Notation]
+$f'(x)$ (Lagrange) und $\frac{df}{dx}$ (Leibniz) meinen dasselbe. Die Leibniz-Schreibweise erinnert an den Differenzenquotienten $\frac{\Delta f}{\Delta x}$, bei dem $\Delta x \to 0$ geht.
+:::
+
+## 2. Interpretation der Ableitung
+
+### Geometrisch: Steigung der Tangente
+
+$f'(x_0)$ ist die Steigung der **Tangente** an den Graphen von $f$ an der Stelle $x_0$. Die Ableitungsfunktion $f'(x)$ liefert diese Steigung für jedes $x \in D$.
+
+### Linearisierung
+
+<Box typ="satz" titel="Tangente / Linearisierung">
+
+Die Tangente an $f$ im Punkt $x_0$ ist
+
+$$
+t(x) = f(x_0) + f'(x_0)\,(x - x_0).
+$$
+
+In der Nähe von $x_0$ ist $t(x)$ eine gute **Näherung** für $f(x)$: $f(x) \approx t(x)$.
+
+</Box>
+
+<Box typ="beispiel" titel="√4.1 ohne Taschenrechner">
+
+$f(x) = \sqrt{x}$, $x_0 = 4$. Es gilt $f(4) = 2$ und $f'(x) = \frac{1}{2\sqrt{x}}$, also $f'(4) = \frac14$.
+
+$$
+\sqrt{4.1} \approx t(4.1) = 2 + \tfrac14 \cdot 0.1 = 2.025
+$$
+
+Der exakte Wert ist $2.02485\ldots$, der Fehler also nur etwa $0.00015$.
+
+</Box>
+
+### Ableitung qualitativ skizzieren
+
+Den Graphen von $f'$ kann man aus dem Graphen von $f$ ablesen, ohne zu rechnen:
+
+| Graph von $f$ | Graph von $f'$ |
+| --- | --- |
+| steigt | $f' > 0$ (über der x-Achse) |
+| fällt | $f' < 0$ (unter der x-Achse) |
+| lokales Min/Max (waagrechte Tangente) | Nullstelle von $f'$ |
+| Wendepunkt (Krümmung wechselt) | lokales Extremum von $f'$ (betragsmässig maximale Steigung) |
+| Linkskurve (konvex) | $f'$ steigt, also $f'' > 0$ |
+| Rechtskurve (konkav) | $f'$ fällt, also $f'' < 0$ |
+
+<Box typ="beispiel" titel="p(x) = (x − 1)²(x + 2)">
+
+- Nullstellen: $x = -2$ (einfach), $x = 1$ (doppelt, Berührpunkt).
+- Lokales Maximum bei $x = -1$, lokales Minimum bei $x = 1$, dort ist $p' = 0$.
+- Wendepunkt bei $x = 0$: Dort ist die Steigung am stärksten negativ, $p'$ hat ein Minimum, $p''$ eine Nullstelle.
+
+Wähle im Widget oben diese Funktion und blende $f'$ und $f''$ ein, um es zu überprüfen.
+
+</Box>
+
+## 3. Ableitung analytisch berechnen (h-Methode)
+
+<Box typ="beispiel" titel="Lineare Funktion f(x) = mx + q">
+
+$$
+f'(x) = \lim_{h\to 0} \frac{m(x+h) + q - mx - q}{h} = \lim_{h \to 0} \frac{mh}{h} = \lim_{h\to 0} m = m \;\checkmark
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="f(x) = x²">
+
+$$
+f'(x) = \lim_{h\to 0} \frac{(x+h)^2 - x^2}{h} = \lim_{h\to 0} \frac{x^2 + 2xh + h^2 - x^2}{h} = \lim_{h\to 0} (2x + h) = 2x
+$$
+
+</Box>
+
+:::caution[Typischer Fehler]
+Man darf $h = 0$ **nicht** direkt einsetzen, sonst steht $\frac{0}{0}$ da. Erst vereinfachen und $h$ kürzen, dann den Grenzwert bilden.
+:::
+
+### Potenzfunktionen
+
+<Box typ="satz" titel="Potenzregel">
+
+$$
+f(x) = x^n \quad\Rightarrow\quad f'(x) = n \cdot x^{n-1}
+$$
+
+Das gilt für $n \in \mathbb{N}_0$, und (wie wir noch sehen werden) sogar für rationale und reelle Exponenten.
+
+</Box>
+
+**Beweisidee** mit dem binomischen Lehrsatz $(x+h)^n = \sum_{k=0}^{n} \binom{n}{k} x^{n-k} h^k$:
+
+$$
+\begin{aligned}
+f'(x) &= \lim_{h\to 0} \frac{(x+h)^n - x^n}{h}
+= \lim_{h\to 0} \frac{x^n + n x^{n-1} h + \binom{n}{2} x^{n-2}h^2 + \dots + h^n - x^n}{h} \\
+&= \lim_{h \to 0} \left( n x^{n-1} + \binom{n}{2} x^{n-2} h + \dots + h^{n-1}\right) = n x^{n-1}
+\end{aligned}
+$$
+
+Alle Terme ausser dem ersten enthalten noch mindestens ein $h$ und verschwinden.
+
+<Box typ="beispiel" titel="Wurzel: f(x) = √x = x^(1/2)">
+
+Die Potenzregel lässt $f'(x) = \frac12 x^{-1/2} = \frac{1}{2\sqrt{x}}$ vermuten. Mit dem Trick „mit der Summe erweitern“ (3. binomische Formel):
+
+$$
+\begin{aligned}
+f'(x) &= \lim_{h\to 0} \frac{\sqrt{x+h} - \sqrt{x}}{h} \cdot \frac{\sqrt{x+h} + \sqrt{x}}{\sqrt{x+h} + \sqrt{x}}
+= \lim_{h\to 0} \frac{(x + h) - x}{h(\sqrt{x+h} + \sqrt{x})} \\
+&= \lim_{h\to 0} \frac{1}{\sqrt{x+h} + \sqrt{x}} = \frac{1}{2\sqrt{x}} \;\checkmark
+\end{aligned}
+$$
+
+</Box>
+
+## 4. Faktor- und Summenregel
+
+<Box typ="satz" titel="Faktor- und Summenregel">
+
+$$
+\big(c \cdot f(x)\big)' = c \cdot f'(x) \qquad\qquad \big(f(x) + g(x)\big)' = f'(x) + g'(x)
+$$
+
+</Box>
+
+<Box typ="bemerkung">
+
+Zusammen sagen die beiden Regeln, dass das Ableiten eine **lineare Abbildung** ist, ein Begriff aus der Linearen Algebra.
+
+</Box>
+
+Damit können wir jedes Polynom gliedweise ableiten:
+
+$$
+p(x) = \sum_{k=0}^n a_k x^k \quad\Rightarrow\quad p'(x) = \sum_{k=1}^n k\, a_k x^{k-1}
+$$
+
+Konstanten fallen weg ($a_0' = 0$), und der Grad sinkt um 1.
+
+<Box typ="beispiel" titel="p(x) = (x − 1)²(x + 2): erste und zweite Ableitung">
+
+Zuerst ausmultiplizieren:
+
+$$
+p(x) = (x^2 - 2x + 1)(x + 2) = x^3 + 2x^2 - 2x^2 - 4x + x + 2 = x^3 - 3x + 2
+$$
+
+$$
+p'(x) = 3x^2 - 3 = 3(x-1)(x+1), \qquad p''(x) = 6x
+$$
+
+- $p'(x) = 0$ bei $x = \pm 1$: lokales Maximum $p(-1) = 4$, lokales Minimum $p(1) = 0$.
+- $p''(x) = 0$ bei $x = 0$: Wendepunkt $(0, 2)$.
+
+Das passt genau zur qualitativen Skizze oben.
+
+</Box>
+
+## Aufgaben
+
+<Aufgabe nr="2.1" titel="Differenzenquotient" level="leicht">
+
+Gegeben ist $f(x) = x^2$ und $x_0 = 3$.
+
+1. Berechne den Differenzenquotienten für $h = 1$, $h = 0.1$ und $h = 0.01$.
+2. Gegen welchen Wert strebt er?
+
+<Check client:load frage="h = 0.1:\; \tfrac{\Delta y}{\Delta x} =" loesung={[6.1]} />
+
+<Fragment slot="hinweis">
+
+$\frac{f(3 + h) - f(3)}{h} = \frac{(3+h)^2 - 9}{h}$. Vereinfache zuerst allgemein.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$\frac{(3+h)^2 - 9}{h} = \frac{6h + h^2}{h} = 6 + h$.
+
+1. $h = 1$: $7$; $h = 0.1$: $6.1$; $h = 0.01$: $6.01$.
+2. Für $h \to 0$ strebt er gegen $6 = f'(3) = 2 \cdot 3$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="2.2" titel="h-Methode" level="mittel">
+
+Berechne mit der h-Methode (Definition) die Ableitung von
+
+1. $f(x) = x^3$
+2. $f(x) = 3x^2 - x$
+
+<Fragment slot="hinweis">
+
+$(x+h)^3 = x^3 + 3x^2 h + 3x h^2 + h^3$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+1. $\frac{(x+h)^3 - x^3}{h} = \frac{3x^2h + 3xh^2 + h^3}{h} = 3x^2 + 3xh + h^2 \xrightarrow{h\to0} 3x^2$.
+2. $\frac{3(x+h)^2 - (x+h) - 3x^2 + x}{h} = \frac{6xh + 3h^2 - h}{h} = 6x + 3h - 1 \xrightarrow{h\to0} 6x - 1$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="2.3" titel="h-Methode für 1/x" level="schwer">
+
+Zeige mit der h-Methode: $f(x) = \frac{1}{x} \Rightarrow f'(x) = -\frac{1}{x^2}$ (für $x \neq 0$). Passt das zur Potenzregel?
+
+<Fragment slot="hinweis">
+
+Bringe $\frac{1}{x+h} - \frac{1}{x}$ auf einen gemeinsamen Nenner.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$$
+\frac{\frac{1}{x+h} - \frac{1}{x}}{h} = \frac{x - (x+h)}{h\,x(x+h)} = \frac{-h}{h\,x(x+h)} = \frac{-1}{x(x+h)} \xrightarrow{h \to 0} -\frac{1}{x^2}
+$$
+
+Ja: $\frac1x = x^{-1}$, die Potenzregel liefert $-1 \cdot x^{-2} = -\frac{1}{x^2}$ ✓.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="2.4" titel="Polynome ableiten" level="leicht">
+
+Bestimme $f'$ und $f''$:
+
+1. $f(x) = 3x^2 + 2x - 5$
+2. $f(x) = 4x^5 - 2x^3 + x - 7$
+3. $f(x) = (2x - 1)^2$
+
+Wie gross ist $f'(2)$ bei Teil 2?
+
+<Check client:load frage="f'(2) =" loesung={[297]} />
+
+<Fragment slot="loesung">
+
+1. $f'(x) = 6x + 2$, $f''(x) = 6$.
+2. $f'(x) = 20x^4 - 6x^2 + 1$, $f''(x) = 80x^3 - 12x$. $f'(2) = 320 - 24 + 1 = 297$.
+3. Ausmultiplizieren: $f(x) = 4x^2 - 4x + 1$, also $f'(x) = 8x - 4$, $f''(x) = 8$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="2.5" titel="Tangente" level="mittel">
+
+Bestimme die Gleichung der Tangente an $f(x) = x^3 - 3x + 2$ im Punkt $x_0 = 2$. Wo schneidet sie die x-Achse?
+
+<Check client:load frage="x_{\text{Schnitt}} =" loesung={[14 / 9]} toleranz={0.001} />
+
+<Fragment slot="hinweis">
+
+$t(x) = f(x_0) + f'(x_0)(x - x_0)$. Berechne $f(2)$ und $f'(2)$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$f(2) = 8 - 6 + 2 = 4$, $f'(x) = 3x^2 - 3$, $f'(2) = 9$.
+
+$$
+t(x) = 4 + 9(x - 2) = 9x - 14
+$$
+
+$t(x) = 0 \Rightarrow 9x = 14 \Rightarrow x = \frac{14}{9} \approx 1.556$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="2.6" titel="Extrem- und Wendestellen" level="mittel">
+
+Gegeben ist $f(x) = x^3 - 6x^2 + 9x$.
+
+1. Bestimme $f'$ und $f''$.
+2. Wo hat $f$ waagrechte Tangenten? Handelt es sich um Minima oder Maxima?
+3. Wo liegt der Wendepunkt?
+
+<Fragment slot="hinweis">
+
+Waagrechte Tangente heisst $f'(x) = 0$. Das Vorzeichen von $f''$ sagt dir, ob eine Links- ($f'' > 0$, Minimum) oder Rechtskurve ($f'' < 0$, Maximum) vorliegt.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+1. $f'(x) = 3x^2 - 12x + 9 = 3(x-1)(x-3)$, $f''(x) = 6x - 12$.
+2. $f'(x) = 0$ bei $x = 1$ und $x = 3$. $f''(1) = -6 < 0$: **Maximum** $(1, 4)$. $f''(3) = 6 > 0$: **Minimum** $(3, 0)$.
+3. $f''(x) = 0$ bei $x = 2$: Wendepunkt $(2, 2)$.
+
+Kontrolle: $f(x) = x(x-3)^2$, also doppelte Nullstelle bei 3, dort berührt der Graph die x-Achse (Minimum) ✓.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="2.7" titel="Linearisierung" level="leicht">
+
+Schätze $\sqrt{9.2}$ mit der Tangente an $f(x) = \sqrt{x}$ bei $x_0 = 9$.
+
+<Check client:load frage="\sqrt{9.2} \approx" loesung={[3.0333333]} toleranz={0.001} />
+
+<Fragment slot="loesung">
+
+$f(9) = 3$, $f'(9) = \frac{1}{2 \cdot 3} = \frac16$. $t(9.2) = 3 + \frac16 \cdot 0.2 = 3 + \frac{1}{30} \approx 3.0333$. Exakt: $3.03315\ldots$
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Differenzenquotient** $\frac{f(x_0+h) - f(x_0)}{h}$ = Steigung der Sekante.
+- **Ableitung** $f'(x_0) = \lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}$ = Steigung der Tangente.
+- **Tangente / Linearisierung:** $t(x) = f(x_0) + f'(x_0)(x - x_0)$.
+- **Potenzregel:** $(x^n)' = n x^{n-1}$, gilt z. B. auch für $\sqrt{x} = x^{1/2}$ und $\frac1x = x^{-1}$.
+- **Faktor- und Summenregel:** $(cf)' = cf'$ und $(f+g)' = f' + g'$. Ableiten ist linear.
+- Extremstellen: $f' = 0$. Wendestellen: $f'' = 0$ (Krümmungswechsel).

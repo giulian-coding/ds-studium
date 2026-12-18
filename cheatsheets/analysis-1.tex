@@ -1,0 +1,565 @@
+\documentclass[11pt]{extarticle}
+\newcommand{\maxseiten}{8}  % Mathe-Modul: 8 Seiten (Vorgabe)
+\input{preamble.tex}
+\fancyhead[L]{\color{akzent}\bfseries\small Analysis 1 · Cheat Sheet}
+\fancyhead[R]{\color{grau}\small WI26ta/DS26ta · HS 2026 · Wochen 1--13 + SEP-Muster}
+
+\begin{document}
+
+\topbar{Auf einen Blick: die wichtigsten Formeln}\par\vspace{2pt}
+{\renewcommand{\arraystretch}{1.55}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\leavevmode\bfseries\color{akzent}}p{3.05cm}L@{}}
+\toprule
+Transform. & $y=c\,f(ax+b)+d$: $a,b$ innen $\to$ x-Richtung, „verkehrt“ ($f(x+b)$: um $b$ nach \emph{links}, $f(ax)$: Faktor $\frac1a$); $c,d$ aussen $\to$ y-Richtung, „normal“\\
+Symmetrie & gerade $f(-x)=f(x)$ (Achse) $\cdot$ ungerade $f(-x)=-f(x)$ (Ursprung) $\cdot$ sonst Gegenbeispiel\\
+Quadr. Gleichung & $x_{1,2}=\dfrac{-b\pm\sqrt{b^2-4ac}}{2a}$ $\cdot$ Vieta $x_1+x_2=-p$, $x_1x_2=q$\\
+Polynom & Grad $n$ $\Rightarrow\le n$ reelle NS $\cdot$ $p(x_0)=0\Rightarrow p=(x-x_0)\,q$ $\cdot$ Vielfachheit: 1 schneidet, 2 berührt, 3 Sattel\\
+Ableit.-Regeln & $(uv)'=u'v+uv'$ $\cdot$ $\big(\frac uv\big)'=\frac{u'v-uv'}{v^2}$ $\cdot$ $(g(f))'=g'(f)\,f'$ $\cdot$ $(f^{-1})'(y)=\frac1{f'(x)}$\\
+Tangente & $t(x)=f(x_0)+f'(x_0)(x-x_0)$ $\cdot$ Extremum: $f'=0$ ($f''<0$ Max, $f''>0$ Min) $\cdot$ WP: $f''=0$\\
+Newton & $x_{n+1}=x_n-\dfrac{f(x_n)}{f'(x_n)}$ (Gleichung zuerst auf $h(x)=0$ bringen, RAD!)\\
+Integral & $\int x^n\,dx=\dfrac{x^{n+1}}{n+1}+C$ $(n\ne-1)$, $\int\frac1x=\ln|x|$ $\cdot$ $\int_a^bf\,dx=F(b)-F(a)$ $\cdot$ $A=\int(f_o-f_u)\,dx$\\
+Arithmetisch & $a_k=a_0+kd$ $\cdot$ $s_n=(n+1)\big(a_0+\frac{nd}2\big)=(n+1)\frac{a_0+a_n}2$ $\cdot$ $d=\frac{a_n-a_m}{n-m}$\\
+Geometrisch & $a_k=a_0q^k$ $\cdot$ $s_n=a_0\dfrac{1-q^{n+1}}{1-q}$ $\cdot$ $\sum\limits_{k=0}^\infty a_0q^k=\dfrac{a_0}{1-q}$ ($|q|<1$) $\cdot$ $q^{n-m}=\frac{a_n}{a_m}$\\
+Grenzwert-Tricks & höchste Potenz $n^k$ $\cdot$ grösste Basis $a^n$ $\cdot$ $\sqrt{\ }-\sqrt{\ }$: 3.\ Binom $\cdot$ $\big(1+\frac{a}{bn}\big)^{cn}\to e^{ac/b}$\\
+Grenzwert & $\forall\varepsilon>0\ \exists N_0:\ |a_n-a|<\varepsilon\ \forall n\ge N_0$ $\cdot$ monoton + beschränkt $\Rightarrow$ konvergent\\
+Rationale Fkt. & $q(x_0)=0$: $p(x_0)\ne0$ Pol, $p(x_0)=0$ kürzen (hebbar) $\cdot$ Asymptote: Polynomdivision\\
+Stetig / diff.bar & an Nahtstelle: links = rechts (Wert) und links$'$ = rechts$'$ (Steigung)\\
+Extremal & Zielfunktion $\to$ Nebenbedingung einsetzen $\to$ $f'=0$ $\to$ Max/Min begründen\\
+\bottomrule
+\end{tabularx}}
+\vspace{4pt}
+
+\begin{multicols*}{2}
+
+% =====================================================================
+\section{Funktionen (W1)}
+
+\Def{Funktion} $f:D\to B$ ordnet \textbf{jedem} $x\in D$ \textbf{genau ein} $y\in B$ zu. $x$ Argument, $y$ Funktionswert, $D$ Definitionsmenge, $B$ Bildmenge.
+
+\Def{Nullstelle} $x_0$ mit $f(x_0)=0$: Der Graph schneidet oder berührt die x-Achse.
+
+\subsection{Graphen transformieren: $y=c\cdot f(ax+b)+d$}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+$y=f(a x)$ & Streckung in \textbf{x-Richtung} um Faktor $\tfrac1a$ ($a>1$: gestaucht) \\
+$y=f(x+b)$ & Verschiebung in \textbf{x-Richtung}, $b>0$: nach \textbf{links} \\
+$y=c\cdot f(x)$ & Streckung in \textbf{y-Richtung} um $c$ ($c<0$: Spiegelung an x-Achse) \\
+$y=f(x)+d$ & Verschiebung in \textbf{y-Richtung} um $d$ (nach oben bei $d>0$) \\
+$y=f(-x)$ & Spiegelung an der y-Achse \\
+\bottomrule
+\end{tabularx}
+\textbf{Merkregel:} \emph{innen} ($a,b$) wirkt „verkehrt“ in x-Richtung, \emph{aussen} ($c,d$) „wie erwartet“ in y-Richtung.\\
+\Bsp{} $\sin(2x)$: Periode $\pi$. $(x-1)^2$: Scheitel $(1,0)$. $\tfrac12x^2$: breiter. $x^3+1$: Wendepunkt $(0,1)$.\\
+\textbf{Reihenfolge bei $c\,f(a(x+\tfrac ba))+d$:} erst $b/a$ verschieben, dann mit $\frac1a$ strecken, dann mit $c$ strecken, dann um $d$ schieben. Scheitel von $f$ bei $x_S$ $\Rightarrow$ neuer Scheitel bei $x=\frac{x_S-b}{a}$.
+
+\subsection{Symmetrie}
+\begin{itemize}
+\item \textbf{gerade}: $f(-x)=f(x)$ $\forall x$ $\Rightarrow$ achsensymmetrisch zur y-Achse (z.\,B. $x^2$, $x^4-x^2$, $\cos x$, $|x|$).
+\item \textbf{ungerade}: $f(-x)=-f(x)$ $\forall x$ $\Rightarrow$ punktsymmetrisch zum Ursprung (z.\,B. $x^3$, $x^5-3x$, $\sin x$, $\frac1x$).
+\item Polynom: nur gerade Exponenten $\Rightarrow$ gerade, nur ungerade $\Rightarrow$ ungerade. Gemischt (auch Konstante $\neq0$ bei ungeraden Potenzen!) $\Rightarrow$ \textbf{keins} von beidem.
+\item Nachweis „weder noch“: \textbf{ein Gegenbeispiel} reicht, z.\,B. $f(1)\ne f(-1)$ und $f(1)\ne -f(-1)$.
+\item Ungerade Funktion mit $0\in D$: $f(0)=0$.
+\item Rechenregeln: gerade$\cdot$gerade = gerade, ungerade$\cdot$ungerade = gerade, gerade$\cdot$ungerade = ungerade.
+\end{itemize}
+
+\subsection{Potenzfunktionen $f(x)=a x^n$}
+\begin{itemize}
+\item $n$ gerade: U-förmig (beide Äste gleich). $n$ ungerade: links unten, rechts oben (bei $a>0$).
+\item Je grösser $n$: flacher in $(-1,1)$, steiler ausserhalb. Alle $x^n$ gehen durch $(1,1)$; gerade auch durch $(-1,1)$, ungerade durch $(-1,-1)$.
+\end{itemize}
+
+\subsection{Graphen der Grundfunktionen (Gitter = 1 Einheit)}
+\begin{center}
+\miniplot{\x*\x}{-2:2}{-1}{4}{$x^2$}\hfill
+\miniplot{\x*\x*\x}{-1.6:1.6}{-3}{3}{$x^3$}\hfill
+\miniplot{\x*\x*\x*\x}{-1.45:1.45}{-1}{4}{$x^4$}\\[2pt]
+\miniplot{sqrt(\x)}{0:3}{-1}{2}{$\sqrt x$}\hfill
+\miniplot{1/\x}{0.3:3}{-3}{3}{$\frac1x$ (Ast $x>0$)}\hfill
+\miniplot{abs(\x)}{-3:3}{-1}{3}{$|x|$}\\[2pt]
+\miniplot{sin(\x r)}{-3:3}{-2}{2}{$\sin x$}\hfill
+\miniplot{cos(\x r)}{-3:3}{-2}{2}{$\cos x$}\hfill
+\miniplot{exp(\x)}{-3:1.3}{-1}{4}{$e^x$}
+\end{center}
+\Achtung $\frac1x$ hat einen zweiten Ast für $x<0$ (punktsymmetrisch). $\ln x$ ist die Spiegelung von $e^x$ an $y=x$.
+
+% =====================================================================
+\section{Polynome (W1)}
+
+\Def{Polynom} $p(x)=\sum_{k=0}^n a_kx^k=a_0+a_1x+\dots+a_nx^n$, $a_n\ne0$. Grad $n$, Leitkoeffizient $a_n$, Koeffizienten $a_k$.
+
+\subsection{Verhalten für $x\to\pm\infty$ (dominiert $a_nx^n$)}
+\begin{tabularx}{\linewidth}{@{}lll@{}}
+\toprule
+ & $x\to-\infty$ & $x\to+\infty$\\\midrule
+$n$ gerade, $a_n>0$ & $+\infty$ & $+\infty$ \\
+$n$ gerade, $a_n<0$ & $-\infty$ & $-\infty$ \\
+$n$ ungerade, $a_n>0$ & $-\infty$ & $+\infty$ \\
+$n$ ungerade, $a_n<0$ & $+\infty$ & $-\infty$ \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Vielfachheit einer Nullstelle $(x-x_0)^m$}
+\begin{itemize}
+\item $m=1$ (einfach): Graph \textbf{schneidet} die Achse (Vorzeichenwechsel).
+\item $m=2$ (doppelt): Graph \textbf{berührt} (Extremum, kein Vorzeichenwechsel).
+\item $m=3$ (dreifach): \textbf{Sattel} (Vorzeichenwechsel, waagrechte Tangente).
+\item Allgemein: $m$ ungerade $\Rightarrow$ Vorzeichenwechsel, $m$ gerade $\Rightarrow$ keiner.
+\end{itemize}
+\textbf{Skizzieren:} 1.~Nullstellen, 2.~Vielfachheiten, 3.~Verhalten $\pm\infty$, 4.~verbinden (evtl.\ $p(0)=a_0$ als y-Achsenabschnitt).
+
+\subsection{Nullstellen finden}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Grad 1 & $ax+b=0\Rightarrow x=-\frac ba$\\
+Grad 2 & $x_{1,2}=\dfrac{-b\pm\sqrt{b^2-4ac}}{2a}$, $D=b^2-4ac$: $>0$ zwei, $=0$ eine (doppelt), $<0$ keine reelle\\
+$px^2+qx$ & ausklammern: $x(px+q)$\\
+biquadratisch & $ax^4+bx^2+c$: Substitution $u=x^2$\\
+Grad $\ge3$ & Nullstelle \textbf{raten} (ganzzahlige NS sind Teiler von $a_0$, falls $a_n=1$), dann \textbf{Polynomdivision}\\
+Grad $\ge5$ & keine allgemeine Formel (Galois), numerisch\\
+\bottomrule
+\end{tabularx}
+\textbf{Vieta} (normiert, $x^2+px+q$): $x_1+x_2=-p$, $x_1x_2=q$.
+
+\Satz{Fundamentalsatz der Algebra} Ein nicht-konstantes Polynom hat mindestens eine (evtl.\ komplexe) Nullstelle. Grad $n$ $\Rightarrow$ \textbf{höchstens $n$ reelle} Nullstellen.\\
+\Satz{Identitätssatz} $\sum a_kx^k=\sum b_kx^k$ für alle $x$ $\iff$ $a_k=b_k$ für alle $k$ $\Rightarrow$ \textbf{Koeffizientenvergleich}.\\
+\Satz{Linearfaktor} $p(x_0)=0\Rightarrow p(x)=(x-x_0)\,q(x)$ mit $\operatorname{grad}q=n-1$.
+
+\subsection{Polynomdivision}
+Führende Terme teilen $\to$ Term in Quotient $\to$ mal Divisor $\to$ subtrahieren $\to$ wiederholen bis $\operatorname{grad}(\text{Rest})<\operatorname{grad}(\text{Divisor})$.
+\[(x^3+2x^2-5x-6):(x+1)=x^2+x-6=(x+3)(x-2)\]
+\begin{tabular}{@{}l@{}}
+$\phantom{-}(x^3+2x^2-5x-6):(x+1)=x^2+x-6$\\
+$-(x^3+\phantom{2}x^2)$\\
+$\phantom{-(x^3+{}}x^2-5x$\\
+$\phantom{-(x^3}-(x^2+\phantom{5}x)$\\
+$\phantom{-(x^3+x^2{}}-6x-6$\\
+$\phantom{-(x^3+x^2}-(-6x-6)$\\
+$\phantom{-(x^3+x^2-6x-{}}0$
+\end{tabular}
+
+\textbf{Mit Rest:} $p:q=s+\dfrac{r}{q}$, $\operatorname{grad}r<\operatorname{grad}q$. \textbf{Probe:} $s\cdot q+r=p$.\\
+\Bsp{} $(x^3+2x^2-3x+5):(-x^2+x-1)=-x-3+\dfrac{-x+2}{-x^2+x-1}$.\\
+\Achtung Fehlende Potenzen mit $0$ auffüllen: $x^3-1=x^3+0x^2+0x-1$. Vorzeichen beim Subtrahieren!\\
+\textbf{Horner-Schema} (Division durch $x-x_0$): Koeffizienten oben, $x_0$ links; runterholen, mit $x_0$ multiplizieren, addieren. Letzte Zahl = $p(x_0)$ = Rest.
+
+\Bsp{Polynom aus Nullstellen} Grad 4, doppelte NS bei 0, einfache bei $\pm2$, $p(1)=3$: Ansatz $p=a\,x^2(x-2)(x+2)$, $p(1)=-3a=3\Rightarrow a=-1$, $p=-x^4+4x^2$ (gerade).
+
+% =====================================================================
+\section{Ableitung (W2)}
+
+\Def{Differenzenquotient} $\dfrac{\Delta y}{\Delta x}=\dfrac{f(x_0+h)-f(x_0)}{h}$ = Steigung der \textbf{Sekante}.
+
+\Def{Ableitung}
+\fbx{f'(x_0)=\frac{df}{dx}(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}}
+Existiert der Grenzwert, ist $f$ in $x_0$ \textbf{differenzierbar}. $f'(x_0)$ = Steigung der \textbf{Tangente}. Höhere Ableitungen: $f''=\frac{d^2f}{dx^2}$, $f^{(n)}=\frac{d^nf}{dx^n}$.
+
+\subsection{Tangente / Linearisierung}
+\fbx{t(x)=f(x_0)+f'(x_0)\,(x-x_0)}
+Nahe $x_0$: $f(x)\approx t(x)$. \Bsp{} $\sqrt{4.1}\approx2+\frac14\cdot0.1=2.025$ (exakt $2.02485$). $\sqrt{9.2}\approx3+\frac16\cdot0.2=3.0\overline{3}$.\\
+\textbf{Normale} (senkrecht zur Tangente): Steigung $-\frac{1}{f'(x_0)}$.\\
+\textbf{Schnitt Tangente/x-Achse:} $t(x)=0\Rightarrow x=x_0-\frac{f(x_0)}{f'(x_0)}$ (= ein Newton-Schritt).
+
+\subsection{h-Methode (Ableitung aus Definition)}
+Einsetzen $\to$ ausmultiplizieren/vereinfachen $\to$ $h$ \textbf{kürzen} $\to$ erst dann $h\to0$. Nie direkt $h=0$ einsetzen ($\frac00$)!
+\begin{itemize}
+\item $mx+q$: $\frac{mh}{h}=m$.
+\item $x^2$: $\frac{(x+h)^2-x^2}{h}=2x+h\to2x$.
+\item $x^3$: $3x^2+3xh+h^2\to3x^2$.
+\item $\sqrt x$: mit $\frac{\sqrt{x+h}+\sqrt x}{\sqrt{x+h}+\sqrt x}$ erweitern (3.\ binom.\ Formel) $\to\frac{1}{\sqrt{x+h}+\sqrt x}\to\frac{1}{2\sqrt x}$.
+\item $\frac1x$: gemeinsamer Nenner $\to\frac{-1}{x(x+h)}\to-\frac1{x^2}$.
+\item $x^n$: binomischer Lehrsatz $(x+h)^n=\sum_{k=0}^n\binom nk x^{n-k}h^k=x^n+nx^{n-1}h+\dots$ $\to nx^{n-1}$.
+\end{itemize}
+$\binom nk=\frac{n!}{k!(n-k)!}$, Pascal: $1;\ 1\,1;\ 1\,2\,1;\ 1\,3\,3\,1;\ 1\,4\,6\,4\,1$.
+
+\subsection{Ableitungsregeln}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Potenzregel & $(x^n)'=n\,x^{n-1}$ (auch $n\in\mathbb Q,\mathbb R$)\\
+Konstante & $(c)'=0$\\
+Faktorregel & $(c\cdot f)'=c\cdot f'$\\
+Summenregel & $(f+g)'=f'+g'$ $\Rightarrow$ Ableiten ist \textbf{linear}\\
+Polynom & $\big(\sum a_kx^k\big)'=\sum k\,a_kx^{k-1}$ (Grad sinkt um 1)\\
+Produkt (W10) & $(uv)'=u'v+uv'$\\
+Quotient (W10) & $\big(\frac uv\big)'=\frac{u'v-uv'}{v^2}$ („NAZ minus ZAN durch N²“)\\
+Kette (W9) & $\big(g(f(x))\big)'=g'(f(x))\cdot f'(x)$ (aussen mal innen)\\
+Inverse (W9) & $(f^{-1})'(y)=\frac{1}{f'(f^{-1}(y))}$\\
+\bottomrule
+\end{tabularx}
+
+\begin{tabularx}{\linewidth}{@{}ll|ll@{}}
+\toprule
+$f(x)$ & $f'(x)$ & $f(x)$ & $f'(x)$\\\midrule
+$x^\alpha$ & $\alpha x^{\alpha-1}$ & $\tan x$ & $\frac1{\cos^2x}=1+\tan^2x$\\
+$\sqrt x$ & $\frac{1}{2\sqrt x}$ & $\arcsin x$ & $\frac1{\sqrt{1-x^2}}$\\
+$\frac1x$ & $-\frac1{x^2}$ & $\arccos x$ & $-\frac1{\sqrt{1-x^2}}$\\
+$e^x$ & $e^x$ & $\arctan x$ & $\frac1{1+x^2}$\\
+$a^x$ & $\ln(a)\,a^x$ & $\sinh x$ & $\cosh x$\\
+$\ln x$ & $\frac1x$ & $\cosh x$ & $\sinh x$\\
+$\sin x$ & $\cos x$ & $\operatorname{arsinh}x$ & $\frac1{\sqrt{x^2+1}}$\\
+$\cos x$ & $-\sin x$ & $x^x=e^{x\ln x}$ & $x^x(\ln x+1)$\\
+\bottomrule
+\end{tabularx}
+\textbf{Kette, häufig:} $(e^{g})'=g'e^g$, $(\ln g)'=\frac{g'}{g}$, $(\sqrt g)'=\frac{g'}{2\sqrt g}$, $(\frac1g)'=-\frac{g'}{g^2}$, $(g^n)'=ng^{n-1}g'$.
+\Tipp Wurzeln und Brüche immer zuerst als Potenz schreiben: $\frac{3}{\sqrt x}=3x^{-1/2}\Rightarrow-\frac32x^{-3/2}$.
+
+\subsection{Kurvendiskussion}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+$f'>0$ / $f'<0$ & $f$ steigt / fällt\\
+$f'(x_0)=0$ & waagrechte Tangente (Kandidat Extremum)\\
+$f'(x_0)=0$, $f''(x_0)<0$ & lokales \textbf{Maximum} (Rechtskurve)\\
+$f'(x_0)=0$, $f''(x_0)>0$ & lokales \textbf{Minimum} (Linkskurve)\\
+$f''>0$ / $f''<0$ & linksgekrümmt (konvex) / rechtsgekrümmt (konkav)\\
+$f''(x_0)=0$ + VZW & \textbf{Wendepunkt}: betragsmässig maximale Steigung, $f'$ hat Extremum\\
+$f'=f''=0$ + VZW von $f''$ & Sattelpunkt\\
+\bottomrule
+\end{tabularx}
+\textbf{f′ skizzieren aus f:} steigt $\to f'>0$; fällt $\to f'<0$; Extremum $\to$ NS von $f'$; Wendepunkt $\to$ Extremum von $f'$.
+
+\Bsp{} $p=(x-1)^2(x+2)=x^3-3x+2$, $p'=3x^2-3=3(x-1)(x+1)$, $p''=6x$. Max $(-1,4)$ ($p''<0$), Min $(1,0)$, Wendepunkt $(0,2)$.\\
+\Bsp{} $f=x^3-6x^2+9x=x(x-3)^2$: $f'=3(x-1)(x-3)$, Max $(1,4)$, Min $(3,0)$, $f''=6x-12$, WP $(2,2)$.\\
+\Bsp{Tangente} $f=x^3-3x+2$ bei $x_0=2$: $f(2)=4$, $f'(2)=9$, $t(x)=9x-14$, Nullstelle $x=\frac{14}9$.
+
+% =====================================================================
+\section{Integral (W3)}
+
+\subsection{Riemannsumme und bestimmtes Integral}
+Zerlegung $a=x_0<x_1<\dots<x_n=b$, Zwischenstellen $\xi_i\in[x_{i-1},x_i]$:
+\fbx{R_n=\sum_{i=1}^n f(\xi_i)(x_i-x_{i-1}),\qquad \int_a^bf(x)\,dx=\lim_{n\to\infty}R_n}
+Äquidistant: $\Delta x=\frac{b-a}n$, $x_i=a+i\Delta x$. Links: $\xi_i=x_{i-1}$, rechts: $\xi_i=x_i$, Mitte: $\xi_i=\frac{x_{i-1}+x_i}2$. Für $n\to\infty$ egal (Untersumme = Obersumme).\\
+\Bsp{} $\int_0^1x^2dx$, rechts: $R_n=\frac1{n^3}\sum_{i=1}^ni^2=\frac{(n+1)(2n+1)}{6n^2}\to\frac13$.\\
+\Achtung Integral = \textbf{orientierte} Fläche: unter der x-Achse \textbf{negativ}.
+
+\subsection{Stammfunktion, unbestimmtes Integral}
+\Def{Stammfunktion} $F'(x)=f(x)$. Nicht eindeutig: $F+C$ ist auch eine.\\
+\Def{Unbestimmtes Integral} $\int f(x)\,dx=F(x)+C$ (Menge aller Stammfunktionen), $f$ = Integrand.\\
+\textbf{Probe:} $\big(F(x)\big)'=f(x)$ muss gelten.
+
+\begin{tabularx}{\linewidth}{@{}ll@{}}
+\toprule
+$f(x)$ & $\int f(x)\,dx$\\\midrule
+$x^n$ ($n\ne-1$) & $\dfrac{x^{n+1}}{n+1}+C$\\
+$k$ (Konstante) & $kx+C$\\
+$\sqrt x=x^{1/2}$ & $\frac23x^{3/2}+C$\\
+$\frac1{x^2}=x^{-2}$ & $-\frac1x+C$\\
+$\frac1x$ & $\ln|x|+C$\\
+$\sin x$ / $\cos x$ & $-\cos x+C$ / $\sin x+C$\\
+$e^x$ & $e^x+C$\\
+\bottomrule
+\end{tabularx}
+\Bsp{} $\int(4x^2-2x+3)dx=\frac43x^3-x^2+3x+C$; $\int(5x^5-10x^4)dx=\frac56x^6-2x^5+C$; $\int dx=x+C$.
+
+\subsection{Hauptsatz der Differential- und Integralrechnung}
+\fbx{\int_a^bf(x)\,dx=\Big[F(x)\Big]_a^b=F(b)-F(a)}
+\textbf{Beweisidee:} Mittelwertsatz: $\exists\,\xi_i$ mit $f(\xi_i)=\frac{F(x_i)-F(x_{i-1})}{x_i-x_{i-1}}$ (Tangente parallel zur Sekante). In $R_n$ einsetzen $\Rightarrow$ \textbf{Teleskopsumme} $\sum(F(x_i)-F(x_{i-1}))=F(b)-F(a)$.\\
+\Bsp{} $\int_0^14x^3dx=[x^4]_0^1=1$. $\int_1^3(x^2-4x)dx=[\frac13x^3-2x^2]_1^3=-9+\frac53=-\frac{22}3$.
+
+\subsection{Eigenschaften}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Faktor & $\int_a^bc\,f\,dx=c\int_a^bf\,dx$\\
+Summe & $\int_a^b(f+g)\,dx=\int_a^bf\,dx+\int_a^bg\,dx$\\
+Additiv & $\int_a^cf\,dx=\int_a^bf\,dx+\int_b^cf\,dx$\\
+Vertauschen & $\int_a^bf\,dx=-\int_b^af\,dx$, $\int_a^af\,dx=0$\\
+Monoton & $f\le g\Rightarrow\int_a^bf\le\int_a^bg$\\
+Symmetrie & $f$ ungerade: $\int_{-a}^af\,dx=0$; gerade: $=2\int_0^af\,dx$\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Flächen}
+\textbf{Fläche Graph–x-Achse:} 1.~Nullstellen in $[a,b]$ bestimmen, 2.~an jeder NS aufteilen, 3.~Beträge der Teilintegrale addieren.\\
+\Bsp{} $x^3$ auf $[-1,1]$: Integral $0$, Fläche $\frac14+\frac14=\frac12$. $x^2-1$ auf $[0,2]$: Integral $\frac23$, Fläche $\frac23+\frac43=2$.
+
+\textbf{Fläche zwischen Kurven} ($f_u\le f_o$ auf $[a,b]$):
+\fbx{A=\int_a^b\big(f_o(x)-f_u(x)\big)\,dx}
+Grenzen = \textbf{Schnittstellen} $f_o=f_u$. Wer oben ist: Testpunkt einsetzen. Bei mehreren Schnittpunkten aufteilen und Beträge addieren.\\
+\Bsp{} $3x^2$ und $4-x^2$: Schnitt $\pm1$, $A=\int_{-1}^1(4-4x^2)dx=\frac{16}3$.\\
+\Bsp{} $x^2$ und $x+2$: Schnitt $-1,2$, $A=\int_{-1}^2(x+2-x^2)dx=\frac92$.
+
+\subsection{Kinematik}
+$s(t)=\int v(t)\,dt$, $v(t)=s'(t)$, $a(t)=v'(t)$.\\
+\Bsp{} $v=t(t-3)$ auf $[0,5]$: Netto-Verschiebung $\int_0^5v\,dt=\frac{25}6\approx4.17$\,m. Zurückgelegter Weg (Vorzeichenwechsel bei $t=3$): $|-\frac92|+\frac{26}3=\frac{79}6\approx13.17$\,m.
+
+% =====================================================================
+\section{Folgen und Reihen (W4)}
+
+\Def{Folge} $k\mapsto a_k$, $k\in\mathbb N$ bzw.\ $\mathbb N_0$; $a_k$ = $k$-tes Glied. Graph = einzelne Punkte.
+\begin{itemize}
+\item \textbf{explizit}: $a_k=f(k)$, jedes Glied direkt berechenbar.
+\item \textbf{rekursiv}: $a_{k+1}=g(a_k,a_{k-1},\dots)$ + Startwert(e). Für $a_{1000}$ braucht man alle vorherigen.
+\end{itemize}
+\Bsp{} Quadratzahlen $a_k=k^2$; $3,6,9,\dots$: $a_k=3+3k$ bzw.\ $a_{k+1}=a_k+3$, $a_0=3$; Fibonacci $a_0=0,a_1=1,a_{k+1}=a_k+a_{k-1}$: $0,1,1,2,3,5,8,13$; $(-1)^k$: $1,-1,1,\dots$; $\frac{k+1}{k+2}$: $\frac12,\frac23,\frac34$; $(k+1)(k+2)$: $2,6,12,20$.\\
+\textbf{Newton-Verfahren:} $x_{j+1}=x_j-\dfrac{f(x_j)}{f'(x_j)}$. $\sqrt2$ mit $f=x^2-2$, $x_0=1$: $1.5,\ 1.41\overline6,\ 1.414216$.
+
+\Def{Reihe} Folge der \textbf{Partialsummen} $s_n=\sum_{k=0}^na_k=a_0+\dots+a_n$.
+
+\subsection{Summenzeichen}
+$\sum_{k=m}^na_k=a_m+a_{m+1}+\dots+a_n$ ($k$ Laufindex, $m,n$ Grenzen). Anzahl Summanden: $n-m+1$.
+\begin{itemize}
+\item $\sum_{k=5}^5a_k=a_5$; $\sum_{k=4}^{2}a_k=0$ (leere Summe).
+\item Index darf negativ sein: $\sum_{k=-2}^2k^2=10$.
+\item Produktzeichen: $\prod_{k=1}^nk=n!$.
+\item Doppelsumme: $\sum_{m=2}^3\sum_{n=4}^5(m-n)^2=4+9+1+4=18$; endliche Summen vertauschbar.
+\end{itemize}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Homogenität & $\sum\lambda a_i=\lambda\sum a_i$\\
+Additivität & $\sum(a_i\pm b_i)=\sum a_i\pm\sum b_i$\\
+Konstante & $\sum_{i=1}^na=n\cdot a$; $\sum_{i=0}^na=(n+1)a$\\
+Teleskop & $\sum_{i=1}^n(a_{i+1}-a_i)=a_{n+1}-a_1$\\
+Indexversch. & $\sum_{i=m}^na_i=\sum_{j=m+k}^{n+k}a_{j-k}$ (Grenzen mitverschieben!)\\
+Aufteilen & $\sum_{k=m}^n=\sum_{k=1}^n-\sum_{k=1}^{m-1}$\\
+\bottomrule
+\end{tabularx}
+\Achtung $\sum a_ib_i\ne\sum a_i\cdot\sum b_i$, $\sum a_i^2\ne(\sum a_i)^2$.
+
+\fbx{\sum_{k=1}^nk=\frac{n(n+1)}2,\quad \sum_{k=1}^nk^2=\frac{n(n+1)(2n+1)}6,\quad \sum_{k=1}^nk^3=\frac{n^2(n+1)^2}4}
+\textbf{Gauss-Beweis:} $s$ vorwärts + rückwärts: jede Spalte $n+1$, $n$ Spalten $\Rightarrow2s=n(n+1)$.\\
+$\sum_{k=1}^n(2k-1)=n^2$ (ungerade Zahlen). $\sum_{k=1}^{100}k=5050$. $\sum_{k=3}^{12}(k-2)^2=\sum_{j=1}^{10}j^2=385$.\\
+\Bsp{Teleskop} $\sum_{k=1}^n\frac1{k(k+1)}=\sum(\frac1k-\frac1{k+1})=1-\frac1{n+1}$.\\
+\Bsp{Indexversch.} $\sum_{i=9}^{216}(i-4)^3=\sum_{j=5}^{212}j^3=\frac{212^2\cdot213^2}4-\frac{4^2\cdot5^2}4=509'765'984$.
+
+\subsection{Arithmetische Folge und Reihe}
+\Def{arithmetisch} $a_{k+1}-a_k=d$ konstant.
+\fbx{a_k=a_0+k\,d,\qquad s_n=(n+1)\Big(a_0+\frac{n\,d}2\Big)=(n+1)\,\frac{a_0+a_n}2}
+= Anzahl Summanden $\times$ Durchschnitt aus erstem und letztem Glied.\\
+\Bsp{} $3,8,13,18,23$: $a_0=3$, $d=5$, $s_4=5\cdot\frac{3+23}2=65$.\\
+\Bsp{} 20 Reihen, 30 Plätze vorne, $+2$ pro Reihe: $n=19$, $a_{19}=68$, $s=20\cdot49=980$.\\
+\Achtung Index ab 0: $n+1$ Glieder! „20 Reihen“ $\Rightarrow n=19$.\\
+Glieder auf einer Geraden, Partialsummen auf einer Parabel.
+
+% =====================================================================
+\section{Geometrische Reihe und Konvergenz (W5)}
+
+\Def{geometrisch} $\frac{a_{k+1}}{a_k}=q$ konstant ($q<0$ erlaubt: alternierend).
+\fbx{a_k=a_0\,q^k,\qquad s_n=\sum_{k=0}^na_0q^k=a_0\frac{1-q^{n+1}}{1-q}=a_0\frac{q^{n+1}-1}{q-1}\ (q\ne1)}
+$q=1$: konstant, $s_n=(n+1)a_0$.\\
+\textbf{Herleitung:} $Q=1+q+\dots+q^n$, $qQ=q+\dots+q^{n+1}$, subtrahieren $\Rightarrow(1-q)Q=1-q^{n+1}$.\\
+\Bsp{} $a_0=2,q=3$: $2,6,18,54$; $s_n=3^{n+1}-1$. $\sum_{k=0}^92^k=2^{10}-1=1023$.\\
+\Bsp{} $a_0=3,q=\frac37$: $s_0=3$, $s_1=\frac{30}7$, $s_2=\frac{237}{49}$, $s_n=\frac{21}4\big(1-(\frac37)^{n+1}\big)\to\frac{21}4$.\\
+\textbf{Erkennen:} Quotient benachbarter Glieder konstant? $81,-27,9,-3$: $q=-\frac13$. $1,4,9$: nein ($4\ne\frac94$).\\
+\textbf{Arithmetisch vs.\ geometrisch:} gleiche \emph{Differenz} addieren vs.\ gleichen \emph{Faktor} multiplizieren.
+
+\subsection{Konvergenz}
+\Def{Grenzwert} $\lim_{n\to\infty}a_n=a$, falls es zu \textbf{jedem} $\varepsilon>0$ ein $N_0$ gibt mit
+\fbx{|a_n-a|<\varepsilon\quad\text{für alle }n\ge N_0}
+Sonst \textbf{divergent}. Anschaulich: Ab $N_0$ liegen \emph{alle} Glieder im \textbf{$\varepsilon$-Schlauch} um $a$. Kleineres $\varepsilon$ $\Rightarrow$ grösseres $N_0$.
+
+\textbf{Rezept $\varepsilon$-Beweis:} 1.~$|a_n-a|$ vereinfachen, 2.~$<\varepsilon$ nach $n$ auflösen ($n>g(\varepsilon)$), 3.~$N_0=\lfloor g(\varepsilon)\rfloor+1$ wählen, 4.~gilt für jedes $\varepsilon$ $\Rightarrow$ bewiesen.\\
+\Bsp{} $\frac{n+1}n\to1$: $|\frac{n+1}n-1|=\frac1n<\varepsilon\iff n>\frac1\varepsilon$, $N_0=\lfloor\frac1\varepsilon\rfloor+1$. $\varepsilon=0.1\Rightarrow N_0=11$; $0.03\Rightarrow34$; $0.009\Rightarrow112$.\\
+\Bsp{} $\frac{2n+3}n\to2$: $\frac3n<\varepsilon$, $\varepsilon=0.001\Rightarrow N_0=3001$. $\frac1{n^2}<0.01\Rightarrow N_0=11$ (echt kleiner!).
+
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Folge & Verhalten\\\midrule
+$\frac1k$, $\frac1{k^2}$, $\frac{(-1)^k}k$ & $\to0$\\
+$\frac{k+1}k$ & $\to1$\\
+$\frac{3k+1}{k+2}$ & $\to3$ (durch höchste Potenz kürzen)\\
+$(1+\frac1k)^k$ & $\to e\approx2.718$ (Euler-Folge)\\
+$k^2$, $(-1)^kk$ & divergent\\
+$(-1)^k$ & divergent (springt)\\
+$q^k$ & $\to0$ für $|q|<1$; $\to1$ für $q=1$; divergent für $q>1$ oder $q\le-1$\\
+\bottomrule
+\end{tabularx}
+\Achtung Folie W5: „$\to0$ für $-1<q\le1$“ ist falsch für $q=1$ (Grenzwert 1).\\
+\textbf{Gebrochen-rational:} Zählergrad $<$ Nennergrad $\to0$; gleich $\to$ Quotient der Leitkoeffizienten; grösser $\to$ divergent.
+
+\subsection{Konvergenz von Reihen}
+$s_n=\sum_{k=0}^na_k$ konvergent, wenn $(s_n)$ konvergiert; Grenzwert $s=\sum_{k=0}^\infty a_k$.
+\fbx{\sum_{k=0}^\infty a_0q^k=\frac{a_0}{1-q}\quad\text{für }|q|<1,\quad\text{divergent für }|q|\ge1}
+\Achtung $a_0$ = \textbf{erstes} Glied der Summe! $\sum_{k=1}^\infty3(\frac14)^k$: $a_0=\frac34$, Wert $\frac{3/4}{3/4}=1$.\\
+\Bsp{} $16,12,9,\dots$: $q=\frac34$, $\frac{16}{1/4}=64$. $\sum(-\frac12)^k=\frac23$. $\sum(\frac12)^k=2$. $0.\overline9=\frac{9/10}{1-1/10}=1$.\\
+\Bsp{Ball} 2\,m, Rücksprung $\frac34$: $s=2+2\sum_{k\ge1}2(\frac34)^k=2+2\cdot6=14$\,m.
+
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Reihe & Wert\\\midrule
+$\sum_{k\ge0}(\frac12)^k$ & $2$\\
+Grandi $\sum(-1)^k$ & divergent\\
+harmonisch $\sum_{k\ge1}\frac1k$ & divergent ($\to\infty$)\\
+alt.\ harmonisch $\sum\frac{(-1)^{k-1}}k$ & $\ln2$\\
+Leibniz $\sum_{k\ge0}\frac{(-1)^k}{2k+1}$ & $\frac\pi4$\\
+Basler Problem $\sum_{k\ge1}\frac1{k^2}$ & $\frac{\pi^2}6$ (Euler 1735)\\
+$\sum_{k\ge1}k$ & divergent (Ramanujan: $-\frac1{12}$)\\
+\bottomrule
+\end{tabularx}
+\textbf{Harmonische Reihe divergiert:} $\frac13+\frac14\ge\frac12$, $\frac15+\dots+\frac18\ge\frac12$, \dots unendlich viele Blöcke $\ge\frac12$.\\
+\Satz{Notwendig} Reihe konvergent $\Rightarrow a_k\to0$. Umkehrung \textbf{falsch} (harmonisch)!
+
+% =====================================================================
+\section{Monotonie, Beschränktheit, Grenzwerte (W6--7)}
+\Def{beschränkt} $|a_n|\le C$ $\forall n$; obere Schranke $a_n\le M$ (kleinste: Supremum), untere (grösste: Infimum).\\
+\Satz{} konvergent $\Rightarrow$ beschränkt; also unbeschränkt $\Rightarrow$ divergent. ($(-1)^n$: beschränkt, trotzdem divergent.)\\
+\Def{monoton wachsend} $a_{n+1}\ge a_n$. Nachweis: $a_{n+1}-a_n\ge0$ oder (bei $a_n>0$) $\frac{a_{n+1}}{a_n}\ge1$.
+\fbx{\text{monoton}\ +\ \text{beschränkt}\ \Rightarrow\ \text{konvergent}}
+\Bsp{} $\frac{2n+1}{n+2}$: $a_{n+1}-a_n=\frac{3}{(n+2)(n+3)}>0$, $a_n=2-\frac3{n+2}<2$ $\Rightarrow$ konvergent, $\to2$.\\
+\textbf{Schranke finden:} Zähler vergrössern / Nenner verkleinern, oder Polynomdivision $\frac{3n+2}{n+1}=3-\frac1{n+1}$.\\
+\textbf{Rekursiv} $a_{n+1}=g(a_n)$: Grenzwert = Fixpunkt $a=g(a)$ (z.\,B. $a=\sqrt{2+a}\Rightarrow a=2$).
+
+\subsection{Elementare Grenzwerte und Sätze}
+$\frac1{n^k}\to0$ ($k>0$), $q^n\to0$ ($|q|<1$), $\sqrt[n]a\to1$, $\sqrt[n]n\to1$, $(1+\frac an)^n\to e^a$.\\
+Grenzwertsätze ($a_n\to a$, $b_n\to b$): Summe, Differenz, Produkt, Quotient ($b\ne0$), $f(a_n)\to f(a)$ für stetiges $f$.\\
+\Achtung $\frac\infty\infty$, $\infty-\infty$, $0\cdot\infty$, $1^\infty$ sind unbestimmt $\to$ zuerst umformen!
+
+\subsection{Die vier Tricks (jede SEP!)}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Polynom/Polynom & durch höchste Potenz $n^k$: $\frac{2n^6-n^3}{7n^6+n^5-3}\to\frac27$\\
+$a^n$-Terme & durch grösste Basis: $\frac{7^{n-1}+2^{n+1}}{7^n+5}\to\frac17$\\
+$\sqrt A-\sqrt B$ & $\cdot\frac{\sqrt A+\sqrt B}{\sqrt A+\sqrt B}$: $\sqrt{n^2+n}-\sqrt{n^2-1}\to\frac12$\\
+$(1+\frac a{bn})^{cn}$ & $e^{ac/b}$: $(1+\frac2{3n})^{4n}\to e^{8/3}$\\
+Wurzel aussen & erst Inneres, dann Wurzel: $\sqrt[3]{\frac{8n^2+7n}{2n^2+15}}\to\sqrt[3]4$\\
+\bottomrule
+\end{tabularx}
+\textbf{SEP-Beispiele:} $(1-\frac4n)^{4n}\to e^{-16}$; $2(\frac{n+1}n)^{-n}\to\frac2e$; $(1+\frac5{6n})^{-3n}\to e^{-5/2}$; $\sqrt{\frac{5^{n-1}+2^n}{5^{n+1}-5}}\to\frac15$; $\sqrt{n^2+n}-\sqrt{n^2-n}\to1$; $\frac{2n^3+7n-1}{3n^3-\pi n^2+5}\to\frac23$.\\
+\textbf{e-Herleitung:} $s=\frac{bn}a$ setzen $\Rightarrow\big[(1+\frac1s)^s\big]^{ac/b}$.
+
+\subsection{Zahl $e$, Exponentialfunktion}
+$e:=\lim(1+\frac1n)^n\approx2.71828$ (monoton wachsend via Bernoulli $(1-a)^n\ge1-na$; beschränkt $<3$ via $\binom nk\frac1{n^k}\le\frac1{2^{k-1}}$).\\
+$a^x$ ($a>0$, $a\ne1$): $a>1$ wachsend, $a<1$ fallend, $a^x>0$. $(a^x)'=a^x\lim\frac{a^h-1}h$; für $a=e$ ist der Limes 1 $\Rightarrow$ $(e^x)'=e^x$.
+
+% =====================================================================
+\section{Umkehrfunktion, ln, Trigonometrie (W8--10)}
+\Def{} \textbf{surjektiv}: $f(D)=B$ (jedes $y$ getroffen). \textbf{injektiv}: $x_1\ne x_2\Rightarrow f(x_1)\ne f(x_2)$. \textbf{bijektiv}: beides $\Rightarrow$ $f^{-1}$ existiert. Streng monoton $\Rightarrow$ injektiv.\\
+\textbf{Umkehrfunktion berechnen:} Bereich mit Monotonie wählen $\to$ $y=f(x)$ nach $x$ auflösen $\to$ $x\leftrightarrow y$ tauschen $\to$ $D$, $W$ tauschen. Graph an $y=x$ spiegeln.\\
+\Bsp{} $x^2+4x-3=(x+2)^2-7$ auf $[-2,\infty[$: $f^{-1}(x)=\sqrt{x+7}-2$. $\frac{2x-1}{x+3}$: $f^{-1}=\frac{3x+1}{2-x}$.\\
+\textbf{Komposition} $(f\circ g)(x)=f(g(x))$: \emph{erst} $g$. Nicht kommutativ ($2x+3$, $5x+7$: $10x+17$ vs.\ $10x+22$).\\
+$\ln$ = Umkehrung von $e^x$: $\ln(e^x)=x$, $e^{\ln y}=y$ ($y>0$). $a^x=e^{x\ln a}$. $2^n>700\iff n>\log_2700=\frac{\ln700}{\ln2}$.\\
+\textbf{Arkus:} $\arccos:[-1,1]\to[0,\pi]$, $\arcsin:[-1,1]\to[-\frac\pi2,\frac\pi2]$, $\arctan:\mathbb R\to]-\frac\pi2,\frac\pi2[$.\\
+\textbf{Trig:} $\sin^2+\cos^2=1$, $\tan=\frac{\sin}{\cos}$, $\sin(x\pm y)=\sin x\cos y\pm\cos x\sin y$, $\cos(x+y)=\cos x\cos y-\sin x\sin y$, $\sin(2x)=2\sin x\cos x$, $\lim\frac{\sin h}h=1$.\\
+\begin{tabular}{@{}l|ccccc@{}}
+$x$ & $0$ & $\frac\pi6$ & $\frac\pi4$ & $\frac\pi3$ & $\frac\pi2$\\\hline
+$\sin$ & $0$ & $\frac12$ & $\frac{\sqrt2}2$ & $\frac{\sqrt3}2$ & $1$\\
+$\cos$ & $1$ & $\frac{\sqrt3}2$ & $\frac{\sqrt2}2$ & $\frac12$ & $0$\\
+\end{tabular}\\
+\textbf{Hyperbel:} $\sinh=\frac{e^x-e^{-x}}2$, $\cosh=\frac{e^x+e^{-x}}2$, $\cosh^2-\sinh^2=1$. $\ln(x+\sqrt{1+x^2})=\operatorname{arsinh}x$.\\
+\textbf{$f^g$:} immer $e^{g\ln f}$ schreiben (z.\,B. $x^x$, Min bei $x=\frac1e$).
+
+% =====================================================================
+\section{Gebrochenrationale Funktionen (W11)}
+$f=\frac{p}{q}$, $z=\deg p$, $n=\deg q$; echt ($z<n$) / unecht ($z\ge n$).
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+$z<n$ & Asymptote $y=0$\\
+$z=n$ & $y=\frac{a_z}{b_n}$ (Leitkoeffizienten)\\
+$z=n+1$ & Polynomdivision $f=P+\frac rq$, schiefe Asymptote $y=P(x)$\\
+$z\ge n+2$ & Näherungskurve $P(x)$ (keine Gerade)\\
+\bottomrule
+\end{tabularx}
+\textbf{Lücke} $q(x_0)=0$: $p(x_0)\ne0$ $\Rightarrow$ \textbf{Pol} (vertikale Asymptote); $p(x_0)=0$ $\Rightarrow$ Faktor kürzen, meist \textbf{hebbar} (Loch).\\
+\textbf{Nullstellen:} Zähler $=0$, \emph{nach} dem Kürzen. \textbf{Pol-Vorzeichen:} Vielfachheit ungerade $\Rightarrow$ VZW, gerade $\Rightarrow$ kein VZW; Testwert $x_0\pm0.1$.\\
+\textbf{Kurvendiskussion:} Lücken/kürzen $\to$ Asymptoten $\to$ Nullstellen $\to$ Pole $\to$ $f'$ (Quotientenregel) $\to$ $f''$ $\to$ Skizze.\\
+\Bsp{} $\frac{x^2-x-6}{x^3-9x}=\frac{(x-3)(x+2)}{x(x-3)(x+3)}$: hebbar bei 3 (Loch $(3,\frac5{18})$), Pole $0$, $-3$, NS $-2$, Asymptote $y=0$.\\
+\Bsp{} $\frac{(x-1)^3}{(x+1)^2}=x-5+\frac{12x+4}{(x+1)^2}$: $f'=\frac{(x-1)^2(x+5)}{(x+1)^3}$, Max $(-5,-13.5)$, Sattel $(1,0)$.
+
+% =====================================================================
+\section{Stetigkeit und Differenzierbarkeit (W12)}
+$\lim_{x\to x_0}f(x)=y_0$: für \emph{jede} Folge $x_n\to x_0$ gilt $f(x_n)\to y_0$. Existiert $\iff$ links- und rechtsseitig gleich.
+\fbx{\text{stetig in }x_0:\ \lim_{x\to x_0^-}f=\lim_{x\to x_0^+}f=f(x_0)}
+Polynome, rationale (auf $D$!), $a^x$, $\ln$, $\sin$, $\cos$, $\tan$ sind stetig; Summe, Produkt, Quotient, Verkettung auch. $\frac1x$ ist stetig ($0\notin D$).\\
+\textbf{Stetige Ergänzung:} hebbare Lücke $\to$ Polynomdivision durch $(x-x_0)$ $\to$ einsetzen. SEP: $\frac{x^3-5x^2+6x}{x-2}=x(x-3)\Rightarrow y_0=-2$; $\frac{x^3+2x^2-10x-15}{x-3}=x^2+5x+5\Rightarrow c=29$.\\
+\textbf{Differenzierbar} in $x_0$: linksseitige $=$ rechtsseitige Ableitung. $|x|$ in 0: $-1\ne1$ (Knick).\\
+differenzierbar $\Rightarrow$ stetig; stetig $\not\Rightarrow$ differenzierbar.\\
+\textbf{Stückweise mit Parametern}, pro Nahtstelle: (1) Werte gleich, (2) Ableitungen gleich.\\
+\Bsp{SEP HS24} $\sin x\,|\,ax^2+bx+c\,|\,5x-2$ bei $0$ und $1$: $c=0$, $b=\cos0=1$, $a+b+c=3$, $2a+b=5$ $\Rightarrow a=2,b=1,c=0$ (4. Gleichung = Kontrolle; sonst „nicht möglich“ begründen).
+
+% =====================================================================
+\section{Newton, Extremalprobleme (W13)}
+\fbx{x_{n+1}=x_n-\frac{f(x_n)}{f'(x_n)}}
+Gleichung $\to$ $h(x)=0$ (z.\,B. $\ln x=2-x\Rightarrow h=\ln x+x-2$). Formel + $f'$ hinschreiben (Punkte!), RAD, 5--6 Stellen.\\
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+HS22 & $x+x\cos x-1$, $x_0=0$: $x_1=\frac12$\\
+HS23 & $2e^{-0.5x^2}-1$, $x_0=1$: $x_1=2-\frac{\sqrt e}2\approx1.17564$\\
+HS24 & $\sin x-\cos x$, $x_0=\frac\pi6$: $x_1\approx0.79155$, Fehler zu $\frac\pi4$: $0.00615$\\
+HS25 & $\ln x+x-2$, $x_0=1$: $x_1=\frac32$, $x_2\approx1.55672$\\
+\bottomrule
+\end{tabularx}
+\textbf{Extremalproblem:} 1.~Skizze, Variablen; 2.~Zielfunktion; 3.~Nebenbedingung einsetzen (eine Variable); 4.~Definitionsbereich; 5.~$f'=0$; 6.~nur sinnvolle Lösungen; 7.~Max/Min ($f''$ oder VZW); 8.~Antwortsatz.\\
+\textbf{Kriterien:} $f'=0$ \& $f''<0$: Max; $f''>0$: Min. WP: $f''=0$ \& $f'''\ne0$. Sattel: WP mit $f'=0$.
+
+% =====================================================================
+\section{Semesterendprüfung: Muster (HS22--HS25)}
+\textbf{Aufbau:} 6 Aufgaben × 12 P, 90 min ($\approx$15 min/Aufgabe), 10 Seiten + Formelsammlung + einfacher TR. Lösungsweg nachvollziehbar! Teilaufgaben mit „Falls Sie … nicht lösen konnten“ $\to$ Ersatzwerte benutzen.
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}lL@{}}
+\toprule
+Polynome & Nullstelle raten/ablesen $\to$ Division $\to$ fast immer $(x-x_1)(x-x_2)^2$; Ansatz mit Nullstellen ($p=x^2(ax+b)$) + Bedingungen: Punkt $p(x_0)=y_0$, Extremum $p'=0$, WP $p''=0$, parallel $p'=m$; Graph $p$/$p'$/$p''$ zuordnen\\
+Ableitung & 2--3 Funktionen (Produkt + Kette), „vereinfachter Bruch“: Doppelbruch mit $\sqrt{\ }$ erweitern; $f''$; Newton 1--2 Schritte\\
+Grenzwerte & 2 Folgengrenzwerte (4 Tricks) + stetige Ergänzung \emph{oder} $\varepsilon$-$N$ \emph{oder} Parameter für Differenzierbarkeit\\
+Flächen & Schnittpunkte (mit y!), wer oben, zerlegen; Parameter: $A(a)=a\cdot A(1)$ bzw.\ $\propto a^{4}$, nach $a$ auflösen\\
+Folgen/Reihen & $d$, $q$ aus zwei Gliedern; Summen; Textaufgabe ($q=0.95$, Fläche $q^2$); Mittelglied: arithm.\ $b=\frac{a+c}2$\\
+Extremal & Zylinder/Kosten mit festem $V$ ($h=\frac V{\pi r^2}$), Figur unter Kurve, Parameter $a$ optimieren\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Schwierige Teilaufgaben, erklärt}
+\textbf{$\varepsilon$-$N$ (HS23):} $a_n=\frac{2^{n-1}-7}{2^n}=\frac12-\frac7{2^n}$, $|a-a_n|=\frac7{2^n}<0.01\iff2^n>700\iff n>\log_2700\approx9.45$. „$\forall n>N$“ $\Rightarrow N=9$.\\
+\textbf{Zwei Summen (HS23):} $\sum_{k=0}^{39}a_k=2180$, $\sum_{k=1}^{40}a_k=2300$: jeder Summand $+d$ $\Rightarrow40d=120$, $d=3$; $40a_0+780\cdot3=2180\Rightarrow a_0=-4$.\\
+\textbf{q aus zwei Gliedern (HS25):} $q^3=\frac{a_5}{a_2}=-\frac{\sqrt2}6$ $\Rightarrow q=-\sqrt[3]{\sqrt2/6}\approx-0.618$ (ungerade Wurzel: Vorzeichen bleibt!).\\
+\textbf{Zacken (HS22):} Längen $\times2$, Flächen $\times4$: $L=(\sqrt2+1)(2^{10}-1)$, $F=\frac12\cdot\frac{4^{10}-1}3$.\\
+\textbf{Fläche mit $a$ (HS24):} $-ax^2+3a=-2ax\iff a(x-3)(x+1)=0$, $A=a[-\frac{x^3}3+x^2+3x]_{-1}^3=\frac{32a}3=64\Rightarrow a=6$.\\
+\textbf{Polynom mit $a$ (HS25):} $(x^3-3ax^2+4a^3):(x+a)=(x-2a)^2$; $\int_{-a}^{2a}p=\frac{27a^4}4=108\Rightarrow a=2$.\\
+\textbf{Parameter optimieren (HS22):} $1-\frac x2=ax\Rightarrow x_S=\frac2{2a+1}$, $F=\frac{a x_S^2}2=\frac{2a}{(2a+1)^2}$, $F'=\frac{2-4a}{(2a+1)^3}=0\Rightarrow a=\frac12$.\\
+\textbf{Zylinder (HS24):} $S=2\pi r^2+\frac{2V}r$, $S'=4\pi r-\frac{2V}{r^2}=0\Rightarrow r=\sqrt[3]{\frac V{2\pi}}$, $h=2r$. \textbf{Reservoir (HS25, offen!):} $K=500\pi r^2+\frac{480000}r$, $r^3=\frac{480}\pi$, $r\approx5.35$\,m.\\
+\textbf{Dreieck unter $-\frac12x^4+2$ (HS23):} $A=\frac12a f(a)=-\frac{a^5}4+a$, $a=\sqrt[4]{0.8}\approx0.946$, $A\approx0.757$.
+
+% =====================================================================
+\section{Musteraufgaben}
+
+\subsection{A: Polynom vollständig untersuchen}
+\textbf{Aufgabe:} $p(x)=x^3-6x^2+11x-6$. Nullstellen, Symmetrie, Verhalten, Extrema, Wendepunkt, Skizze.\\
+\textbf{1.~Nullstelle raten:} Teiler von $-6$: $\pm1,\pm2,\pm3,\pm6$. $p(1)=1-6+11-6=0$.\\
+\textbf{2.~Division:} $(x^3-6x^2+11x-6):(x-1)=x^2-5x+6=(x-2)(x-3)$.\\
+$\Rightarrow p(x)=(x-1)(x-2)(x-3)$, drei einfache NS $1,2,3$ (Graph schneidet).\\
+\textbf{3.~Symmetrie:} gemischte Exponenten und $a_0\ne0$ $\Rightarrow$ keine.\\
+\textbf{4.~Verhalten:} Grad 3, $a_3=1>0$: links $-\infty$, rechts $+\infty$; $p(0)=-6$.\\
+\textbf{5.~Ableitungen:} $p'=3x^2-12x+11$, $p''=6x-12$.\\
+\textbf{6.~Extrema:} $p'=0\Rightarrow x=\frac{12\pm\sqrt{144-132}}{6}=2\pm\frac{\sqrt3}3\approx2\pm0.577$.\\
+$p''(1.42)<0$: Max $\approx(1.42,\,0.38)$; $p''(2.58)>0$: Min $\approx(2.58,\,-0.38)$.\\
+\textbf{7.~Wendepunkt:} $p''=0\Rightarrow x=2$, $p(2)=0$: WP $(2,0)$ mit Steigung $p'(2)=-1$.
+
+\subsection{D: Integral und Fläche}
+\textbf{Aufgabe:} Fläche zwischen $f(x)=x^2-2x$ und x-Achse auf $[0,3]$.\\
+NS: $x(x-2)=0\Rightarrow0,2$. $F(x)=\frac13x^3-x^2$.\\
+$\int_0^2f=F(2)-F(0)=\frac83-4=-\frac43$; $\int_2^3f=F(3)-F(2)=0+\frac43=\frac43$.\\
+$A=\frac43+\frac43=\frac83$. (Das Integral über $[0,3]$ wäre $0$!)
+
+\textbf{Aufgabe:} Fläche zwischen $f(x)=x^2$ und $g(x)=2x$.\\
+Schnitt: $x^2=2x\Rightarrow x=0,2$. Testpunkt $x=1$: $g=2>f=1$, also $g$ oben.\\
+$A=\int_0^2(2x-x^2)\,dx=[x^2-\frac13x^3]_0^2=4-\frac83=\frac43$.
+
+% =====================================================================
+\section{Typische Fehler und Prüfungstipps}
+\begin{itemize}
+\item Transformation: $f(x+2)$ schiebt nach \textbf{links}, $f(2x)$ \textbf{staucht}.
+\item Symmetrie: konstanter Term bei ungeraden Potenzen zerstört die Punktsymmetrie.
+\item Polynomdivision: Lücken mit $0$ füllen, beim Subtrahieren Klammern setzen, Probe machen.
+\item h-Methode: $h$ erst kürzen, dann Grenzwert; nie $\frac00$ stehen lassen.
+\item Ableitung von Konstanten $=0$; $(\frac1x)'\ne\ln x$.
+\item Integral: $+C$ beim unbestimmten Integral nicht vergessen; Probe durch Ableiten.
+\item $\int x^{-1}dx=\ln|x|$, nicht $\frac{x^0}{0}$.
+\item Fläche $\ne$ Integral: an Nullstellen aufteilen, Beträge.
+\item Fläche zwischen Kurven: zuerst Schnittpunkte, Testpunkt für „oben“.
+\item Summen: Anzahl Glieder $n-m+1$; Index ab 0 gibt $n+1$ Glieder.
+\item Indexverschiebung: Grenzen \textbf{und} Summand anpassen.
+\item Geometrische Reihe: $a_0$ = erstes Glied der Summe; nur für $|q|<1$ konvergent.
+\item $\varepsilon$-Beweis: echt kleiner ($<$), $N_0$ ganzzahlig.
+\item $a_k\to0$ reicht nicht für Konvergenz der Reihe.
+\item $(1+\frac1n)^n\to1$? Nein, $e$! ($1^\infty$ unbestimmt.)
+\item Kettenregel: innere Ableitung vergessen ($\sin(x^5)'=5x^4\cos x^5$).
+\item Quotientenregel: Reihenfolge im Zähler $u'v-uv'$; Nenner $v^2$.
+\item $\ln(a+b)\ne\ln a+\ln b$; $\ln x$ nur für $x>0$.
+\item Rationale Fkt.: Nullstellen erst nach dem Kürzen; hebbare Lücke ist kein Pol.
+\item Differenzierbar: \emph{auch} Stetigkeit prüfen; 4 Gleichungen, 3 Unbekannte $\to$ Kontrolle.
+\item Newton: Gleichung nicht auf 0 gebracht; TR in DEG statt RAD.
+\item Extremal: offenes Gefäss hat nur \emph{einen} Boden; nur positive Lösung; Maximalwert auch angeben.
+\item Folgen: Start bei $a_0$ oder $a_1$? Anzahl Glieder zählen!
+\end{itemize}
+
+\subsection{Nützliche Formeln}
+\begin{itemize}
+\item Binomisch: $(a\pm b)^2=a^2\pm2ab+b^2$, $(a+b)(a-b)=a^2-b^2$, $(a+b)^3=a^3+3a^2b+3ab^2+b^3$.
+\end{itemize}
+
+\end{multicols*}
+\end{document}

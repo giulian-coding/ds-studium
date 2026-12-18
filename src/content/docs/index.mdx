@@ -1,0 +1,25 @@
+---
+title: Data Science Studium
+description: Lernstoff pro Semester – interaktiv, mit Beispielaufgaben.
+template: splash
+hero:
+  tagline: Mein Lernstoff pro Semester – mit interaktiven Grafiken, Beispielen und Aufgaben mit Lösungen.
+  actions:
+    - text: Analysis 1
+      link: /semester-1/analysis-1/
+      icon: right-arrow
+    - text: Explorative Datenanalyse
+      link: /semester-1/expd/
+      icon: right-arrow
+      variant: minimal
+---
+
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Semester 1
+
+<CardGrid>
+	<LinkCard title="Analysis 1" description="Polynome, Ableitungen, Integrale, Folgen, Grenzwerte, Stetigkeit, Extremalprobleme + Prüfungsvorbereitung" href="/semester-1/analysis-1/" />
+	<LinkCard title="Lineare Algebra 1" description="Vektoren, Matrizen, LGS, Determinanten, Geraden und Ebenen" href="/semester-1/lineare-algebra-1/" />
+	<LinkCard title="Explorative Datenanalyse" description="Datentypen, Kennzahlen, Grafiken, Korrelation, Transformationen, PCA – mit R" href="/semester-1/expd/" />
+</CardGrid>

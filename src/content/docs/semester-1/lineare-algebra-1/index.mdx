@@ -1,0 +1,49 @@
+---
+title: Lineare Algebra 1
+description: Übersicht über das Modul Lineare Algebra 1 – Vektoren, Matrizen, lineare Gleichungssysteme, Determinanten und analytische Geometrie.
+sidebar:
+  order: 0
+  label: Übersicht
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Lineare Algebra 1, HS 2026, Dozentin C. Landry (ZHAW). Das Modul baut von **geometrischen Vektoren** über **Matrizen** und **lineare Gleichungssysteme** zu **Determinanten** auf und wendet am Schluss alles in der **analytischen Geometrie** (Geraden, Ebenen, Abstände) an.
+
+## Kapitel
+
+<CardGrid>
+	<LinkCard title="K1.1 · Vektoren" description="Begriffe, Operationen, Linearkombination, Komponenten, Betrag, Einheitsvektor" href="/semester-1/lineare-algebra-1/k1-1-vektoren/" />
+	<LinkCard title="K1.2 · Skalar-, Vektor-, Spatprodukt" description="Winkel, Orthogonalität, Projektion, Flächen, Volumen, n-dim. Vektoren, lineare Unabhängigkeit" href="/semester-1/lineare-algebra-1/k1-2-produkte-unabhaengigkeit/" />
+	<LinkCard title="K2 · Matrizen" description="Spezielle Matrizen, Rechenregeln, Matrizenprodukt (Falk), Inverse, Transponierte, orthogonale Matrizen" href="/semester-1/lineare-algebra-1/k2-matrizen/" />
+	<LinkCard title="K3.1 · LGS und Gauss" description="Erweiterte Koeffizientenmatrix, Zeilenumformungen, Zeilenstufenform, Gauss- und Gauss-Jordan-Verfahren" href="/semester-1/lineare-algebra-1/k3-1-lgs-gauss/" />
+	<LinkCard title="K3.2 · Rang, Inverse, Cramer" description="Rang, Lösbarkeit, Parameterdiskussion, Inverse berechnen, lineare Unabhängigkeit, 2×2-Cramer" href="/semester-1/lineare-algebra-1/k3-2-rang-inverse-cramer/" />
+	<LinkCard title="K4 · Determinanten" description="Eigenschaften 1–8, Sarrus, Laplace-Entwicklung, Äquivalenzsatz, Cramersche Regel" href="/semester-1/lineare-algebra-1/k4-determinanten/" />
+	<LinkCard title="K5.1 · Geraden" description="Parameter-, Normalen-, Koordinatenform, Lage von Geraden in Ebene und Raum, Schnittwinkel, Spurpunkte" href="/semester-1/lineare-algebra-1/k5-1-geraden/" />
+	<LinkCard title="K5.2 · Ebenen und Abstände" description="Ebenengleichungen, Lage von Ebenen, Abstände Punkt–Gerade, Punkt–Ebene, windschiefe Geraden" href="/semester-1/lineare-algebra-1/k5-2-ebenen-abstaende/" />
+	<LinkCard title="📄 Cheat Sheet (8 Seiten, PDF)" description="Zusammenfassung zum Ausdrucken für die Prüfung" href="/semester-1/lineare-algebra-1/cheat-sheet/" />
+</CardGrid>
+
+## Der rote Faden
+
+| Frage | Werkzeug | Kapitel |
+| --- | --- | --- |
+| Winkel, Orthogonalität, Projektion | Skalarprodukt $\vec a\cdot\vec b$ | 1.2 |
+| Normalenvektor, Fläche | Vektorprodukt $\vec a\times\vec b$ | 1.2 |
+| Volumen, komplanar? | Spatprodukt $[\vec a\,\vec b\,\vec c] = \det(\vec a, \vec b, \vec c)$ | 1.2, 4 |
+| Lösen von $A\vec x = \vec b$ | Gauss, Rang, Inverse, Cramer | 3, 4 |
+| linear unabhängig? invertierbar? eindeutig lösbar? | $\det(A) \ne 0 \iff \operatorname{rang}(A) = n$ | 3, 4 |
+| Lage, Schnitt, Abstand von Geraden/Ebenen | LGS + Skalar-/Vektorprodukt | 5 |
+
+## Lernstand
+
+| Kapitel | Thema | Zusammenfassung | Aufgaben gelöst |
+| --- | --- | :-: | :-: |
+| 1.1 | Vektoren | ✅ | ☐ |
+| 1.2 | Produkte, lineare Unabhängigkeit | ✅ | ☐ |
+| 2 | Matrizen | ✅ | ☐ |
+| 3.1 | LGS, Gauss | ✅ | ☐ |
+| 3.2 | Rang, Inverse, Cramer | ✅ | ☐ |
+| 4 | Determinanten | ✅ | ☐ |
+| 5.1 | Geraden | ✅ | ☐ |
+| 5.2 | Ebenen, Abstände | ✅ | ☐ |

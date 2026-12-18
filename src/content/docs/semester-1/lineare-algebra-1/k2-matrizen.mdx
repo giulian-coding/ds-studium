@@ -1,0 +1,178 @@
+---
+title: 'Kapitel 2: Matrizen'
+description: Matrizen, spezielle Matrizen (Null-, Diagonal-, Einheits-, symmetrische Matrix), Addition, Skalarmultiplikation, Matrizenprodukt mit Falk-Schema, Potenzen, Inverse, Transponierte, orthogonale Matrizen.
+sidebar:
+  order: 3
+  label: 'K2 · Matrizen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Eine Matrix ist eine rechteckige Zahlentabelle. Mit ihr schreibt man lineare Gleichungssysteme kompakt als $A\vec x = \vec b$ und beschreibt lineare Prozesse (Kosten, Bevölkerungsentwicklung, Drehungen).
+:::
+
+## 1. Definitionen
+
+<Box typ="definition" titel="Matrix">
+
+Eine $m\times n$-Matrix hat $m$ **Zeilen** und $n$ **Spalten**, das Element $a_{ij}$ steht in Zeile $i$, Spalte $j$ („**Z**eile vor **S**palte“).
+
+$$
+A = (a_{ij}) = \begin{pmatrix} a_{11} & \cdots & a_{1n}\\ \vdots & & \vdots\\ a_{m1} & \cdots & a_{mn}\end{pmatrix} \in \mathbb{R}^{m\times n}
+$$
+
+</Box>
+
+| Typ | Eigenschaft |
+| --- | --- |
+| Spaltenvektor / Zeilenvektor | $n\times1$ / $1\times n$-Matrix |
+| Nullmatrix $0$ | alle Elemente 0 |
+| quadratisch | $m = n$; Hauptdiagonale $a_{11}, \dots, a_{nn}$ |
+| Diagonalmatrix | quadratisch, ausserhalb der Diagonale 0 |
+| **Einheitsmatrix** $I_n$ | Diagonalmatrix mit Einsen |
+| obere/untere Dreiecksmatrix | unterhalb/oberhalb der Diagonale 0 |
+| **symmetrisch** | $a_{ij} = a_{ji}$, also $A^T = A$ (spiegelsymmetrisch zur Diagonale) |
+
+## 2. Addition und Skalarmultiplikation
+
+Nur für **gleich grosse** Matrizen: elementweise. $\lambda A$: jedes Element mal $\lambda$. Es gelten die vertrauten Regeln (kommutativ, assoziativ, distributiv).
+
+## 3. Matrizenprodukt
+
+<Box typ="definition" titel="Matrizenprodukt">
+
+$A$ ($m\times n$) mal $B$ ($n\times p$) ergibt $C = AB$ ($m\times p$) mit
+
+$$
+c_{ij} = \sum_{k=1}^n a_{ik}b_{kj} = \text{(Zeile } i \text{ von } A) \cdot \text{(Spalte } j \text{ von } B)
+$$
+
+**Bedingung:** Spaltenzahl von $A$ = Zeilenzahl von $B$: $(m\times\underline{n})\cdot(\underline{n}\times p) = m\times p$.
+
+</Box>
+
+**Falk-Schema:** $B$ oben rechts, $A$ unten links hinschreiben. Jedes $c_{ij}$ steht im Kreuzungspunkt von Zeile $i$ (von $A$) und Spalte $j$ (von $B$).
+
+<Box typ="satz" titel="Rechenregeln">
+
+- **Nicht kommutativ:** im Allgemeinen $AB \ne BA$ (oft ist $BA$ gar nicht definiert). Diagonalmatrizen kommutieren.
+- assoziativ: $(AB)C = A(BC)$; distributiv; $\lambda(AB) = (\lambda A)B = A(\lambda B)$
+- $AI_n = I_mA = A$
+- Potenz: $A^k = A\cdot A\cdots A$ (nur für quadratische $A$)
+
+</Box>
+
+<Box typ="beispiel" titel="AB ≠ BA">
+
+$A = \begin{pmatrix}1&-2\\-1&3\end{pmatrix}$, $B = \begin{pmatrix}1&-3\\1&2\end{pmatrix}$: $AB = \begin{pmatrix}-1&-7\\2&9\end{pmatrix}$, aber $BA = \begin{pmatrix}4&-11\\-1&4\end{pmatrix}$.
+
+</Box>
+
+<Box typ="beispiel" titel="Bevölkerungsentwicklung (Potenz)">
+
+Jährlich ziehen 15 % aus der Stadt in die Vororte und 3 % zurück: $A = \begin{pmatrix}0.85 & 0.03\\0.15 & 0.97\end{pmatrix}$, heute $\vec v_0 = \begin{pmatrix}500\,000\\700\,000\end{pmatrix}$.
+
+Nach 1 Jahr: $A\vec v_0 = \begin{pmatrix}446\,000\\754\,000\end{pmatrix}$, nach 2 Jahren $A^2\vec v_0 = \begin{pmatrix}401\,720\\798\,280\end{pmatrix}$, allgemein $\vec v_k = A^k\vec v_0$.
+
+</Box>
+
+## 4. Inverse Matrix
+
+<Box typ="definition" titel="Inverse">
+
+Eine quadratische Matrix $A$ heisst **invertierbar** (regulär), wenn es $A^{-1}$ gibt mit $AA^{-1} = A^{-1}A = I_n$. Nicht jede Matrix hat eine Inverse (z. B. mit einer Nullzeile). Dann heisst sie **singulär**.
+
+</Box>
+
+<Box typ="satz" titel="Regeln">
+
+$$
+(A^{-1})^{-1} = A, \qquad (AB)^{-1} = B^{-1}A^{-1}\ \ \text{(Reihenfolge dreht!)}, \qquad (\lambda A)^{-1} = \tfrac1\lambda A^{-1}
+$$
+
+**2×2:** $A = \begin{pmatrix}a&b\\c&d\end{pmatrix}$ ist invertierbar $\iff ad - bc \ne 0$, und dann $A^{-1} = \dfrac{1}{ad - bc}\begin{pmatrix}d & -b\\-c & a\end{pmatrix}$ („Diagonale tauschen, Nebendiagonale Vorzeichen wechseln, durch det“).
+
+Grössere Matrizen: Gauss-Jordan auf $(A \mid I)$, siehe [Kapitel 3.2](/semester-1/lineare-algebra-1/k3-2-rang-inverse-cramer/).
+
+</Box>
+
+**Anwendung:** $A\vec x = \vec b$ mit invertierbarem $A$ ⇒ $\vec x = A^{-1}\vec b$. Achtung: Man multipliziert immer von **links**!
+
+## 5. Transponierte
+
+<Box typ="definition" titel="Transponierte">
+
+$A^T$ entsteht durch Vertauschen von Zeilen und Spalten: $[A^T]_{ij} = a_{ji}$. Aus einer $m\times n$- wird eine $n\times m$-Matrix.
+
+</Box>
+
+<Box typ="satz" titel="Regeln">
+
+$(A^T)^T = A$, $(A + B)^T = A^T + B^T$, $(\lambda A)^T = \lambda A^T$, $(AB)^T = B^TA^T$ (Reihenfolge dreht!), $(A^T)^{-1} = (A^{-1})^T$.
+
+$\vec a\cdot\vec b = \vec a^T\vec b$. $A^TA$ und $AA^T$ sind **immer symmetrisch**.
+
+</Box>
+
+<Box typ="definition" titel="Orthogonale Matrix">
+
+$A$ heisst **orthogonal**, falls $A^TA = AA^T = I_n$, also $A^{-1} = A^T$. Die Spalten sind dann paarweise orthogonale Einheitsvektoren. Beispiel (Drehung um 45°): $A = \frac{\sqrt2}{2}\begin{pmatrix}1&-1\\1&1\end{pmatrix}$.
+
+</Box>
+
+## Aufgaben
+
+<Aufgabe nr="2.1" titel="Formate" level="leicht">
+
+$A$ ist $2\times3$, $B$ ist $3\times4$, $C$ ist $4\times2$. Welche Produkte existieren und welches Format haben sie: $AB$, $BA$, $ABC$, $CA$, $A^TA$?
+
+<Fragment slot="loesung">
+
+$AB$: $2\times4$. $BA$: nicht definiert ($4 \ne 2$). $ABC$: $2\times2$. $CA$: $4\times3$. $A^TA$: $(3\times2)(2\times3) = 3\times3$, symmetrisch.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="2.2" titel="Inverse 2×2" level="leicht">
+
+Bestimme die Inverse von $A = \begin{pmatrix}4&7\\2&6\end{pmatrix}$.
+
+<Check client:load frage="\text{Einträge von } A^{-1} =" loesung={[0.6, -0.7, -0.2, 0.4]} />
+
+<Fragment slot="loesung">
+
+$\det A = 24 - 14 = 10$. $A^{-1} = \frac{1}{10}\begin{pmatrix}6&-7\\-2&4\end{pmatrix} = \begin{pmatrix}0.6&-0.7\\-0.2&0.4\end{pmatrix}$. Probe: $AA^{-1} = I$ ✓.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="2.3" titel="Potenz erkennen" level="mittel">
+
+Berechne $A^2$, $A^3$ für $A = \begin{pmatrix}1&1\\0&1\end{pmatrix}$ und vermute $A^n$.
+
+<Fragment slot="loesung">
+
+$A^2 = \begin{pmatrix}1&2\\0&1\end{pmatrix}$, $A^3 = \begin{pmatrix}1&3\\0&1\end{pmatrix}$, also $A^n = \begin{pmatrix}1&n\\0&1\end{pmatrix}$ (Beweis per Induktion: $A^{n+1} = A^nA$).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="2.4" titel="Matrixgleichung" level="mittel">
+
+Löse $AX + B = C$ nach $X$ auf ($A$ invertierbar). Warum ist $X = (C - B)A^{-1}$ falsch?
+
+<Fragment slot="loesung">
+
+$AX = C - B$ ⇒ von **links** mit $A^{-1}$: $X = A^{-1}(C - B)$. $(C - B)A^{-1}$ ist falsch, weil das Matrizenprodukt nicht kommutativ ist.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- $c_{ij}$ = Zeile $i$ · Spalte $j$; $(m\times n)(n\times p) = m\times p$; $AB \ne BA$.
+- $A^{-1}$: $AA^{-1} = I$; 2×2: $\frac{1}{ad - bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$; $(AB)^{-1} = B^{-1}A^{-1}$.
+- $(AB)^T = B^TA^T$; symmetrisch: $A^T = A$; orthogonal: $A^{-1} = A^T$.

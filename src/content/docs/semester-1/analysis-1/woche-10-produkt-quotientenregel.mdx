@@ -1,0 +1,195 @@
+---
+title: 'Woche 10: Arkusfunktionen, Produkt- und Quotientenregel'
+description: Zyklometrische Funktionen (arcsin, arccos, arctan) und ihre Ableitungen, Produkt- und Quotientenregel, Ableitung von tan, Hyperbel- und Areafunktionen, vollständige Ableitungstabelle.
+sidebar:
+  order: 10
+  label: 'W10 · Produkt- & Quotientenregel'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Damit ist die Liste der Ableitungsregeln komplett: **Produkt- und Quotientenregel**, dazu die Ableitungen der Arkusfunktionen (Umkehrfunktionen von sin, cos, tan) und als Zugabe die Hyperbelfunktionen.
+:::
+
+## 1. Arkusfunktionen
+
+| Funktion | Einschränkung (bijektiv) | Umkehrfunktion |
+| --- | --- | --- |
+| $\cos: [0, \pi] \to [-1, 1]$ | | $\arccos: [-1, 1] \to [0, \pi]$ |
+| $\sin: [-\frac\pi2, \frac\pi2] \to [-1, 1]$ | | $\arcsin: [-1, 1] \to [-\frac\pi2, \frac\pi2]$ |
+| $\tan: ]-\frac\pi2, \frac\pi2[ \to \mathbb{R}$ | | $\arctan: \mathbb{R} \to\, ]-\frac\pi2, \frac\pi2[$ |
+
+<Box typ="beispiel" titel="arccos ableiten (Inversenregel)">
+
+$$
+\arccos'(y) = \frac{1}{\cos'(x)} = -\frac{1}{\sin x} = -\frac{1}{\sqrt{1 - \cos^2 x}} = -\frac{1}{\sqrt{1-y^2}}
+$$
+
+Dabei ist $\sin x \ge 0$ auf $[0, \pi]$, deshalb die positive Wurzel.
+
+</Box>
+
+## 2. Produktregel
+
+<Box typ="satz" titel="Produktregel (Leibniz)">
+
+$$
+(u\cdot v)' = u'\cdot v + u\cdot v'
+$$
+
+</Box>
+
+**Beweis:** Im Zähler $u(x)v(x+h)$ abziehen und wieder addieren, dann aufteilen:
+
+$$
+\frac{u(x+h)v(x+h) - u(x)v(x)}{h} = \underbrace{\frac{u(x+h) - u(x)}{h}}_{\to u'}v(x+h) + u(x)\underbrace{\frac{v(x+h) - v(x)}{h}}_{\to v'}
+$$
+
+<Box typ="beispiel" titel="Produktregel">
+
+- $(x^2e^{-x})' = 2x\,e^{-x} + x^2\cdot(-e^{-x}) = (2x - x^2)\,e^{-x}$
+- $(x^2\sin x)' = 2x\sin x + x^2\cos x$
+- $(\sin x\cos x)' = \cos^2 x - \sin^2 x = \cos(2x)$
+
+</Box>
+
+## 3. Quotientenregel
+
+<Box typ="satz" titel="Quotientenregel">
+
+$$
+\left(\frac uv\right)' = \frac{u'\cdot v - u\cdot v'}{v^2}
+$$
+
+**Merkspruch:** „NAZ minus ZAN durch N²“ (Nenner·Ableitung Zähler minus Zähler·Ableitung Nenner).
+
+</Box>
+
+**Beweis:** $\frac uv = u\cdot\frac1v$ mit Produktregel und $\left(\frac1v\right)' = -\frac{v'}{v^2}$ (Kettenregel).
+
+<Box typ="beispiel" titel="Rationale Funktion">
+
+$$
+r(x) = \frac{4x^2+1}{x^3-x}:\quad r'(x) = \frac{8x(x^3-x) - (4x^2+1)(3x^2-1)}{(x^3-x)^2} = \frac{-4x^4 - 7x^2 + 1}{(x^3-x)^2}
+$$
+
+</Box>
+
+<Box typ="beispiel" titel="Tangens und Arcustangens">
+
+$$
+\tan'(x) = \frac{\cos x\cos x - \sin x(-\sin x)}{\cos^2 x} = \frac{1}{\cos^2 x} = 1 + \tan^2 x
+$$
+
+$$
+\arctan'(y) = \frac{1}{\tan'(x)} = \frac{1}{1 + \tan^2 x} = \frac{1}{1 + y^2}
+$$
+
+</Box>
+
+:::tip[Quotientenregel vermeiden]
+Ist der Zähler oder der Nenner konstant, geht es mit der Potenz schneller: $\frac{3}{x^2+1} = 3(x^2+1)^{-1} \Rightarrow -\frac{6x}{(x^2+1)^2}$. Und $\frac{\ln x}{x^2} = \ln x\cdot x^{-2}$ geht auch mit der Produktregel.
+:::
+
+## 4. Alle Ableitungsregeln
+
+| Regel | Formel |
+| --- | --- |
+| Linearität | $(\alpha f + \beta g)' = \alpha f' + \beta g'$ |
+| Produkt | $(uv)' = u'v + uv'$ |
+| Quotient | $\left(\frac uv\right)' = \frac{u'v - uv'}{v^2}$ |
+| Kette | $(g(f(x)))' = g'(f(x))\,f'(x)$ |
+| Inverse | $(f^{-1})'(y) = \frac{1}{f'(f^{-1}(y))}$ |
+
+## 5. Ableitungstabelle
+
+| $f(x)$ | $f'(x)$ | | $f(x)$ | $f'(x)$ |
+| --- | --- | --- | --- | --- |
+| $x^\alpha$ | $\alpha x^{\alpha-1}$ | | $\tan x$ | $\frac{1}{\cos^2 x} = 1 + \tan^2 x$ |
+| $e^x$ | $e^x$ | | $\arcsin x$ | $\frac{1}{\sqrt{1-x^2}}$ |
+| $a^x$ | $\ln(a)\,a^x$ | | $\arccos x$ | $-\frac{1}{\sqrt{1-x^2}}$ |
+| $\ln x$ | $\frac1x$ | | $\arctan x$ | $\frac{1}{1+x^2}$ |
+| $\sin x$ | $\cos x$ | | $\sinh x$ | $\cosh x$ |
+| $\cos x$ | $-\sin x$ | | $\cosh x$ | $\sinh x$ |
+
+## 6. Zugabe: Hyperbel- und Areafunktionen
+
+$$
+\sinh x = \frac{e^x - e^{-x}}{2},\quad \cosh x = \frac{e^x + e^{-x}}{2},\quad \tanh x = \frac{\sinh x}{\cosh x},\quad \cosh^2 x - \sinh^2 x = 1
+$$
+
+$\tanh' = 1 - \tanh^2 = \frac{1}{\cosh^2}$, $\lim_{x\to\pm\infty}\tanh x = \pm 1$. Umkehrfunktionen (Areafunktionen):
+
+$$
+\operatorname{arsinh}'(x) = \frac{1}{\sqrt{x^2+1}},\quad \operatorname{arcosh}'(x) = \frac{1}{\sqrt{x^2-1}}\ (x > 1),\quad \operatorname{artanh}'(x) = \frac{1}{1-x^2}\ (|x| < 1)
+$$
+
+:::note[Prüfungsbezug]
+SEP HS24 verlangte die Ableitung von $\ln\left(x + \sqrt{1+x^2}\right)$. Das Ergebnis ist $\frac{1}{\sqrt{1+x^2}}$, denn diese Funktion **ist** $\operatorname{arsinh}(x)$.
+:::
+
+## Aufgaben (Prüfungsniveau)
+
+<Aufgabe nr="10.1" titel="SEP HS23: drei Ableitungen" level="mittel">
+
+1. $f(x) = \frac{\ln x}{\cos x}$
+2. $f(x) = e^{-5x}\tan x$
+3. $f(x) = \sin(x^5) + 2x^{3/2}$
+
+<Fragment slot="loesung">
+
+1. Quotient: $f' = \frac{\frac1x\cos x + \ln x\sin x}{\cos^2 x} = \frac{\cos x + x\ln x\sin x}{x\cos^2 x}$.
+2. Produkt + Kette: $f' = -5e^{-5x}\tan x + e^{-5x}(1 + \tan^2 x)$.
+3. Kette + Potenz: $f' = 5x^4\cos(x^5) + 3x^{1/2}$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="10.2" titel="SEP HS24: vereinfachter Bruch" level="schwer">
+
+Schreibe die Ableitung von $f(x) = \frac{1+2x}{\sqrt{1+x^2}}$ als vereinfachten Bruch.
+
+<Fragment slot="hinweis">
+
+Quotientenregel, dann Zähler und Nenner mit $\sqrt{1+x^2}$ erweitern, damit der Doppelbruch verschwindet.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$$
+f'(x) = \frac{2\sqrt{1+x^2} - (1+2x)\frac{x}{\sqrt{1+x^2}}}{1+x^2} = \frac{2(1+x^2) - x - 2x^2}{(1+x^2)^{3/2}} = \frac{2 - x}{(1+x^2)^{3/2}}
+$$
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="10.3" titel="Zückerchen: x^x" level="schwer">
+
+Leite $f(x) = x^x$ ($x > 0$) ab und bestimme das Extremum.
+
+<Check client:load frage="x_{\min} =" loesung={[0.3678794]} toleranz={0.0001} />
+
+<Fragment slot="hinweis">
+
+Weder Potenz- noch Exponentialregel passt, weil die Variable in Basis **und** Exponent steht. Schreibe $x^x = e^{x\ln x}$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$f(x) = e^{x\ln x}$ ⇒ $f'(x) = e^{x\ln x}\cdot(\ln x + 1) = x^x(\ln x + 1)$.
+
+$f' = 0 \iff \ln x = -1 \iff x = \frac1e \approx 0.368$. Für $x < \frac1e$ ist $f' < 0$, danach $> 0$, also ein **Minimum** mit $f\left(\frac1e\right) = e^{-1/e} \approx 0.692$.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Produkt:** $u'v + uv'$. **Quotient:** $\frac{u'v - uv'}{v^2}$.
+- $\tan' = \frac1{\cos^2} = 1 + \tan^2$, $\arctan' = \frac{1}{1+x^2}$, $\arcsin' = \frac{1}{\sqrt{1-x^2}}$, $\arccos' = -\frac{1}{\sqrt{1-x^2}}$.
+- Variable in Basis und Exponent: $f^g = e^{g\ln f}$.

@@ -1,0 +1,152 @@
+---
+title: 'Kapitel 3.1: Lineare Gleichungssysteme und Gauss'
+description: Lineare Gleichungssysteme, Lösungsmenge, homogen/inhomogen, erweiterte Koeffizientenmatrix, elementare Zeilenumformungen, (reduzierte) Zeilenstufenform, Gauss- und Gauss-Jordan-Verfahren, Lösungen in Parameterform.
+sidebar:
+  order: 4
+  label: 'K3.1 · LGS & Gauss'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Gauss from '@components/interactive/Gauss.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Ein lineares Gleichungssystem (LGS) hat **genau eine**, **keine** oder **unendlich viele** Lösungen. Das Gauss-Verfahren findet systematisch heraus, welcher Fall vorliegt, und liefert die Lösungen.
+:::
+
+## 1. Begriffe
+
+<Box typ="definition" titel="Lineares Gleichungssystem">
+
+$m$ Gleichungen mit $n$ Unbekannten:
+
+$$
+\begin{aligned} a_{11}x_1 + \dots + a_{1n}x_n &= b_1\\ &\ \vdots\\ a_{m1}x_1 + \dots + a_{mn}x_n &= b_m\end{aligned} \qquad\iff\qquad A\vec x = \vec b
+$$
+
+- **homogen**, falls $\vec b = \vec 0$. Hat immer die **triviale Lösung** $\vec x = \vec 0$.
+- **inhomogen**, falls $\vec b \ne \vec 0$.
+- **lösbar**, wenn mindestens eine Lösung existiert, sonst **unlösbar**.
+- **äquivalent** heissen zwei LGS mit derselben Lösungsmenge.
+
+</Box>
+
+**Erweiterte Koeffizientenmatrix:** $(A \mid \vec b)$, also Koeffizienten links und rechte Seite rechts vom Strich.
+
+## 2. Elementare Zeilenumformungen
+
+Diese drei Umformungen ändern die Lösungsmenge **nicht**:
+
+1. Zwei Zeilen **vertauschen**: $Z_i \leftrightarrow Z_j$
+2. Eine Zeile mit einer Zahl $\lambda \ne 0$ **multiplizieren**: $Z_i \leftarrow \lambda Z_i$
+3. Ein Vielfaches einer Zeile zu einer **anderen addieren**: $Z_i \leftarrow Z_i + \lambda Z_j$
+
+## 3. Zeilenstufenform
+
+<Box typ="definition" titel="Zeilenstufenform (ZSF)">
+
+- Nullzeilen stehen ganz unten.
+- Das erste Element $\ne 0$ jeder Zeile (**Pivot**, führendes Element) steht weiter rechts als das der Zeile darüber, es entsteht eine „Treppe“.
+
+**Reduzierte ZSF** zusätzlich: Alle Pivots sind **1**, und über und unter jedem Pivot stehen nur **Nullen**.
+
+</Box>
+
+Variablen mit Pivot heissen **führende**, die übrigen **freie Variablen** (Parameter).
+
+## 4. Gauss- und Gauss-Jordan-Verfahren
+
+<Box typ="satz" titel="Gauss-Verfahren">
+
+1. Erweiterte Koeffizientenmatrix aufstellen.
+2. Spalte für Spalte: Pivot wählen (nötigenfalls Zeilen tauschen), darunter Nullen erzeugen ⇒ **ZSF**.
+3. Lösbarkeit ablesen (Zeile $0 \cdots 0 \mid c \ne 0$ ⇒ keine Lösung).
+4. **Rückwärts einsetzen**: von der letzten Gleichung nach oben.
+
+**Gauss-Jordan:** zusätzlich Pivots auf 1 normieren und **auch oberhalb** Nullen erzeugen ⇒ reduzierte ZSF. Die Lösung lässt sich direkt ablesen.
+
+</Box>
+
+<Box typ="beispiel" titel="Eindeutige Lösung">
+
+$$
+\left(\begin{array}{ccc|c} 1&1&1&6\\ 2&-1&1&3\\ 1&2&-1&2\end{array}\right) \xrightarrow[Z_3 - Z_1]{Z_2 - 2Z_1} \left(\begin{array}{ccc|c} 1&1&1&6\\ 0&-3&-1&-9\\ 0&1&-2&-4\end{array}\right) \xrightarrow{3Z_3 + Z_2} \left(\begin{array}{ccc|c} 1&1&1&6\\ 0&-3&-1&-9\\ 0&0&-7&-21\end{array}\right)
+$$
+
+Rückwärts: $z = 3$, $-3y - 3 = -9 \Rightarrow y = 2$, $x + 2 + 3 = 6 \Rightarrow x = 1$.
+
+</Box>
+
+<Box typ="beispiel" titel="Unendlich viele Lösungen (Parameterform)">
+
+$$
+\left(\begin{array}{ccc|c} 1&2&-1&1\\ 2&4&1&5\\ 3&6&0&6\end{array}\right) \to \left(\begin{array}{ccc|c} 1&2&0&2\\ 0&0&1&1\\ 0&0&0&0\end{array}\right)
+$$
+
+Führend: $x$, $z$. Frei: $y = t$. Lösung: $x = 2 - 2t$, $y = t$, $z = 1$, also $\vec x = \begin{pmatrix}2\\0\\1\end{pmatrix} + t\begin{pmatrix}-2\\1\\0\end{pmatrix}$, $t \in \mathbb{R}$ (eine Gerade!).
+
+</Box>
+
+<Box typ="beispiel" titel="Keine Lösung">
+
+Endet die ZSF mit einer Zeile $\left(0\ 0\ 0 \mid 1\right)$, steht dort $0 = 1$, ein **Widerspruch**: Das LGS ist unlösbar.
+
+</Box>
+
+## Gauss-Rechner
+
+Gib dein eigenes LGS ein und klicke Schritt für Schritt durch (exakte Brüche):
+
+<Gauss client:only="react" />
+
+:::tip[Rechentricks]
+- Als Pivot möglichst eine **1** nehmen (Zeile tauschen), dann entstehen keine Brüche.
+- Brüche vermeiden mit $Z_i \leftarrow aZ_i - bZ_j$ statt $Z_i - \frac baZ_j$.
+- Eine Zeile mit gemeinsamem Faktor sofort kürzen.
+- **Probe** durch Einsetzen in die ursprünglichen Gleichungen.
+:::
+
+## Aufgaben
+
+<Aufgabe nr="3.1" titel="Gauss von Hand" level="mittel">
+
+Löse $x + y + z = 6$, $x + 2y + 3z = 14$, $2x + y - z = 1$.
+
+<Check client:load frage="(x, y, z) =" loesung={[1, 2, 3]} />
+
+<Fragment slot="loesung">
+
+$Z_2 - Z_1$: $(0\ 1\ 2 \mid 8)$. $Z_3 - 2Z_1$: $(0\ {-1}\ {-3} \mid {-11})$. $Z_3 + Z_2$: $(0\ 0\ {-1} \mid {-3})$ ⇒ $z = 3$, $y = 8 - 6 = 2$, $x = 6 - 2 - 3 = 1$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.2" titel="Freie Variable" level="mittel">
+
+Löse $x - y + 2z = 1$, $2x - 2y + 5z = 4$ und gib die Lösung in Parameterform an.
+
+<Fragment slot="loesung">
+
+$Z_2 - 2Z_1$: $(0\ 0\ 1 \mid 2)$ ⇒ $z = 2$. Frei: $y = t$. $x = 1 + t - 4 = t - 3$. $\vec x = \begin{pmatrix}-3\\0\\2\end{pmatrix} + t\begin{pmatrix}1\\1\\0\end{pmatrix}$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.3" titel="Homogenes System" level="leicht">
+
+Hat ein homogenes LGS mit 3 Gleichungen und 4 Unbekannten nichttriviale Lösungen?
+
+<Fragment slot="loesung">
+
+Ja, immer: Der Rang ist höchstens 3 < 4, also gibt es mindestens eine freie Variable und damit unendlich viele Lösungen.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- $A\vec x = \vec b$, erweiterte Matrix $(A \mid \vec b)$; homogen ⇒ triviale Lösung existiert.
+- Zeilenumformungen: tauschen, mit $\lambda \ne 0$ multiplizieren, Vielfaches addieren.
+- Gauss → ZSF → rückwärts einsetzen. Gauss-Jordan → reduzierte ZSF → ablesen.
+- $0 = c \ne 0$ ⇒ keine Lösung; freie Variablen ⇒ unendlich viele Lösungen (Parameterform).

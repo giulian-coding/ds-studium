@@ -1,0 +1,158 @@
+---
+title: 'R 6: Listen, aggregate, apply, reshape, merge (Praktikum 8)'
+description: Datenstrukturen und Datenmanipulation in R – Listen, aggregate, apply/lapply/sapply/mapply/tapply, wide → long mit reshape und pivot_longer, Joins mit merge.
+sidebar:
+  order: 6
+  label: '6 · Listen, apply, merge'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+Praktikum 8: Werkzeuge, um Daten in R **zusammenzufassen**, **umzuformen** und **zu verbinden**. Laut Probeprüfung sind die Praktikumsaufgaben prüfungsrelevant. Eine typische R-Aufgabe verlangt genau diese Befehle (Strings bereinigen, Typ umwandeln, `merge`, eigene Funktion).
+:::
+
+## 1. Listen
+
+Komponenten einer Liste können **beliebige Objekte** sein (Vektoren, Matrizen, Data Frames, wieder Listen).
+
+```r
+L <- list(A = c("A", "B"), c(12, 8, 29), m = matrix(1:4, nrow = 2))
+length(L)          # 3 Komponenten
+lengths(L)         # Länge jeder Komponente: 2 3 4
+L[[1]]; L[["A"]]   # Komponente (Inhalt)
+L$m                # per Name
+L[[2]][3]          # 29: 3. Element der 2. Komponente
+L[[c(2, 3)]]       # dasselbe, rekursiv
+names(L)           # "A" "" "m"
+unlist(L)          # alles in einen Vektor (gleicher Typ, hier character)
+L$neu <- 100:105   # Komponente hinzufügen
+```
+
+:::caution[`[ ]` vs. `[[ ]]`]
+`L[1]` liefert eine **Liste** mit einem Element, `L[[1]]` den **Inhalt** selbst.
+:::
+
+## 2. aggregate
+
+Drei Dinge festlegen: **Daten**, **Gruppierung** (als Liste!) und **Funktion**.
+
+```r
+aggregate(mpg$cty, by = list(mpg$manufacturer), FUN = mean)
+aggregate(mpg$cty, by = list(Marke = mpg$manufacturer, Hubraum = mpg$displ),
+          FUN = median)
+aggregate(cty ~ manufacturer, data = mpg, FUN = mean)    # Formel-Schreibweise
+```
+
+## 3. Die apply-Familie
+
+Vektorisierte Alternativen zu Schleifen:
+
+| Funktion | Input | Output | Beispiel |
+| --- | --- | --- | --- |
+| `apply(X, MARGIN, FUN)` | Matrix/Array | Vektor/Matrix | `apply(X, 1, sum)` Zeilen, `apply(X, 2, sum)` Spalten |
+| `lapply(X, FUN)` | Liste/Data Frame | **Liste** | `lapply(L, sum)` |
+| `sapply(X, FUN)` | Liste/Data Frame | vereinfacht (Vektor/Matrix) | `sapply(mtcars, mean)` |
+| `mapply(FUN, …)` | mehrere Vektoren | elementweise | `mapply(rep, x = 4:1, times = 1:4)` |
+| `tapply(X, INDEX, FUN)` | Vektor + Faktor | pro Gruppe | `tapply(mpg$cty, mpg$manufacturer, mean)` |
+
+```r
+X <- matrix(1:20, nrow = 4)
+apply(X, MARGIN = 1, FUN = sum)          # 45 50 55 60
+apply(X, MARGIN = 2, FUN = sum)          # 10 26 42 58 74
+lapply(L, FUN = "[", 3)                  # jeweils 3. Element (Indexfunktion)
+mapply(sum, 1:4, 1:4, 1:4)               # 3 6 9 12
+tapply(mpg$cty, list(mpg$manufacturer, mpg$class), mean)   # 2 Faktoren
+```
+
+## 4. wide → long
+
+Daten werden oft **wide** erhoben (eine Spalte pro Jahr). Für Grafiken, `aggregate` und Modelle braucht man meist **long** (eine Zeile pro Beobachtung).
+
+```r
+# wide: country | 2011 | 2012 | 2013
+TBCnames <- colnames(TBCases)
+longTBC <- reshape(data = TBCases,
+                   varying = TBCnames[2:4],   # Spalten, die zu einer werden
+                   v.names = "cases",         # Name dieser neuen Spalte
+                   idvar   = "ID",            # identifiziert das Individuum
+                   timevar = "year",          # unterscheidet die Wiederholungen
+                   times   = TBCnames[2:4],   # Werte von timevar
+                   direction = "long")
+rownames(longTBC) <- NULL
+
+# intuitiver mit tidyr
+library(tidyr)
+long <- pivot_longer(TBCases, cols = 2:7, names_to = "sex_year")
+long <- separate(long, col = "sex_year", sep = "_", into = c("sex", "year"))
+```
+
+<Box typ="bemerkung" titel="Tidy Data">
+
+Jede **Variable** eine Spalte, jede **Beobachtung** eine Zeile, jeder **Wert** eine Zelle.
+
+</Box>
+
+## 5. merge (Joins)
+
+```r
+merge(x = songs, y = players, by = "name", all = FALSE)   # natural/inner join
+merge(x = songs, y = players, by = "name", all.x = TRUE)  # left outer join
+merge(x = songs, y = players, by = "name", all.y = TRUE)  # right outer join
+merge(x = songs, y = players, by = "name", all = TRUE)    # full outer join
+merge(x, y, by.x = "artnr", by.y = "product_id")          # verschiedene Spaltennamen
+```
+
+| Join | Argument | Ergebnis |
+| --- | --- | --- |
+| natural (inner) | `all = FALSE` | nur Zeilen, deren Schlüssel in **beiden** vorkommt |
+| left outer | `all.x = TRUE` | alle Zeilen von **x**, fehlende y-Werte werden `NA` |
+| right outer | `all.y = TRUE` | alle Zeilen von **y** |
+| full outer | `all = TRUE` | alle Zeilen von beiden |
+
+## 6. Nützliches für die Prüfung
+
+```r
+df <- as.data.frame(mat); colnames(df) <- c("knr", "artnr")
+df$artnr <- gsub("artnr.", "", df$artnr, fixed = TRUE)   # Text entfernen
+df$artnr <- sub("^artnr\\.", "", df$artnr)               # dasselbe mit Regex
+df$artnr <- as.integer(df$artnr)                         # Typ umwandeln
+str(df); head(df); summary(df); dim(df); nrow(df)
+names(sort(table(df$product_name), decreasing = TRUE))[1]   # häufigster Wert
+f <- function(d1, d2, col) {                             # eigene Funktion
+  d1[[col]] <- as.integer(gsub("artnr.", "", d1[[col]], fixed = TRUE))
+  merge(d1, d2, by = col)
+}
+```
+
+## Aufgaben
+
+<Aufgabe nr="8.1" titel="apply oder tapply?" level="leicht">
+
+(a) Mittelwert jeder Spalte von `mtcars`. (b) Mittlere PS (`hp`) pro Zylinderzahl (`cyl`). (c) Maximum jeder Zeile einer Matrix `M`.
+
+<Fragment slot="loesung">
+
+(a) `sapply(mtcars, mean)` oder `colMeans(mtcars)` oder `apply(mtcars, 2, mean)`. (b) `tapply(mtcars$hp, mtcars$cyl, mean)` oder `aggregate(hp ~ cyl, data = mtcars, FUN = mean)`. (c) `apply(M, 1, max)`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="8.2" titel="Join wählen" level="leicht">
+
+Du hast eine Bestellungstabelle und eine Produkttabelle. Du willst **alle** Bestellungen behalten, auch wenn ein Produkt in der Produkttabelle fehlt. Welcher Join?
+
+<Fragment slot="loesung">
+
+Left outer join mit den Bestellungen als `x`: `merge(x = bestellungen, y = produkte, by = "artnr", all.x = TRUE)`. Fehlende Produktinfos werden `NA`.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- **Listen:** `list()`, `[[ ]]`, `$`, `unlist()`.
+- **aggregate**(Daten, `by = list(…)`, FUN), **apply** (Matrix, MARGIN 1 = Zeilen, 2 = Spalten), **lapply** (gibt eine Liste zurück), **sapply** (vereinfacht), **mapply** (mehrere Argumente), **tapply** (pro Gruppe).
+- **wide → long:** `reshape(…, direction = "long")` oder `pivot_longer` + `separate`.
+- **merge:** inner (`all = F`), left (`all.x = T`), right (`all.y = T`), full (`all = T`).

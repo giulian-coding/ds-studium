@@ -1,0 +1,339 @@
+---
+title: 'Woche 1: Polynomfunktionen'
+description: Einstieg in die Infinitesimalrechnung – Funktionen, Graphen transformieren, Symmetrie, Polynome und Polynomdivision.
+sidebar:
+  order: 1
+  label: 'W1 · Polynomfunktionen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Transformation from '@components/interactive/Transformation.tsx';
+import PolynomExplorer from '@components/interactive/PolynomExplorer.tsx';
+import PolynomDivision from '@components/interactive/PolynomDivision.tsx';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Wir wiederholen den Funktionsbegriff und schauen uns eine sehr einfache Klasse von Funktionen an: die **Polynome**. In den nächsten drei Wochen werden an ihnen die wichtigsten Konzepte der Analysis eingeführt.
+:::
+
+## 1. Repetition: Funktionen
+
+<Box typ="definition" titel="Funktion">
+
+Eine Funktion $f: D \to B$ ordnet **jedem** $x \in D$ **genau ein** $y \in B$ zu.
+$x$ heisst _Argument_, $y$ _Funktionswert_, $D$ _Definitionsmenge_, $B$ _Bildmenge_.
+
+</Box>
+
+In Analysis 1 & 2 betrachten wir reellwertige Funktionen einer Variablen, also $D, B \subseteq \mathbb{R}$.
+
+### Nullstellen
+
+<Box typ="definition" titel="Nullstelle">
+
+$x_0 \in \mathbb{R}$ heisst Nullstelle von $f$, falls $f(x_0) = 0$.
+Grafisch heisst das: Der Graph schneidet oder berührt die x-Achse bei $x_0$.
+
+</Box>
+
+<Box typ="beispiel" titel="Nullstellen von f(x) = x² − 4x + 3">
+
+Mit der Mitternachtsformel oder durch Faktorisieren:
+
+$$
+x^2 - 4x + 3 = (x-1)(x-3) = 0 \quad\Rightarrow\quad x_1 = 1,\; x_2 = 3
+$$
+
+Der Graph ist eine nach oben geöffnete Parabel, die die x-Achse bei 1 und 3 schneidet. Der Scheitel liegt genau in der Mitte bei $x = 2$ mit $f(2) = -1$.
+
+</Box>
+
+### Graphen transformieren
+
+Aus einem bekannten Graphen $y = f(x)$ bekommt man viele weitere durch vier Grundoperationen:
+
+| Transformation | Wirkung |
+| --- | --- |
+| $y = f(a \cdot x)$ | Streckung in **x-Richtung** um Faktor $\tfrac{1}{a}$ |
+| $y = f(x + b)$ | Verschiebung in **x-Richtung** um $\lvert b \rvert$, bei $b > 0$ nach **links** |
+| $y = c \cdot f(x)$ | Streckung in **y-Richtung** um Faktor $c$ |
+| $y = f(x) + d$ | Verschiebung in **y-Richtung** um $d$ |
+
+:::tip[Merkregel]
+Was **innen** am $x$ passiert ($a$, $b$), wirkt „verkehrt“. Was **aussen** passiert ($c$, $d$), wirkt so, wie man es erwartet.
+:::
+
+Probier es aus und verschiebe die Regler:
+
+<Transformation client:only="react" />
+
+<Aufgabe nr="1.1" titel="Graphen skizzieren" level="leicht">
+
+Skizziere die Graphen von
+
+1. $f(x) = \sin(2x)$
+2. $f(x) = (x-1)^2$
+3. $f(x) = \tfrac{1}{2}x^2$
+4. $f(x) = x^3 + 1$
+
+<Fragment slot="hinweis">
+
+Welche Grundfunktion steckt jeweils drin, und welcher der Parameter $a, b, c, d$ ist nicht 0 bzw. 1? Kontrolliere deine Skizze mit dem Widget oben.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+1. $\sin(x)$ mit $a = 2$: in x-Richtung um Faktor $\tfrac12$ gestaucht. Die Periode wird von $2\pi$ zu $\pi$.
+2. $x^2$ mit $b = -1$: um 1 nach **rechts** verschoben, Scheitel bei $(1, 0)$.
+3. $x^2$ mit $c = \tfrac12$: in y-Richtung gestaucht, die Parabel wird breiter.
+4. $x^3$ mit $d = 1$: um 1 nach oben verschoben, Wendepunkt bei $(0, 1)$.
+
+</Fragment>
+</Aufgabe>
+
+## 2. Potenzfunktionen
+
+<Box typ="definition" titel="Potenzfunktion">
+
+$f: \mathbb{R} \to \mathbb{R},\; x \mapsto a x^n$ mit $n \in \{0, 1, 2, \dots\}$ und $a \in \mathbb{R}$.
+
+</Box>
+
+- **Gerades $n$** ($x^2, x^4, \dots$): U-förmig, beide Äste gehen nach oben (bei $a > 0$).
+- **Ungerades $n$** ($x, x^3, \dots$): links unten, rechts oben (bei $a > 0$).
+- Je grösser $n$, desto flacher ist der Graph um 0 und desto steiler ausserhalb von $[-1, 1]$.
+
+### Symmetrie
+
+<Box typ="definition" titel="Gerade und ungerade Funktionen">
+
+- $f$ heisst **gerade**, falls $f(-x) = f(x)$ für alle $x$. Dann ist der Graph achsensymmetrisch zur y-Achse.
+- $f$ heisst **ungerade**, falls $f(-x) = -f(x)$ für alle $x$. Dann ist der Graph punktsymmetrisch zum Ursprung.
+
+</Box>
+
+<Box typ="bemerkung">
+
+Potenzfunktionen mit geradem Exponenten sind gerade, solche mit ungeradem Exponenten ungerade. Die Begriffe gelten aber allgemein. So ist zum Beispiel $\cos(x)$ gerade, weil $\cos(-x) = \cos(x)$.
+
+</Box>
+
+:::caution[Typischer Fehler]
+„Weder gerade noch ungerade“ ist der Normalfall! Um das zu zeigen, reicht **ein** Gegenbeispiel, etwa $x = 1$.
+:::
+
+<Aufgabe nr="1.2" titel="Symmetrie prüfen" level="leicht">
+
+Weisen die Graphen dieser Funktionen Symmetrien auf?
+
+1. $f(x) = 2x^3 + 3x^4$
+2. $f(x) = 2^x$
+3. $f(x) = x^4 - x^2$ <span class="aufgabe-level">(Zusatz)</span>
+4. $f(x) = x^5 - 3x$ <span class="aufgabe-level">(Zusatz)</span>
+
+<Fragment slot="hinweis">
+
+Berechne $f(-x)$ und vergleiche mit $f(x)$ und $-f(x)$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+1. $f(-x) = -2x^3 + 3x^4$. Das ist weder $f(x)$ noch $-f(x)$. Gegenbeispiel: $f(1) = 5$, $f(-1) = 1$. **Keine** Symmetrie, weil gerade und ungerade Potenzen gemischt sind.
+2. $f(-x) = 2^{-x} = \tfrac{1}{2^x}$. Auch hier gilt: $f(1) = 2$, $f(-1) = \tfrac12$. **Keine** Symmetrie.
+3. Nur gerade Exponenten, also $f(-x) = f(x)$: **gerade**, achsensymmetrisch.
+4. Nur ungerade Exponenten, also $f(-x) = -f(x)$: **ungerade**, punktsymmetrisch.
+
+</Fragment>
+</Aufgabe>
+
+## 3. Polynome
+
+<Box typ="definition" titel="Polynomfunktion">
+
+$$
+p(x) = a_0 + a_1 x + a_2 x^2 + \dots + a_n x^n = \sum_{k=0}^{n} a_k x^k, \qquad a_n \neq 0
+$$
+
+$a_0, \dots, a_n$ heissen **Koeffizienten**, $n$ ist der **Grad** und $a_n$ der **Leitkoeffizient**.
+
+</Box>
+
+### Graphen von Polynomen skizzieren
+
+So gehst du vor:
+
+1. **Nullstellen** einzeichnen.
+2. **Asymptotisches Verhalten** bestimmen: Für grosse $|x|$ dominiert der Term $a_n x^n$.
+3. **Vielfachheiten** beachten: Bei einer einfachen Nullstelle schneidet der Graph die Achse, bei einer doppelten berührt er sie, bei einer dreifachen gibt es einen Sattel. Dann alles mit dem asymptotischen Verhalten verbinden.
+
+Baue dir selbst Polynome und ziehe die Nullstellen herum:
+
+<PolynomExplorer client:only="react" grad={3} a={2} />
+
+<Box typ="beispiel" titel="p(x) = 2x³ − 6x − 4">
+
+Durch Probieren findet man $p(-1) = -2 + 6 - 4 = 0$. Die Polynomdivision durch $(x+1)$ (siehe unten) ergibt
+
+$$
+p(x) = (x+1)(2x^2 - 2x - 4) = 2(x+1)(x^2 - x - 2) = 2(x+1)^2(x-2)
+$$
+
+- $x = -1$ ist eine **doppelte** Nullstelle, dort berührt der Graph die x-Achse.
+- $x = 2$ ist eine **einfache** Nullstelle, dort schneidet der Graph die x-Achse.
+- Grad 3 und $a_3 = 2 > 0$: links $\to -\infty$, rechts $\to +\infty$.
+
+Das ist genau die Startkonfiguration des Widgets oben.
+
+</Box>
+
+### Fundamentalsatz der Algebra
+
+<Box typ="satz" titel="Fundamentalsatz der Algebra">
+
+Ein nicht-konstantes Polynom hat mindestens eine Nullstelle, die allerdings nicht reell sein muss.
+Ein Polynom vom Grad $n$ hat **höchstens $n$ reelle** Nullstellen.
+
+</Box>
+
+Wie findet man die Nullstellen konkret?
+
+| Grad | Methode |
+| --- | --- |
+| 2 | Mitternachtsformel $x_{1,2} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$ |
+| 3, 4 | Theoretisch gibt es die Cardanischen Formeln (nicht Prüfungsstoff) |
+| ≥ 5 | Es gibt keine allgemeine Lösungsformel (Galois, 19. Jh.) |
+| ≥ 3 in der Vorlesung | Eine Nullstelle raten, dann **Polynomdivision** |
+| ≥ 3 in der Praxis | Numerische Verfahren |
+
+### Identitätssatz
+
+<Box typ="satz" titel="Identitätssatz">
+
+Zwei Polynome $p(x) = \sum a_k x^k$ und $q(x) = \sum b_k x^k$ sind genau dann für alle $x \in \mathbb{R}$ gleich, wenn $a_k = b_k$ für alle $k$.
+
+</Box>
+
+Polynome sind also eindeutig durch ihre Koeffizienten bestimmt. Darauf beruht der **Koeffizientenvergleich**, den man später für die Partialbruchzerlegung braucht (Skript S. 3/4, Analysis 2).
+
+## 4. Polynomdivision
+
+<Box typ="satz" titel="Linearfaktor abspalten">
+
+Ist $x_0$ eine Nullstelle von $p$ (Grad $n$), dann gilt
+
+$$
+p(x) = (x - x_0) \cdot q(x)
+$$
+
+mit einem Polynom $q$ vom Grad $n - 1$. Begründung: siehe Skript S. 4.
+
+</Box>
+
+<Box typ="beispiel" titel="x³ + 2x² − 5x − 6 hat die Nullstelle x₀ = −1">
+
+Wir dividieren durch $(x - (-1)) = (x + 1)$:
+
+$$
+(x^3 + 2x^2 - 5x - 6) : (x + 1) = x^2 + x - 6 = (x+3)(x-2)
+$$
+
+Also ist $p(x) = (x+1)(x+3)(x-2)$ mit den Nullstellen $-3, -1, 2$.
+
+</Box>
+
+Gehe die Division Schritt für Schritt durch (oder gib eigene Polynome ein):
+
+<PolynomDivision client:only="react" p="1, 2, -5, -6" q="1, 1" />
+
+### Polynomdivision mit Rest
+
+Beim Abspalten von Linearfaktoren geht die Division immer auf (Rest 0). In anderen Situationen kann ein Rest bleiben:
+
+$$
+p(x) : q(x) = s(x) + \frac{r(x)}{q(x)} \qquad \text{mit } \operatorname{grad} r < \operatorname{grad} q
+$$
+
+<Aufgabe nr="1.3" titel="Division mit Rest" level="mittel">
+
+Berechne $(x^3 + 2x^2 - 3x + 5) : (-x^2 + x - 1)$.
+
+<Fragment slot="hinweis">
+
+Teile jeweils die führenden Terme: $x^3 : (-x^2) = -x$. Achtung beim Vorzeichen! Du kannst dein Ergebnis im Widget oben mit `1, 2, -3, 5` und `-1, 1, -1` überprüfen.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+**Schritt 1:** $x^3 : (-x^2) = -x$. Es gilt $-x \cdot (-x^2 + x - 1) = x^3 - x^2 + x$, und das Subtrahieren ergibt $3x^2 - 4x + 5$.
+
+**Schritt 2:** $3x^2 : (-x^2) = -3$. Es gilt $-3 \cdot (-x^2 + x - 1) = 3x^2 - 3x + 3$, und das Subtrahieren ergibt $-x + 2$.
+
+$$
+(x^3 + 2x^2 - 3x + 5) : (-x^2 + x - 1) = -x - 3 + \frac{-x + 2}{-x^2 + x - 1}
+$$
+
+**Probe:** $(-x - 3)(-x^2 + x - 1) + (-x + 2) = x^3 + 2x^2 - 3x + 5$ ✓
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="1.4" titel="Alle Nullstellen finden" level="mittel">
+
+Bestimme alle Nullstellen von $p(x) = x^3 - 6x^2 + 11x - 6$ und skizziere den Graphen.
+
+<Check client:load frage="x_{1,2,3} =" loesung={[1, 2, 3]} />
+
+<Fragment slot="hinweis">
+
+Ganzzahlige Nullstellen sind Teiler des konstanten Glieds, hier also $\pm1, \pm2, \pm3, \pm6$. Probiere $x = 1$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$p(1) = 1 - 6 + 11 - 6 = 0$. Die Division durch $(x - 1)$ ergibt $x^2 - 5x + 6 = (x-2)(x-3)$.
+
+$$
+p(x) = (x-1)(x-2)(x-3) \quad\Rightarrow\quad x \in \{1, 2, 3\}
+$$
+
+Es sind drei einfache Nullstellen, der Graph geht von links unten nach rechts oben.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="1.5" titel="Polynom aus Nullstellen" level="schwer">
+
+Gesucht ist ein Polynom 4. Grades mit einer doppelten Nullstelle bei $x = 0$, einfachen Nullstellen bei $x = \pm 2$ und $p(1) = 3$. Ist es gerade, ungerade oder keins von beidem?
+
+<Fragment slot="hinweis">
+
+Setze an: $p(x) = a \cdot x^2 (x-2)(x+2)$ und bestimme $a$ aus $p(1) = 3$.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+$p(1) = a \cdot 1 \cdot (-1) \cdot 3 = -3a = 3$, also $a = -1$.
+
+$$
+p(x) = -x^2(x^2 - 4) = -x^4 + 4x^2
+$$
+
+Es kommen nur gerade Exponenten vor, also ist $p$ **gerade** (achsensymmetrisch). Wegen $a_4 = -1 < 0$ gehen beide Äste nach unten.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Eine Funktion ordnet jedem $x$ genau ein $y$ zu. Nullstellen sind die Stellen mit $f(x_0) = 0$.
+- Transformationen: $a$, $b$ wirken innen und „verkehrt“ in x-Richtung, $c$, $d$ wirken aussen und „normal“ in y-Richtung.
+- Gerade Funktionen sind achsensymmetrisch ($f(-x) = f(x)$), ungerade punktsymmetrisch ($f(-x) = -f(x)$).
+- Ein Polynom vom Grad $n$ hat höchstens $n$ reelle Nullstellen.
+- Skizzieren: Nullstellen, Vielfachheiten und Verhalten für $x \to \pm\infty$.
+- Ist eine Nullstelle $x_0$ bekannt, spaltet man mit Polynomdivision den Linearfaktor $(x - x_0)$ ab.
