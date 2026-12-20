@@ -1,0 +1,229 @@
+---
+title: 'V01–02: Ausdrücke, Variablen, Eingabe'
+description: Python als Taschenrechner – Operatoren und Rangfolge, / vs. // und %, Kommazahlen, print mit sep und end, Konsole vs. Datei, Ausdruck vs. Anweisung, Variablen und Zuweisung, Werte verfolgen, Tauschen, input und Umwandlung, Variablennamen und Fehlermeldungen.
+sidebar:
+  order: 1
+  label: 'V01–02 · Ausdrücke & Variablen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Prüfungsrelevant]
+Ausdrücke **von Hand auswerten** (mit Typ!), eine **Wertetabelle** ausfüllen und ein kurzes Programm mit `input` → Rechnung → `print` schreiben.
+:::
+
+## 1. Rechnen
+
+| Operator | Bedeutung | Beispiel | Wert |
+| --- | --- | --- | --- |
+| `+ -` | plus, minus | `10 - 3 - 2` | `5` |
+| `*` | mal | `2 + 3 * 4` | `14` |
+| `/` | geteilt, **immer float** | `6 / 3` | `2.0` |
+| `//` | ganzzahlig geteilt, **rundet ab** | `7 // 2` | `3` |
+| `%` | Rest (Modulo), **nicht Prozent** | `17 % 5` | `2` |
+| `**` | hoch | `2 ** 10` | `1024` |
+
+<Box typ="satz" titel="Rangfolge (oben bindet am stärksten)">
+
+1. `( )` Klammern
+2. `**` (von **rechts** nach links: `2 ** 3 ** 2` = `2 ** 9` = `512`)
+3. Vorzeichen `-x` (darum `-2 ** 2` = `-4`, aber `(-2) ** 2` = `4`)
+4. `* / // %` (von links nach rechts)
+5. `+ -` (von links nach rechts)
+
+</Box>
+
+```python
+>>> 2 + 3 * 4 ** 2       # 2 + 3 * 16 = 2 + 48
+50
+>>> 200 // 60, 200 % 60  # 200 Sekunden = 3 min 20 s
+(3, 20)
+>>> 7 // 2 * 2 + 7 % 2   # Probe: a == (a // b) * b + a % b
+7
+>>> -7 // 2              # rundet nach UNTEN (Richtung −∞), nicht Richtung 0
+-4
+>>> int(-7 / 2)          # int() schneidet Richtung 0 ab
+-3
+```
+
+Anwendungen von `%`: gerade Zahl `n % 2 == 0`, letzte Ziffer `n % 10`, Uhrzeit `14 % 12`.
+
+:::caution[Kommazahlen]
+`0.1 + 0.2` ergibt `0.30000000000000004`, darum ist `0.1 + 0.2 == 0.3` **False**. Ein float ist intern ein Bruch $m/2^k$, und 1/10 passt da nicht genau hinein. Vergleichen mit Toleranz: `abs(a - b) < 1e-9`.
+
+`round(2.5)` ist `2`, `round(3.5)` ist `4`: genaue Hälften werden zur **geraden** Zahl gerundet.
+:::
+
+## 2. print, Konsole und Datei
+
+```python
+print("Dosis", 4750, "mg")      # Dosis 4750 mg       (sep=" " zwischen den Werten)
+print("P", 104, sep="-")        # P-104
+print("a", end="")              # end="\n" ist Standard
+print("b")                      # ab
+print("-" * 20)                 # --------------------
+print("Summe: " + str(50))      # Summe: 50           (+ nur Text an Text)
+```
+
+| | Konsole `>>>` | Datei (`python main.py`) |
+| --- | --- | --- |
+| Wert ohne `print` | wird angezeigt | **verschwindet** |
+| läuft | jede Zeile sofort | ganze Datei |
+
+**Ausdruck** hat einen Wert (`3 + 4`, `x`, `n % 2 == 0`). **Anweisung** tut etwas (`x = 5`, `import math`). Test: In Klammern setzen. `(3 + 4)` geht, `(x = 5)` ist ein SyntaxError.
+
+## 3. Variablen und Zuweisung
+
+```python
+dosis_mg = 4750
+dosis_mg = dosis_mg + 50     # zuerst rechts auswerten, dann links zuweisen
+dosis_mg += 50               # kurz für dosis_mg = dosis_mg + 50
+```
+
+<Box typ="definition" titel="Zuweisung">
+
+Rechts wird **zuerst ausgewertet**, dann zeigt der Name links auf das Ergebnis. `=` weist zu, `==` vergleicht. Lies `x = 5` als „x bekommt 5“.
+
+</Box>
+
+### Werte verfolgen (Prüfungsformat)
+
+```python
+a, b = 7, 3
+a = b
+b = a
+```
+
+| nach Zeile | a | b |
+| --- | --- | --- |
+| 1 | 7 | 3 |
+| 2 | 3 | 3 |
+| 3 | 3 | 3 |
+
+Das ist **kein** Tausch: Nach `a = b` ist die 7 weg. Richtig: `a, b = b, a` (rechts entsteht zuerst das Paar der alten Werte).
+
+### Namen
+
+- Buchstaben, Ziffern, `_`; **nicht mit Ziffer beginnen**, kein `-`, kein Schlüsselwort (`class`, `if`, `for` …).
+- `Dosis` und `dosis` sind verschiedene Namen. Konvention: `klein_mit_unterstrich`, Konstanten `GROSS`.
+- `messung-2 = 1` ist ein SyntaxError (Python liest `messung - 2`).
+- `print = 5` ist **erlaubt**, überschreibt aber die Funktion `print`.
+- Sprechende Namen (`preis_chf`) statt „magischer Zahlen“.
+
+## 4. Eingabe
+
+<Box typ="satz" titel="input liefert immer Text">
+
+```python
+zahl = input("Zahl: ")        # Eingabe 4 → zahl == '4' (str)
+print(zahl * 2)               # 44     (Text wird wiederholt!)
+zahl = int(input("Zahl: "))   # sofort umwandeln
+print(zahl * 2)               # 8
+```
+
+</Box>
+
+```python
+>>> "3" + "4"
+'34'
+>>> "3" + 4
+TypeError: can only concatenate str (not "int") to str
+>>> int("3.5")
+ValueError: invalid literal for int() with base 10: '3.5'
+>>> int(3.9), int(float("3.5"))
+(3, 3)
+```
+
+**Programmaufbau auf Papier:** Eingabe (mit Umwandlung, ein eigener Punkt!) → Verarbeitung → Ausgabe, schön getrennt.
+
+```python
+# Sekunden in Minuten und Sekunden umrechnen
+dauer = int(input("Dauer in Sekunden: "))
+minuten = dauer // 60
+sekunden = dauer % 60
+print(minuten, "min", sekunden, "s")      # Eingabe 150 → 2 min 30 s
+```
+
+## 5. Fehlermeldungen lesen
+
+**Von unten lesen:** Die letzte Zeile sagt, *was* falsch ist, darüber steht die Zeile.
+
+| Fehler | typische Ursache |
+| --- | --- |
+| `SyntaxError: '(' was never closed` | Klammer fehlt |
+| `IndentationError: unexpected indent` | Leerzeichen am Zeilenanfang |
+| `NameError: name 'y' is not defined` | Tippfehler oder Name noch nicht zugewiesen |
+| `TypeError: can only concatenate str …` | `"a" + 5` |
+| `ValueError: invalid literal for int()` | `int("abc")`, `int("3.5")` |
+| `ZeroDivisionError` | durch 0 geteilt |
+
+## Aufgaben
+
+<Aufgabe nr="1.1" titel="Ausdrücke auswerten" level="leicht">
+
+Wert und Typ von: (a) `10 / 4`, (b) `10 // 4`, (c) `10 % 4`, (d) `2 ** 3 ** 2`, (e) `-3 ** 2`, (f) `"ab" * 3`, (g) `7 // 2 + 7 / 2`.
+
+<Fragment slot="loesung">
+
+(a) `2.5` float, (b) `2` int, (c) `2` int, (d) `512` int, (e) `-9` int, (f) `'ababab'` str, (g) `3 + 3.5 = 6.5` float.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="1.2" titel="Wertetabelle" level="mittel">
+
+```python
+x = 5
+y = x * 2
+x = y - x
+y = y // 3
+x, y = y, x + y
+```
+
+Fülle die Tabelle nach jeder Zeile aus. Was ist am Ende `x + y`?
+
+<Check client:load frage="x + y =" loesung={[11]} />
+
+<Fragment slot="loesung">
+
+| Zeile | x | y |
+| --- | --- | --- |
+| 1 | 5 | – |
+| 2 | 5 | 10 |
+| 3 | 5 | 10 |
+| 4 | 5 | 3 |
+| 5 | 3 | 8 |
+
+Zeile 5: rechts zuerst `(3, 5 + 3)` = `(3, 8)`. Also `x + y = 11`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="1.3" titel="Programm von Hand" level="mittel">
+
+Schreibe ein Programm, das einen Betrag in Rappen einliest und ausgibt, wie viele 5-Franken-Stücke, Franken und Rappen das sind. Eingabe `1785` → `3 x 5 Fr., 2 Fr., 85 Rp.`
+
+<Fragment slot="loesung">
+
+```python
+rappen = int(input("Betrag in Rappen: "))
+fuenfer = rappen // 500
+rest = rappen % 500
+franken = rest // 100
+rp = rest % 100
+print(fuenfer, "x 5 Fr., ", franken, " Fr., ", rp, " Rp.", sep="")
+# 3 x 5 Fr., 2 Fr., 85 Rp.
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `/` gibt float, `//` rundet ab (auch bei negativen Zahlen), `%` ist der Rest.
+- Rangfolge: `**` (rechts-assoziativ) > Vorzeichen > `* / // %` > `+ -`.
+- Kommazahlen nie mit `==`; `round` rundet Hälften zur geraden Zahl.
+- Zuweisung: rechts zuerst. Tauschen mit `a, b = b, a`.
+- `input` liefert Text → `int(...)`/`float(...)`; in Dateien zeigt nur `print` etwas.

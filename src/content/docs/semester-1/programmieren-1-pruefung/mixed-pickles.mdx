@@ -1,0 +1,182 @@
+---
+title: 'Mixed Pickles: Richtig oder falsch?'
+description: Alle Richtig/Falsch-Aussagen aus der Test-Prüfung P13 und der alten Prüfung P06 mit Lösung und Begründung, dazu weitere Aussagen im Prüfungsstil zu Operatoren, Typen, Strings, Schleifen, Funktionen, Listen, Dictionaries und Dateien.
+sidebar:
+  order: 1
+  label: 'Mixed Pickles'
+---
+
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Regeln]
+Richtig **+1**, falsch **−1**, leer **0**. Erst die Lösung selbst festlegen, dann aufklappen. Alle Ausgaben wurden mit Python geprüft.
+:::
+
+## Aus der Test-Prüfung P13
+
+<Aufgabe nr="P13.1" titel="print(3 + 2 * 4) liefert 20." level="leicht">
+
+<Fragment slot="loesung">
+
+**Falsch.** Punkt vor Strich: `3 + 8 = 11`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P13.2" titel="x = (98, 99, 100); print(x[-1] + sum(x)) gibt 397 aus." level="leicht">
+
+<Fragment slot="loesung">
+
+**Richtig.** `x[-1]` = 100, `sum(x)` = 297.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P13.3" titel="def f1(x): return x % 3 + 3 liefert für jede Ganzzahl x einen Wert zwischen 3 und 5." level="mittel">
+
+<Fragment slot="loesung">
+
+**Richtig.** `x % 3` ist in Python **immer** 0, 1 oder 2 (auch für negative x, z. B. `-7 % 3 = 2`), also 3, 4 oder 5.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P13.4" titel="farben = [('rot', 'gelb', 'blau')]; print(type(farben[0])) gibt <class 'list'> aus." level="leicht">
+
+<Fragment slot="loesung">
+
+**Falsch.** `farben[0]` ist das Tupel: `<class 'tuple'>`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P13.5" titel="open('daten.dat') und open(os.path.join(os.getcwd(), 'daten.dat')) sind semantisch identisch." level="mittel">
+
+<Fragment slot="loesung">
+
+**Richtig.** Ein relativer Pfad wird ab dem aktuellen Arbeitsverzeichnis (`os.getcwd()`) aufgelöst; beide öffnen dieselbe Datei.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P13.6" titel="love = {}; love['Julian'] = 'Chloé'; print(love['Chloé']) stürzt ab." level="leicht">
+
+<Fragment slot="loesung">
+
+**Richtig.** `'Chloé'` ist ein Wert, kein Schlüssel → **KeyError**.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P13.7" titel="b = 0; while b < 10: b += b + 1; print(b) gibt 11 aus." level="mittel">
+
+<Fragment slot="loesung">
+
+**Falsch.** `b` = 0 → 1 → 3 → 7 → **15**.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P13.8" titel="Die Regex ^[A-Z]{2} \d+$ matcht jedes Schweizer Kontrollschild im Langformat (z. B. «ZH 987»)." level="mittel">
+
+<Fragment slot="loesung">
+
+**Richtig** (nach unserer Lösung, eine offizielle gibt es nicht): Kantonskürzel = 2 Grossbuchstaben, Leerzeichen, eine oder mehrere Ziffern. Die Aussage fragt nur, ob jedes gültige Schild passt, nicht, ob die Regex auch Ungültiges ausschliesst (z. B. „XX 0“ passt auch).
+
+</Fragment>
+</Aufgabe>
+
+## Aus der alten Prüfung P06
+
+<Aufgabe nr="P06.1" titel="Variablen sind nur Namen, die an ein Objekt gebunden werden. Ein Objekt kann zu einem Zeitpunkt nur einen Namen haben." level="leicht">
+
+<Fragment slot="loesung">
+
+**Falsch.** Der erste Satz stimmt, der zweite nicht: Nach `b = a` hat dasselbe Objekt zwei Namen.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P06.2" titel="Zur Iteration über alle Elemente einer Liste sollte eine while-Schleife verwendet werden." level="leicht">
+
+<Fragment slot="loesung">
+
+**Falsch.** Dafür ist die `for`-Schleife gedacht.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P06.3" titel="temperatur = 22.5; wert = int(temperatur); print('' + str(wert) + ' (' + str(temperatur) + ')') führt zu einem Fehler." level="mittel">
+
+<Fragment slot="loesung">
+
+**Falsch.** Alles wird vor dem Verketten zu str umgewandelt. Ausgabe: `22 (22.5)`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P06.4" titel="for i in range(len(liste)): print(liste[i]) mit liste = range(0, 10) und for element in range(10): print(element) sind semantisch identisch." level="mittel">
+
+<Fragment slot="loesung">
+
+**Richtig.** Beide geben 0 bis 9 aus; einmal indirekt über den Index, einmal direkt.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P06.5" titel="line = ''; for i in range(5, 1): line += str(i); print(line) schreibt 54321." level="mittel">
+
+<Fragment slot="loesung">
+
+**Falsch.** `range(5, 1)` ist **leer** (Schritt +1). Ausgegeben wird eine leere Zeile. Für 5 4 3 2 bräuchte es `range(5, 1, -1)`, und auch dann fehlte die 1.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P06.6" titel="def Berechne_Geschwindigkeit(weg, zeit): ist fehlerfrei und entspricht PEP8." level="leicht">
+
+<Fragment slot="loesung">
+
+**Falsch.** Syntaktisch korrekt, aber PEP8 verlangt Funktionsnamen in **Kleinbuchstaben**: `berechne_geschwindigkeit`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P06.7" titel="def verarbeite_zahl(zahl): zahl = zahl + 50 … zahl = 10; verarbeite_zahl(zahl); print('Zahl=', zahl) gibt 'Zahl= 60' aus." level="mittel">
+
+<Fragment slot="loesung">
+
+**Falsch.** Der Parameter ist lokal, int ist unveränderlich, nichts wird zurückgegeben: `Zahl= 10`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="P06.8" titel="Bei einer rekursiven Funktion ruft sich eine Funktion selbst wieder auf." level="leicht">
+
+<Fragment slot="loesung">
+
+**Richtig.**
+
+</Fragment>
+</Aufgabe>
+
+## Weitere Aussagen zum Üben
+
+| # | Aussage | Lösung |
+| --- | --- | --- |
+| 1 | `7 / 7` hat den Typ int. | **F**, float `1.0` |
+| 2 | `-7 // 2` ergibt -3. | **F**, -4 (rundet ab) |
+| 3 | `2 ** 3 ** 2` ergibt 64. | **F**, 512 |
+| 4 | `0.1 + 0.2 == 0.3` ist True. | **F** |
+| 5 | `bool("False")` ist False. | **F**, nicht leerer Text ist True |
+| 6 | `"Zebra" < "apfel"` ist True. | **R**, Grossbuchstaben haben kleinere Codes |
+| 7 | `"abc"[1:2]` ergibt `'b'`. | **R** |
+| 8 | Nach `s = "hallo"; s.upper()` ist `s == "HALLO"`. | **F**, Strings sind unveränderlich |
+| 9 | `if x == 1 or 2:` ist für jedes x wahr. | **R**, `2` ist wahr |
+| 10 | `list(range(1, 10, 3))` ist `[1, 4, 7, 10]`. | **F**, `[1, 4, 7]` |
+| 11 | Eine Funktion ohne return liefert 0. | **F**, `None` |
+| 12 | Nach `a = [1, 2]; b = a; b.append(3)` ist `a == [1, 2, 3]`. | **R** |
+| 13 | `x = [3, 1, 2].sort()` macht x zu `[1, 2, 3]`. | **F**, `None` |
+| 14 | Ein Tupel kann Schlüssel eines Dictionaries sein, eine Liste nicht. | **R** |
+| 15 | `open("f.txt", "w")` hängt an eine bestehende Datei an. | **F**, überschreibt; anhängen mit `"a"` |
+| 16 | `{}` erzeugt ein leeres Set. | **F**, ein leeres Dictionary; Set: `set()` |

@@ -1,0 +1,176 @@
+---
+title: 'V12–13: Module, reguläre Ausdrücke, externe Pakete'
+description: Module importieren (import, as, from … import), dir und help, Standardmodule math, random, datetime, os, sys, time, reguläre Ausdrücke mit re.search, findall, sub, fullmatch, eigenes Modul mit __name__ == "__main__", pip, pandas, NumPy und Matplotlib.
+sidebar:
+  order: 10
+  label: 'V12–13 · Module'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+## 1. Module importieren
+
+Ein **Modul** ist eine `.py`-Datei mit Funktionen und Variablen; mehrere Module bilden ein **Paket**; beides heisst auch **Bibliothek**.
+
+```python
+import math                    # Zugriff mit Punkt: math.sqrt(2), math.pi
+import math as m               # Kurzname: m.sqrt(2)
+from math import sqrt, pi      # direkt: sqrt(2), pi
+from random import randint
+dir(math)                      # Inhalt anzeigen
+help(math.sqrt)                # Dokumentation
+```
+
+| Modul | Beispiele |
+| --- | --- |
+| `math` | `sqrt`, `pi`, `sin`, `cos`, `exp`, `log`, `floor`, `ceil` |
+| `random` | `randint(1, 6)` (**inkl.** 6), `random()` in [0, 1), `choice(liste)`, `shuffle(liste)` |
+| `datetime` | `date.today()`, `date(2027, 1, 18)`, Differenz → `.days` |
+| `os` | `getcwd()`, `listdir()`, `path.join()` |
+| `sys` | `sys.exit()`, `sys.version_info` |
+| `time` | `time.sleep(1)`, `time.time()` |
+| `re` | reguläre Ausdrücke |
+| `json` | siehe [V11](/semester-1/programmieren-1/v11-dictionaries/) |
+
+```python
+from datetime import date
+heute = date(2026, 12, 20)
+geburtstag = date(heute.year, 3, 14)
+if geburtstag < heute:                                   # schon vorbei → nächstes Jahr
+    geburtstag = date(heute.year + 1, 3, 14)
+print((geburtstag - heute).days, "Tage")                 # 84 Tage
+```
+
+## 2. Reguläre Ausdrücke
+
+| Zeichen | passt auf |
+| --- | --- |
+| `.` | ein beliebiges Zeichen (ausser `\n`) |
+| `\d` / `\w` / `\s` | Ziffer / Wortzeichen `[a-zA-Z0-9_]` / Leerraum |
+| `[abc]`, `[A-Z]`, `[\w.-]` | ein Zeichen aus der Menge |
+| `*` / `+` / `?` | 0+ / 1+ / 0 oder 1 Mal |
+| `{3}`, `{2,4}` | genau 3, 2 bis 4 Mal |
+| `^` / `$` | Anfang / Ende |
+| `(a\|b)` | a oder b (Gruppe) |
+
+```python
+import re
+text = "Tel: 058 934 47 44, Mail: hans.muster@zhaw.ch"
+m = re.search(r"0\d\d \d{3} \d{2} \d{2}", text)
+if m:
+    print(m.group())                         # 058 934 47 44
+re.findall(r"[\w.-]+@[\w.-]+", text)         # ['hans.muster@zhaw.ch']
+re.findall(r"\d+", "Räume 12, 14 und 20")    # ['12', '14', '20']
+re.sub(r"\d", "#", "PIN 4711")               # 'PIN ####'
+re.fullmatch(r"\d{4}", "2026")               # Match (ganzer String)
+re.fullmatch(r"\d{4}", "2026!")              # None
+```
+
+`r"…"` ist ein **Raw-String**: Backslashes bleiben, wie sie sind. `search` findet den ersten Treffer irgendwo, `fullmatch` verlangt den **ganzen** String.
+
+**Prüfungsbeispiel (P13):** `"^[A-Z]{2} \d+$"` passt auf `"ZH 987"`, `"BE 123456"`, nicht auf `"zh 1"` oder `"ZH987"`.
+
+## 3. Eigenes Modul
+
+```python
+# datei: meine_tools.py
+"""Hilfsfunktionen für die Übungen."""
+__version__ = "0.1"
+
+def quersumme(n):
+    """Liefert die Quersumme von n."""
+    return sum(int(z) for z in str(n))
+
+if __name__ == "__main__":         # nur beim direkten Start, nicht beim Import
+    print(quersumme(4711))         # Test: 13
+```
+
+```python
+# datei: main.py (im selben Ordner)
+import meine_tools as mt
+print(mt.quersumme(1234))          # 10
+```
+
+`__name__` ist `"__main__"`, wenn die Datei **gestartet** wird, und der Modulname, wenn sie **importiert** wird.
+
+## 4. Externe Pakete
+
+- Standardmodule sind dabei, **externe** Pakete muss man installieren: `python -m pip install paketname` (im Terminal, nicht in `>>>`). Anaconda bringt viele schon mit.
+- Ablauf einer Datenanalyse: **lesen** (csv, json, pandas) → **bearbeiten** (NumPy, pandas) → **auswerten** → **darstellen** (Matplotlib).
+
+```python
+import pandas as pd
+df = pd.read_excel("toycar.xlsx", sheet_name=0)      # Excel lesen
+frames = df.iloc[:, 0].to_numpy()                    # Spalte als NumPy-Array
+
+import numpy as np
+x = np.array([1, 2, 3, 4, 5])
+x * 2, x + x, x ** 2           # elementweise: [2 4 6 8 10] ...
+x.mean(), x.std(), x.sum(), x.min(), x.argmax()
+np.median(x)
+np.zeros(10), np.ones([5, 2]), np.linspace(0, 360, 91), np.arange(0, 1, 0.1)
+np.diff(np.array([0, 1, 4, 9, 16]))   # [1 3 5 7]: Differenzen, z. B. Geschwindigkeit = diff(ort) / dt
+
+import matplotlib.pyplot as plt
+x = np.linspace(0, 360, 91)
+y = np.sin(x * np.pi / 180)
+plt.figure()
+plt.plot(x, y)
+plt.title("Sinus"); plt.xlabel("Winkel [°]"); plt.ylabel("sin")
+plt.grid(True)
+plt.show()
+```
+
+NumPy rechnet **ohne Schleife** auf ganzen Arrays (vektorisiert) und ist dadurch viel schneller als eine Python-Schleife.
+
+## Aufgaben
+
+<Aufgabe nr="12.1" titel="Import-Formen" level="leicht">
+
+Welche Aufrufe sind nach `from random import randint` gültig: `randint(1, 6)`, `random.randint(1, 6)`, `random.choice([1, 2])`?
+
+<Fragment slot="loesung">
+
+Nur `randint(1, 6)`. Der Name `random` selbst ist nicht importiert, die anderen beiden geben NameError.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="12.2" titel="Regex lesen" level="mittel">
+
+Was findet `re.findall(r"[A-Z][a-z]+", "Anna und Bert treffen Carla")`? Was macht `r"^\d{4} \d{4} \d{4} \d{4}$"`?
+
+<Fragment slot="loesung">
+
+`['Anna', 'Bert', 'Carla']` (Grossbuchstabe gefolgt von Kleinbuchstaben). Das zweite Muster prüft eine Kreditkartennummer im Format `1234 5678 9012 3456`: vier Gruppen à 4 Ziffern, durch Leerzeichen getrennt, sonst nichts.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="12.3" titel="Würfelstatistik" level="mittel">
+
+Würfle 1000-mal mit `random.randint(1, 6)` und zähle, wie oft jede Augenzahl vorkommt. Gib die Häufigkeiten aus.
+
+<Fragment slot="loesung">
+
+```python
+import random
+wuerfe = [0] * 6
+for i in range(1000):
+    augen = random.randint(1, 6)
+    wuerfe[augen - 1] += 1           # Augenzahl 1 → Index 0
+for i in range(6):
+    print(i + 1, ":", wuerfe[i])
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `import m`, `import m as x`, `from m import f`; `dir`, `help`.
+- `random.randint(a, b)` inklusive b; `date` rechnen mit `.days`.
+- Regex: `\d \w \s . [ ] * + ? {n} ^ $`; `search`, `findall`, `sub`, `fullmatch`, Raw-Strings `r"…"`.
+- Eigenes Modul: Datei importieren, Testcode unter `if __name__ == "__main__":`.
+- `pip install`; pandas lesen, NumPy rechnen (vektorisiert), Matplotlib zeichnen (`figure`, `plot`, `title`, `xlabel`, `show`).

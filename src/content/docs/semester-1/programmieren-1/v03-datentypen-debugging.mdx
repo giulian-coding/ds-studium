@@ -1,0 +1,176 @@
+---
+title: 'V03: Datentypen und Debugging'
+description: Die Grunddatentypen int, float, bool, str, dynamische Typisierung, Umwandlungen und Truthiness, Vergleiche, Strings als Folgen mit Index und Slicing, String-Methoden, veränderliche und unveränderliche Objekte, id, Debugging mit print und PDB.
+sidebar:
+  order: 3
+  label: 'V03 · Datentypen & Debugging'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+## 1. Die vier Grunddatentypen
+
+| Typ | Literal | Wofür |
+| --- | --- | --- |
+| `int` | `42`, `-7` | ganze Zahlen, exakt, beliebig gross |
+| `float` | `3.5`, `1e3` | Kommazahlen (**Punkt**, nicht Komma), Näherung |
+| `bool` | `True`, `False` | Wahrheitswerte |
+| `str` | `"Hallo"`, `'mg'` | Text (Folge von Unicode-Zeichen) |
+
+Dazu später: `list`, `tuple`, `dict`, `set`, `NoneType` (`None`).
+
+**Dynamische Typisierung:** Der Typ gehört zum **Wert**, nicht zum Namen. `x = 5`, dann `x = "Sonntag"` ist erlaubt. `type(x)` zeigt den Typ.
+
+## 2. Umwandlungen
+
+| Ausdruck | Wert |
+| --- | --- |
+| `int("42")` | `42` |
+| `int(3.9)` | `3` (abschneiden, nicht runden) |
+| `int("3.5")` | **ValueError** |
+| `float("3.5")` | `3.5` |
+| `float("3,5")` | **ValueError** (Python kennt nur den Punkt) |
+| `str(42)` | `'42'` |
+| `bool(0)`, `bool("")`, `bool([])`, `bool(None)` | `False` |
+| `bool(5)`, `bool("False")`, `bool(" ")` | `True` (jeder **nicht leere** Text!) |
+
+:::caution[eval]
+`eval(input())` führt die Eingabe als Code aus. `eval("6,9")` liefert das Tupel `(6, 9)` statt eines Fehlers. Immer `int()` oder `float()` nehmen.
+:::
+
+## 3. Vergleiche und Logik
+
+`<`, `<=`, `>`, `>=`, `==`, `!=` liefern `True`/`False`. Verknüpfen mit `and`, `or`, `not`. Kein `xor`-Schlüsselwort (für bools: `a != b`).
+
+| x | y | `x and y` | `x or y` | `not x` |
+| --- | --- | --- | --- | --- |
+| T | T | T | T | F |
+| T | F | F | T | F |
+| F | T | F | T | T |
+| F | F | F | F | T |
+
+**Strings vergleichen** lexikographisch nach Zeichencode: Grossbuchstaben vor Kleinbuchstaben, Umlaute nach `z`. `"Zebra" < "apfel"` ist **True**. Ohne Gross/klein: beide Seiten `.lower()`.
+
+## 4. Strings
+
+<Box typ="definition" titel="Index und Slice">
+
+```
+ s =   P   y   t   h   o   n
+       0   1   2   3   4   5
+      -6  -5  -4  -3  -2  -1
+```
+
+- `s[0]` → `'P'`, `s[-1]` → `'n'`, `s[6]` → **IndexError**
+- `s[1:4]` → `'yth'` (**Stopp-Index nicht dabei**), `s[:2]` → `'Py'`, `s[2:]` → `'thon'`
+- `s[::-1]` → `'nohtyP'` (umgekehrt), `s[::2]` → `'Pto'`
+- `len(s)` → `6`
+
+</Box>
+
+| Operation | Beispiel | Ergebnis |
+| --- | --- | --- |
+| verketten / wiederholen | `"Hal" + "lo"`, `"." * 5` | `'Hallo'`, `'.....'` |
+| enthalten | `"an" in "banana"` | `True` |
+| zerlegen | `"a,b,c".split(",")` | `['a', 'b', 'c']` |
+| zusammenfügen | `"-".join(["a", "b"])` | `'a-b'` |
+| Gross/klein | `"Hallo".upper()`, `.lower()` | `'HALLO'`, `'hallo'` |
+| Leerraum weg | `"  x \n".strip()` | `'x'` |
+| ersetzen | `"a-b".replace("-", "+")` | `'a+b'` |
+| suchen | `"banana".find("n")`, `.count("a")` | `2`, `3` |
+| prüfen | `"42".isdigit()`, `"ab".isalpha()` | `True`, `True` |
+| Zeichencode | `ord("A")`, `chr(66)` | `65`, `'B'` |
+| f-String | `f"{x} kg"`, `f"{3.14159:.2f}"` | `'5 kg'`, `'3.14'` |
+
+:::danger[Strings sind unveränderlich]
+`name.upper()` ändert `name` **nicht**, es liefert einen **neuen** String: `name = name.upper()`. `s[0] = "H"` ist ein TypeError.
+:::
+
+## 5. Veränderlich oder unveränderlich?
+
+| unveränderlich (immutable) | veränderlich (mutable) |
+| --- | --- |
+| `int`, `float`, `bool`, `str`, `tuple` | `list`, `dict`, `set` |
+
+```python
+a = [1, 2, 3, 4]
+b = a              # b zeigt auf DIESELBE Liste
+a.pop()            # ändert das Objekt
+print(b)           # [1, 2, 3]   ← b sieht die Änderung
+a = [1, 2, 3, 4]   # a zeigt jetzt auf ein NEUES Objekt, b nicht
+```
+
+`id(x)` ist die Kennnummer des Objekts. Nach `a.pop()` bleibt `id(a)` gleich, nach `a = [...]` nicht.
+
+## 6. Debugging
+
+1. Code lesen und mit **Testfällen** prüfen.
+2. Mit `print` Zwischenwerte anzeigen.
+3. **Debugger** (PDB): Schritt für Schritt, Variablen ansehen.
+
+```python
+import pdb; pdb.set_trace()      # im Skript: hier anhalten
+# oder im Terminal: python -m pdb skript.py
+```
+
+| PDB-Befehl | Wirkung |
+| --- | --- |
+| `n` (next) | nächste Zeile |
+| `s` (step) | in Funktion hineingehen |
+| `c` (continue) | weiter bis zum nächsten Haltepunkt |
+| `b 12` | Haltepunkt in Zeile 12 |
+| `p x` | Wert von `x` anzeigen |
+| `l` (list) | Code um die aktuelle Zeile |
+| `q` | beenden |
+
+In **Spyder**: Haltepunkt durch Klick neben die Zeilennummer, blaue Debug-Knöpfe, Variable Explorer.
+
+## Aufgaben
+
+<Aufgabe nr="3.1" titel="Slicing" level="leicht">
+
+`s = "Datenbank"`. Was ergeben `s[0]`, `s[-1]`, `s[2:5]`, `s[:-4]`, `s[::-1]`, `s[5:100]`, `len(s)`?
+
+<Fragment slot="loesung">
+
+`'D'`, `'k'`, `'ten'`, `'Daten'`, `'knabnetaD'`, `'bank'` (Slices sind nachsichtig, kein Fehler), `9`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.2" titel="Typ und Wert" level="mittel">
+
+(a) `type(7 / 7)`, (b) `bool("0")`, (c) `"3" * 2 + "1"`, (d) `int("12") + float("0.5")`, (e) `"Apfel" < "apfel"`, (f) `len("a b\n")`.
+
+<Fragment slot="loesung">
+
+(a) `<class 'float'>`, (b) `True` (nicht leerer Text), (c) `'331'`, (d) `12.5`, (e) `True` (`'A'` = 65 < `'a'` = 97), (f) `4` (Leerzeichen und `\n` zählen).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.3" titel="Fehler finden" level="mittel">
+
+```python
+age = int(input("Enter your age: "))
+if age > 17:
+    print("Sorry, you are not old enough to drive a car.")
+else:
+    print("OK, you may drive a car.")
+```
+
+<Fragment slot="loesung">
+
+Die beiden Meldungen sind **vertauscht** (Beispiel aus V03). Mit einem Haltepunkt auf der `if`-Zeile sieht man `age = 20`, die Bedingung ist True, und trotzdem kommt „not old enough“.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- int, float, bool, str; Typ gehört zum Wert (`type()`).
+- `int("3.5")` ValueError, `int(3.9)` = 3; `bool` ist nur für `0`, `0.0`, `""`, `[]`, `{}`, `None` False.
+- Strings: Index ab 0, negativ von hinten, Slice ohne Stopp-Index; Methoden liefern neue Strings.
+- Listen sind veränderlich, Namen können sich ein Objekt teilen.
+- Debuggen: Testfälle, print, PDB (`n`, `s`, `c`, `b`, `p`).

@@ -1,0 +1,202 @@
+---
+title: 'L4: ER-Design – die Bausteine'
+description: Warum mehrere Tabellen (Redundanz, Update-, Insert-, Delete-Anomalie), Primärschlüssel, Fremdschlüssel und UNIQUE Constraint, Schritte des Datenbankentwurfs, ER-Notation mit Entitätstyp, Attribut und Beziehungstyp, Kardinalitäten und die daraus folgenden Constraints, unabhängige, ISA-abhängige, ID-abhängige und zusammengesetzte Entitätstypen.
+sidebar:
+  order: 4
+  label: 'L4 · ER-Bausteine'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+Bisher waren die Tabellen gegeben. Jetzt die umgekehrte Frage: **Wie kommt man zu einem guten Tabellenentwurf?** Das Werkzeug ist das Entity-Relationship-Diagramm (Peter Chen 1976) im ZHAW-Dialekt, der direkt zu Tabellen mit Schlüsseln führt.
+:::
+
+## 1. Warum nicht alles in eine Tabelle?
+
+Eine grosse Tabelle `BestellID | Produkt | KundenID | Vorname | Nachname | Stadt` erspart Joins, hat aber vier Probleme:
+
+| Problem | Beispiel |
+| --- | --- |
+| **Redundanz** | Bernd Müller steht bei jeder seiner Bestellungen erneut in der Tabelle. |
+| **Update-Anomalie** | Müller zieht um. Wird eine Zeile vergessen, wohnt er gleichzeitig in Hamburg und Bern. |
+| **Insert-Anomalie** | Neue Kundin ohne Bestellung kann nicht gespeichert werden (PK wäre die BestellID). |
+| **Delete-Anomalie** | Clara storniert ihre einzige Bestellung. Mit der Zeile verschwindet die ganze Kundin. |
+
+Ziel des ER-Designs: diese Probleme **von vornherein** vermeiden (normalisierte Daten).
+
+## 2. Schlüssel
+
+<Box typ="definition" titel="Primärschlüssel (PK)">
+
+Attribut oder Attributkombination, deren Wert **jeden Datensatz eindeutig identifiziert**. Zwei Regeln: **eindeutig** (UNIQUE) und **nie NULL**. Genau **einer** pro Tabelle. Darf aus mehreren Attributen bestehen und muss weder künstlich noch numerisch sein.
+
+</Box>
+
+Nachname, Stadt oder Vorname + Nachname sind schlechte PKs (es gibt zwei Anna Schmidt). Deshalb meist ein **künstlicher Schlüssel** (KundenID, AHV-Nummer-Prinzip).
+
+<Box typ="definition" titel="Fremdschlüssel (FK)">
+
+Attribut(kombination), das auf den Primärschlüssel einer anderen (oder derselben) Tabelle verweist. Zweck: **Beziehungen herstellen** (Joins) und **referenzielle Integrität**: keine Bestellung für Kunde 104, wenn es ihn nicht gibt; Kunde 101 nicht löschbar, solange Bestellungen auf ihn verweisen.
+
+</Box>
+
+| | Primärschlüssel | UNIQUE Constraint |
+| --- | --- | --- |
+| Zweck | Datensatz identifizieren, Ziel von FKs | Eindeutigkeit eines fachlichen Attributs, erzwingt 1:1 |
+| NULL | nie | erlaubt |
+| Anzahl pro Tabelle | genau einer | beliebig viele |
+| Duplikate | nein | nein |
+
+## 3. Schritte des Datenbankentwurfs
+
+1. **Benutzeranforderungen** sammeln (Informationen, Operationen)
+2. **Konzeptuelles Schema** entwerfen (ER-Diagramm)
+3. **Funktionale Anforderungen** spezifizieren (lesen, schreiben, ändern, löschen)
+4. Konzeptuelles Schema **verifizieren** (alles möglich? Performance?)
+5. **Konvertierung** ins relationale Modell (Tabellen)
+6. **Physisches Design** (Indexe, Partitionierung; nur bei grossen Anwendungen)
+
+Warum ist Schritt 2 so wichtig? Physische Änderungen betreffen nur die Performance, **konzeptuelle** Änderungen ändern, welche Abfragen überhaupt möglich sind. Zwei Fallstricke: **unnötige Redundanz** und **unvollständige Repräsentation**. Es gibt selten *das eine* richtige Design.
+
+## 4. ER-Notation
+
+| Element | Symbol | relational |
+| --- | --- | --- |
+| **Entitätstyp** (≈ Klasse) | Rechteck | Tabelle |
+| **Entität** (≈ Objekt) | | Zeile |
+| **Attribut** | Oval, Linie zum Kästchen | Spalte |
+| **Primärschlüssel** | Attribut **unterstrichen** | PK |
+| **Beziehungstyp** | Rhombus mit Pfeilen 1 / m | eigene Tabelle mit FKs |
+| **ISA-Abhängigkeit** | Pfeil mit **ISA** | FK = PK |
+| **ID-Abhängigkeit** | Pfeil mit **ID** | FK ⊂ PK |
+| **zusammengesetzter Entitätstyp** | Rechteck **um** den Rhombus | Tabelle, an der weitere hängen |
+
+Nur **einfache** Attribute: Hinter einem Attribut steckt **ein** Wert, keine Liste. Der Dialekt liefert Relationen in IDNF, **vermeidet NULLs** und lässt nur Semantik zu, die das DBMS überwachen kann.
+
+## 5. Beziehungstyp und Kardinalitäten
+
+```
+                         ◇ Angestellt ◇
+ ┌─────────┐     m      Pname, Pvorname      1     ┌───────┐
+ │ Person  │◀────────── Fname, seit ──────────────▶│ Firma │
+ │ Name    │                                       │ Name  │
+ │ Vorname │                                       └───────┘
+ └─────────┘
+```
+
+- Der Beziehungstyp **erbt die PKs** der verbundenen Entitätstypen, dort werden sie zu **Fremdschlüsseln**. Bei Namenskonflikten umbenennen (`Pname`, `Fname`, weil `Name` doppelt wäre).
+- Er kann eigene Attribute haben (`seit`).
+- **Pfeil lesen:** von der anderen Seite her durch den Rhombus zum Pfeil: „Eine **Person** ist in höchstens **1 Firma** angestellt.“ „Eine **Firma** hat **m** (beliebig viele, auch 0) Personen angestellt.“ „Höchstens 1“ schliesst 0 ein.
+
+<Box typ="satz" titel="Kardinalität → Constraint im Beziehungstyp B zwischen E und F">
+
+| Pfeil zu E | Pfeil zu F | Bedeutung | Primärschlüssel von B |
+| --- | --- | --- | --- |
+| m | **1** | jedes E hat höchstens ein F | **FK von E** |
+| **1** | m | jedes F hat höchstens ein E | **FK von F** |
+| **1** | **1** | 1:1 | FK von E **und** FK von F je eindeutig: einer PK, der andere **UNIQUE** |
+| m | m | m:m | **FK von E + FK von F kombiniert** |
+
+Merksatz: **Die Seite, die höchstens einen Partner hat, liefert den PK.** Im Beispiel: jede Person höchstens eine Firma → PK von Angestellt = `{Pname, Pvorname}`. Dann kann es zu einer Person auch nur einen `Fname` geben.
+
+</Box>
+
+Ein Beziehungstyp ist **existentiell abhängig** von den Entitätstypen, die er verbindet.
+
+## 6. Abhängige Entitätstypen
+
+### Unabhängig
+
+Existiert für sich (Person, Firma). Eigener, frei gewählter PK.
+
+### ISA-abhängig (Generalisierung / Spezialisierung)
+
+```
+ ┌──────────┐  ISA  ┌───────────────────┐  ISA  ┌───────────┐
+ │  Kunde   │──────▶│ Geschäftspartner  │◀──────│ Lieferant │
+ │  G#      │       │ G#, Adresse       │       │ G#        │
+ └──────────┘       └───────────────────┘       └───────────┘
+```
+
+- Ein Kunde **ist ein** Geschäftspartner. Ein Geschäftspartner **kann** Kunde, Lieferant oder beides sein.
+- Der geerbte Schlüssel `G#` ist im abhängigen Typ **zugleich FK und PK**.
+- Pro Geschäftspartner **höchstens ein** Kunden-Eintrag.
+- Lohnt sich, wenn die Spezialisierungen sich deutlich unterscheiden (eigene Attribute, eigene Beziehungen) und Gemeinsames (Adresse) zusammengefasst werden kann.
+
+### ID-abhängig (Hierarchie)
+
+```
+ ┌────────────────┐  ID   ┌───────────────┐
+ │ PhysischesBuch │──────▶│ LogischesBuch │
+ │ ISBN, Ex#      │       │ ISBN, Titel   │
+ └────────────────┘       └───────────────┘
+```
+
+- Zu einem logischen Buch gibt es **beliebig viele** physische Exemplare, zu einem Exemplar genau ein logisches Buch.
+- Der geerbte Schlüssel reicht nicht, es braucht ein **zusätzliches identifizierendes Attribut**: PK = `{ISBN, Ex#}`.
+- Identifizierbar nur **innerhalb der Hierarchie**, wie ein Kind über seinen Vornamen innerhalb der Familie.
+
+<Box typ="satz" titel="ISA oder ID?">
+
+| | ISA-abhängig | ID-abhängig |
+| --- | --- | --- |
+| Idee | Spezialisierung | Hierarchie, Teil von |
+| PK | geerbter Schlüssel $M$ **allein** | $M \cup N$ mit mindestens einem **zusätzlichen** Attribut |
+| Anzahl pro übergeordneter Entität | **höchstens eine** | **beliebig viele** |
+
+</Box>
+
+### Zusammengesetzter Entitätstyp
+
+Soll an einen **Beziehungstyp** ein weiterer Entitätstyp gehängt werden, wird der Rhombus von einem **Rechteck umschlossen**. Beispiel: Vereinbarung (m:m) zwischen Mitarbeiter und Projekt mit beliebig vielen Details:
+
+- PK von Vereinbarung = `{M#, P#}` (m:m).
+- Details ist **ID-abhängig** von Vereinbarung: PK = `{M#, P#, D#}`.
+- **Warum ID und nicht ISA?** Pro Vereinbarung soll es **unterschiedlich viele** (auch keine) Details geben. ISA erlaubt höchstens eines.
+
+## Aufgaben
+
+<Aufgabe nr="4.1" titel="Anomalien erkennen" level="leicht">
+
+Tabelle `Kurs(KursNr, Titel, DozentName, DozentBuero, Student)` mit PK `{KursNr, Student}`. Nenne je ein Beispiel für Update-, Insert- und Delete-Anomalie.
+
+<Fragment slot="loesung">
+
+- **Update:** Dozent wechselt das Büro, es muss in jeder Zeile jedes seiner Kurse geändert werden.
+- **Insert:** Ein neuer Kurs ohne eingeschriebene Studierende kann nicht erfasst werden (Student ist Teil des PK, darf nicht NULL sein).
+- **Delete:** Der letzte Student meldet sich ab, mit ihm verschwinden Titel und Dozent des Kurses.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.2" titel="Primärschlüssel des Beziehungstyps" level="mittel">
+
+Bestimme den PK des Beziehungstyps: (a) Student *belegt* Kurs (m:m). (b) Mitarbeiter *leitet* Abteilung, jede Abteilung hat genau einen Leiter, jeder Mitarbeiter leitet höchstens eine Abteilung. (c) Auto *gehört* Person, jedes Auto gehört höchstens einer Person.
+
+<Fragment slot="loesung">
+
+(a) `{StudNr, KursNr}`. (b) 1:1: z. B. PK `{AbtNr}` **und** UNIQUE `{MNr}` (oder umgekehrt). (c) Jedes Auto hat höchstens einen Besitzer → PK = `{AutoNr}` (FK des Autos).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.3" titel="ISA, ID oder Beziehung?" level="mittel">
+
+Wie modellierst du: (a) Ein Mitarbeiter kann mehrere Telefonnummern haben. (b) Manche Personen sind Studierende mit Matrikelnummer und Studiengang. (c) Ein Hotel hat Zimmer, Zimmernummern sind nur innerhalb eines Hotels eindeutig. (d) Personen besuchen Restaurants.
+
+<Fragment slot="loesung">
+
+(a) **ID-abhängig** `TelNr(P#, Nr, Typ)`, PK `{P#, Nr}`. (b) **ISA**: `Student` ISA `Person`, PK = `P#`. (c) **ID-abhängig**: `Zimmer(HotelNr, ZimmerNr)`, PK `{HotelNr, ZimmerNr}`. (d) **Beziehungstyp** (m:m), da keine existentielle Abhängigkeit.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Eine Tabelle für alles → Redundanz, Update-/Insert-/Delete-Anomalie.
+- PK: eindeutig, nicht NULL, einer pro Tabelle. FK: verweist auf PK, sichert referenzielle Integrität. UNIQUE: erlaubt NULL, mehrere möglich.
+- Rechteck = Entitätstyp, Oval = Attribut (PK unterstrichen), Rhombus = Beziehungstyp mit 1/m-Pfeilen.
+- PK des Beziehungstyps: die Seite mit höchstens einem Partner; m:m = Kombination; 1:1 = PK + UNIQUE.
+- ISA: FK = PK, höchstens eins. ID: FK + zusätzliches Attribut = PK, beliebig viele. Rechteck um Rhombus = zusammengesetzt.

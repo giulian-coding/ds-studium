@@ -1,0 +1,58 @@
+---
+title: Datenbanken
+description: Übersicht über das Modul Datenbanken – relationales Modell, SQL, Entity-Relationship-Design, DDL/DML, Indexe, Transaktionen und Web-Anwendungen.
+sidebar:
+  order: 0
+  label: Übersicht
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+Datenbanken, HS 2026, Dozent J. Fürst (ZHAW). Das Modul hat zwei grosse Stränge, die sich abwechseln: **Entwerfen** (ER-Design, wie kommt man zu guten Tabellen?) und **Abfragen** (SQL). Am Schluss folgen Performance (Indexe), Sicherheit im Mehrbenutzerbetrieb (Transaktionen) und die Anbindung an eine Web-App.
+
+:::tip[Prüfungsrelevanz]
+Lektion 5 sagt es ausdrücklich: **„In der Prüfung wird sehr wahrscheinlich eine solche Problemstellung drankommen“**, gemeint ist ein ER-Modell aus einer Anforderungsbeschreibung in Prosa. Rechne ausserdem mit **SQL-Abfragen von Hand** (JOIN, GROUP BY/HAVING, Subqueries, NULL-Fallen) und mit Verständnisfragen im Stil der Selbsttests am Ende jeder Lektion.
+:::
+
+## Lektionen
+
+<CardGrid>
+	<LinkCard title="L1–2 · Grundlagen & relationales Modell" description="DBS/DBMS, Datenarten, Dateisystem vs. DBMS, Datenmodelle, Dreiebenen-Architektur, Relation, Tupel, Domäne, Schema" href="/semester-1/datenbanken/l01-02-grundlagen/" />
+	<LinkCard title="L3 · SQL-Einführung" description="SELECT/FROM/WHERE, Bags und DISTINCT, LIKE und Regex, NULL und dreiwertige Logik, Joins, ORDER BY" href="/semester-1/datenbanken/l03-sql-einfuehrung/" />
+	<LinkCard title="L4 · ER-Design: Bausteine" description="Anomalien, Primär-/Fremdschlüssel, UNIQUE, ER-Notation, Kardinalitäten, ISA-, ID-abhängig, zusammengesetzt" href="/semester-1/datenbanken/l04-er-grundlagen/" />
+	<LinkCard title="L5–6 · ER-Design: Vorgehen & Regeln" description="Handyzubehör-Shop Schritt für Schritt, Selbstbeziehung, sechs Regeln, Schlüssel anreichern, Normalformen" href="/semester-1/datenbanken/l05-06-er-modellieren/" />
+	<LinkCard title="L7 · SQL DDL und DML" description="CREATE TABLE, Datentypen, Domains, Constraints, ISA/ID in SQL, referenzielle Aktionen, ALTER, INSERT/UPDATE/DELETE" href="/semester-1/datenbanken/l07-ddl-dml/" />
+	<LinkCard title="L8–9 · SQL-Abfragen vertieft" description="GROUP BY, HAVING, Aggregatfunktionen, Verarbeitungsreihenfolge, Mengenoperatoren, Subqueries, Outer Joins, CASE, Views" href="/semester-1/datenbanken/l08-09-sql-abfragen/" />
+	<LinkCard title="L10 · Indexe" description="Speicherhierarchie, Seiten, Heap/Hash/ISAM/B*-Baum, Indexarten, EXPLAIN ANALYZE, wann lohnt sich ein Index" href="/semester-1/datenbanken/l10-indexe/" />
+	<LinkCard title="L11 · Transaktionen" description="ACID, Lost Update, Dirty/Non-Repeatable/Phantom Read, Isolationsebenen, BEGIN/COMMIT/ROLLBACK" href="/semester-1/datenbanken/l11-transaktionen/" />
+	<LinkCard title="L12 · Web-Anwendung & Praxis" description="Drei-Schichten-Architektur, Streamlit, Mini-Projekt, SQL in der Praxis: Datenqualität mit CHECK, COPY" href="/semester-1/datenbanken/l12-web-praxis/" />
+	<LinkCard title="🏋️ SQL-Training" description="Übungsdatenbank Cafés & heisse Schokolade mit 15 Aufgaben, alle Lösungen ausgeführt" href="/semester-1/datenbanken/sql-training/" />
+	<LinkCard title="📄 Cheat Sheet (8 Seiten, PDF)" description="Zusammenfassung zum Ausdrucken für die Prüfung" href="/semester-1/datenbanken/cheat-sheet/" />
+</CardGrid>
+
+## Der rote Faden
+
+| Frage | Werkzeug | Lektion |
+| --- | --- | --- |
+| Warum überhaupt eine Datenbank? | Persistenz, Integrität, Mehrbenutzer, ACID | L1, L11 |
+| Wie sehen die Daten aus? | Relation = Tabelle, Tupel = Zeile, Attribut = Spalte | L2 |
+| Wie komme ich zu guten Tabellen? | ER-Diagramm → angereichert mit PK/FK/UNIQUE → Tabellen | L4–L6 |
+| Wie lege ich sie an? | `CREATE TABLE` mit Constraints | L7 |
+| Wie frage ich ab? | `SELECT … FROM … WHERE … GROUP BY … HAVING … ORDER BY` | L3, L8, L9 |
+| Wie wird es schnell? | Index, `EXPLAIN ANALYZE` | L10 |
+| Was passiert bei gleichzeitigen Zugriffen? | Transaktionen, Isolationsebenen | L11 |
+| Wie kommt eine Oberfläche dazu? | Drei-Schichten-Architektur, Streamlit | L12 |
+
+## Lernstand
+
+| Lektion | Thema | Seite | Selbst geübt |
+| --- | --- | --- | --- |
+| 1–2 | Grundlagen, relationales Modell | ✅ | ☐ |
+| 3 | SQL-Einführung, Joins | ✅ | ☐ |
+| 4 | ER-Bausteine | ✅ | ☐ |
+| 5–6 | ER modellieren, Regeln, Normalformen | ✅ | ☐ |
+| 7 | DDL, DML | ✅ | ☐ |
+| 8–9 | GROUP BY, Subqueries, Outer Joins, Views | ✅ | ☐ |
+| 10 | Indexe | ✅ | ☐ |
+| 11 | Transaktionen | ✅ | ☐ |
+| 12 | Web-App, Praxis | ✅ | ☐ |

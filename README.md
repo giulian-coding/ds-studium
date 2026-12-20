@@ -33,6 +33,9 @@ src/
       lineare-algebra-1/          ← Lineare Algebra 1 (Kapitel 1–5, Cheat Sheet)
       expd-r/                     ← ExpD R-Praktikum P1–P12 (eigene Sidebar-Gruppe, Ausgaben mit R getestet)
       expd/                       ← Explorative Datenanalyse (W1–W14, Probeprüfung, Cheat Sheet)
+      datenbanken/                ← Datenbanken (L1–L12, SQL-Training, Cheat Sheet; SQL-Ergebnisse ausgeführt)
+      programmieren-1/            ← Programmieren 1 / Python (V01–V14, Cheat Sheet = 1 A4-Blatt)
+      programmieren-1-pruefung/   ← PROG1 Prüfungsvorbereitung (Mixed Pickles, P13 und P06 gelöst)
   components/
     Box.astro                     ← Definition / Satz / Beispiel / Bemerkung
     Aufgabe.astro                 ← Aufgabe mit aufklappbarem Hinweis + Lösung
@@ -60,7 +63,7 @@ lektionen/<modul>/                ← Original-Folien (PDF, nicht im Git)
 lektionen/<modul>/_md/            ← bereinigter Folientext (Overlays/Kopfzeilen entfernt), spart beim Einlesen Tokens
 cheatsheets/                      ← LaTeX-Quellen der Cheat Sheets
   preamble.tex                    ← gemeinsames Layout
-  analysis-1.tex, expd.tex, lineare-algebra-1.tex
+  analysis-1.tex, datenbanken.tex, expd.tex, lineare-algebra-1.tex, programmieren-1.tex
   build.sh                        ← baut PDFs nach public/cheatsheets/
 public/cheatsheets/*.pdf          ← fertige PDFs (werden mit der Seite ausgeliefert)
 ```
@@ -71,7 +74,7 @@ public/cheatsheets/*.pdf          ← fertige PDFs (werden mit der Seite ausgeli
 npm run cheatsheets   # xelatex → public/cheatsheets/analysis-1.pdf, expd.pdf
 ```
 
-Benötigt `xelatex` und die statischen Noto-Sans-Fonts (`/usr/share/fonts/google-noto/`). Das Seitenlimit hängt vom Prüfungsreglement des Moduls ab und steht oben in der jeweiligen `.tex`-Datei: `\newcommand{\maxseiten}{N}` (Fusszeile „Seite x von N“). Mathe-Module (z. B. Analysis 1): **8 Seiten**. ExpD: **10 Seiten** (5 A4-Blätter). Das Build-Skript meldet, wenn ein PDF das Ziel nicht genau trifft. Neues Modul: `.tex` kopieren, `\maxseiten` setzen und Inhalt anpassen; `build.sh` baut automatisch alle `.tex`-Dateien. Am Ende jedes Moduls verlinkt eine Seite `cheat-sheet.mdx` (mit `sidebar.order: 99`) auf das PDF.
+Benötigt `xelatex` und die statischen Noto-Sans-Fonts (`/usr/share/fonts/google-noto/`). Das Seitenlimit hängt vom Prüfungsreglement des Moduls ab und steht oben in der jeweiligen `.tex`-Datei: `\newcommand{\maxseiten}{N}` (Fusszeile „Seite x von N“). Mathe-Module (Analysis 1, Lineare Algebra 1) und Datenbanken: **8 Seiten**. ExpD: **10 Seiten** (5 A4-Blätter). Programmieren 1: **2 Seiten** (1 A4-Blatt). Das Build-Skript meldet, wenn ein PDF das Ziel nicht genau trifft. Neues Modul: `.tex` kopieren, `\maxseiten` setzen und Inhalt anpassen; `build.sh` baut automatisch alle `.tex`-Dateien. Am Ende jedes Moduls verlinkt eine Seite `cheat-sheet.mdx` (mit `sidebar.order: 99`) auf das PDF.
 
 ## Neue Woche hinzufügen
 

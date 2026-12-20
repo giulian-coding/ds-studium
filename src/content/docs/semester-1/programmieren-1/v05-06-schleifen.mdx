@@ -1,0 +1,213 @@
+---
+title: 'V05–06: Listen und Schleifen'
+description: Listen-Grundlagen, for-Schleife über Listen, Strings und range, range(start, stop, step), Akkumulator für Summe, Zähler und Maximum, while-Schleife, Endlosschleife und break, continue, Eingabe wiederholen bis gültig, enumerate, verschachtelte Schleifen und 2D-Listen.
+sidebar:
+  order: 5
+  label: 'V05–06 · Schleifen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+## 1. Listen (Kurzfassung, mehr in V09)
+
+```python
+temps = [12.5, 14.0, 11.0, 13.5]
+temps[0], temps[-1]          # 12.5  13.5
+len(temps)                   # 4
+temps.append(15.0)           # anhängen
+sum(temps), max(temps), min(temps)
+14.0 in temps                # True
+```
+
+## 2. for-Schleife
+
+```python
+for t in temps:              # direkt über die Elemente
+    print(t)
+for c in "Hallo":            # über die Zeichen eines Strings
+    print(c)
+for i in range(5):           # 0 1 2 3 4
+    print(i)
+```
+
+<Box typ="satz" titel="range(start, stop, step)">
+
+Liefert `start, start+step, …` **ohne `stop`**.
+
+| Aufruf | Zahlen |
+| --- | --- |
+| `range(5)` | 0 1 2 3 4 |
+| `range(2, 6)` | 2 3 4 5 |
+| `range(1, 10, 3)` | 1 4 7 |
+| `range(10, 0, -2)` | 10 8 6 4 2 |
+| `range(5, 1)` | **nichts** (Schritt +1 kommt nie an) |
+
+</Box>
+
+### Akkumulator
+
+```python
+total = 0                    # 1. Akkumulator vor der Schleife
+for t in temps:
+    total += t               # 2. in jeder Runde aktualisieren
+mittel = total / len(temps)  # 3. nach der Schleife verwenden
+
+anzahl_warm = 0              # Zähler
+for t in temps:
+    if t > 13:
+        anzahl_warm += 1
+
+best = temps[0]              # Maximum: mit dem ersten Element starten, nicht mit 0!
+for t in temps:
+    if t > best:
+        best = t
+```
+
+**Index dazu?** `for i in range(len(temps)):` (indirekt) oder `for i, t in enumerate(temps):`.
+
+## 3. while-Schleife
+
+```python
+import random
+augen = 0
+while augen != 6:                    # Bedingung oben, läuft solange True
+    augen = random.randint(1, 6)
+    print("gewürfelt:", augen)
+```
+
+- Die Bedingung muss irgendwann **falsch** werden, sonst **Endlosschleife** (Abbruch mit Ctrl+C).
+- `while` nimmt man, wenn die **Anzahl Durchläufe nicht vorher bekannt** ist; `for`, wenn man über etwas Bekanntes läuft.
+- `break` verlässt die Schleife sofort, `continue` springt zur nächsten Runde.
+
+```python
+# Eingabe wiederholen, bis sie gültig ist
+while True:
+    text = input("Ganze Zahl >= 0: ")
+    if text.isdigit():
+        break
+    print("Ungültig, nochmals.")
+zahl = int(text)
+```
+
+## 4. Verschachtelte Schleifen
+
+```python
+for zeile in range(1, 4):
+    for spalte in range(1, 4):
+        print(zeile * spalte, end="\t")
+    print()                          # Zeilenumbruch nach jeder Zeile
+# 1  2  3
+# 2  4  6
+# 3  6  9
+```
+
+Der innere Block läuft **äussere × innere** Male (hier 3 · 3 = 9).
+
+### 2D-Listen (Raster)
+
+```python
+m = [[1, 2, 3],
+     [4, 5, 6]]
+m[1][2]                              # 6: zuerst Zeile, dann Spalte
+for zeile in m:                      # direkt
+    print(sum(zeile))                # Zeilensummen 6, 15
+for y in range(len(m)):              # mit Indizes
+    for x in range(len(m[y])):
+        print(y, x, m[y][x])
+```
+
+**Nachbarn** im Raster: `m[y-1][x]`, `m[y+1][x]`, `m[y][x-1]`, `m[y][x+1]`; vorher Ränder prüfen (`0 <= y+1 < len(m)`), sonst IndexError oder (bei `-1`) das letzte Element.
+
+## Aufgaben
+
+<Aufgabe nr="5.1" titel="Schleife verfolgen" level="mittel">
+
+```python
+b = 0
+while b < 10:
+    b += b + 1
+print(b)
+```
+
+Was wird ausgegeben? (Mixed-Pickles-Aussage aus P13: „11“.)
+
+<Check client:load frage="\text{Ausgabe} =" loesung={[15]} />
+
+<Fragment slot="loesung">
+
+`b += b + 1` heisst `b = b + (b + 1) = 2b + 1`: 0 → 1 → 3 → 7 → 15. Bei 15 ist `b < 10` falsch, Ausgabe **15**. Die Aussage ist falsch.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.2" titel="Wie oft?" level="leicht">
+
+Wie oft wird `print("x")` ausgeführt?
+
+```python
+for i in range(4):
+    for j in range(i):
+        print("x")
+```
+
+<Check client:load frage="\text{Anzahl} =" loesung={[6]} />
+
+<Fragment slot="loesung">
+
+i = 0: 0-mal, i = 1: 1, i = 2: 2, i = 3: 3 → **6**.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.3" titel="String mit Kommas (P06)" level="mittel">
+
+Erzeuge in einer Variablen den String `1,2,3,...,97,98,99` (ohne Komma am Anfang und Ende) mit einer Schleife und gib ihn aus.
+
+<Fragment slot="loesung">
+
+```python
+text = ""
+for i in range(1, 100):
+    text += str(i)
+    if i < 99:
+        text += ","
+print(text)
+# kürzer: ",".join(str(i) for i in range(1, 100))
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.4" titel="Quadrat aus Sternen (P13)" level="mittel">
+
+`draw_square(5)` soll einen hohlen 5×5-Rahmen aus `*` ausgeben.
+
+<Fragment slot="loesung">
+
+```python
+def draw_square(n):
+    print("*" * n)
+    for i in range(n - 2):
+        print("*" + " " * (n - 2) + "*")
+    print("*" * n)
+
+draw_square(5)
+# *****
+# *   *
+# *   *
+# *   *
+# *****
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `for x in folge` (direkt), `for i in range(len(folge))` (Index), `enumerate` (beides).
+- `range(start, stop, step)` ohne stop; `range(5, 1)` ist leer.
+- Akkumulator: vorher initialisieren, in der Schleife aktualisieren, danach verwenden; Maximum mit erstem Element starten.
+- `while` für unbekannte Anzahl, Bedingung muss falsch werden; `break`, `continue`.
+- Verschachtelt: innerer Block läuft äussere × innere Male; `m[zeile][spalte]`.

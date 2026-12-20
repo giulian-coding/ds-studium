@@ -1,0 +1,392 @@
+---
+title: 'SQL-Training: Cafés und heisse Schokolade'
+description: Übungsdatenbank im Stil von Praktikum 8 (Swiss Hot Chocolate) mit 16 Abfrageaufgaben von leicht bis schwer – Aggregate, LIKE/ILIKE, GROUP BY/HAVING, CROSS JOIN, LEFT JOIN mit COALESCE, korrelierte Subqueries, NOT IN, ALL, CASE, Mengenoperatoren und Constraint-Verletzungen. Alle Ergebnisse wurden ausgeführt.
+sidebar:
+  order: 11
+  label: '🏋️ SQL-Training'
+---
+
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[So übst du]
+Erst die Abfrage **auf Papier** schreiben, dann die Lösung aufklappen. Wer selbst ausführen will: Das Skript [schoggi-uebung.sql](/datenbanken/schoggi-uebung.sql) in pgAdmin oder `psql` laufen lassen. Die angegebenen Ergebnisse stammen aus einer echten Ausführung mit genau diesen Daten.
+:::
+
+## Die Datenbank
+
+```
+besucher(name, vorname, strasse, gebtag)                PK {name, vorname}
+cafe(name, strasse, kuchen_preis)                       PK {name}
+schokolade(sorte, chocolatier, typ)                     PK {sorte}
+gast(bname, bvorname → besucher, cname → cafe, frequenz)          PK {bname, bvorname, cname}
+sortiment(cname → cafe, sorte → schokolade, portionen)            PK {cname, sorte}
+lieblings_schoggi(bname, bvorname → besucher, sorte → schokolade, bewertung 1–6)
+```
+
+| besucher | | | |
+| --- | --- | --- | --- |
+| Meier, Anna | Bachweg | 2001-03-14 | |
+| Meier, Paul | Bachweg | 1998-11-02 | |
+| Huber, Lea | Seestrasse | 2003-07-21 | |
+| Keller, Philipp | Marktgasse | 1995-01-30 | |
+| Brunner, Tim | Bachweg | 2000-05-05 | |
+| Frei, Sophie | Seestrasse | NULL | |
+
+| cafe | strasse | kuchen_preis |
+| --- | --- | --- |
+| Löwen | Marktgasse | 6.50 |
+| Ochsen | Marktgasse | 5.00 |
+| Sonne | Seestrasse | 7.50 |
+| Krone | Marktgasse | 4.80 |
+| Bären | Bahnhofstrasse | 6.00 |
+
+| schokolade | chocolatier | typ |
+| --- | --- | --- |
+| Classic | Schoggi AG | Milch |
+| Noir 70 | Schoggi AG | Dunkel |
+| Blanc | Kakao & Co | Weiss |
+| Chili | Kakao & Co | Dunkel |
+
+| gast (bname, bvorname, cname, frequenz) | sortiment (cname, sorte, portionen) | lieblings_schoggi (b…, sorte, bewertung) |
+| --- | --- | --- |
+| Meier Anna · Löwen · 3 | Löwen · Classic · 40 | Meier Anna · Classic · 5 |
+| Meier Anna · Sonne · 1 | Löwen · Noir 70 · 15 | Meier Paul · Noir 70 · 6 |
+| Meier Paul · Löwen · 2 | Ochsen · Classic · 25 | Huber Lea · Classic · 5 |
+| Huber Lea · Ochsen · 4 | Sonne · Blanc · 10 | Keller Philipp · Chili · 4 |
+| Keller Philipp · Löwen · 1 | Sonne · Chili · 30 | Brunner Tim · Classic · 4 |
+| Keller Philipp · Krone · 5 | Krone · Classic · 20 | Brunner Tim · Blanc · 3 |
+| Brunner Tim · Sonne · 2 | Bären · Noir 70 · 12 | |
+
+## Aggregate und Filter
+
+<Aufgabe nr="T1" titel="Durchschnittsvorrat" level="leicht">
+
+Wie hoch ist der durchschnittliche Portionen-Vorrat im Sortiment? Die Spalte soll `durchschnittsvorrat` heissen.
+
+<Check client:load frage="\text{Durchschnitt} \approx" loesung={[21.71]} toleranz={0.01} />
+
+<Fragment slot="loesung">
+
+```sql
+SELECT AVG(portionen) AS durchschnittsvorrat FROM sortiment;
+-- 21.714…   (152 / 7)
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T2" titel="Strassen mit 'bach'" level="leicht">
+
+Welche Besucher (name, vorname, strasse) wohnen an einer Strasse, die „bach“ enthält? Was passiert mit `LIKE '%bach%'` in PostgreSQL?
+
+<Fragment slot="loesung">
+
+```sql
+SELECT name, vorname, strasse FROM besucher WHERE strasse ILIKE '%bach%';
+-- oder: WHERE LOWER(strasse) LIKE '%bach%'
+-- Meier Anna, Meier Paul, Brunner Tim (alle Bachweg)
+```
+
+In PostgreSQL ist `LIKE` **case-sensitiv**: `'%bach%'` findet „**B**achweg“ nicht, das Ergebnis ist leer. Genau das ist das „Problem“ aus Praktikum 8. (SQLite und MySQL vergleichen standardmässig ohne Gross-/Kleinschreibung, deshalb wirkt es dort.)
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T3" titel="Strassen mit vielen Cafés" level="leicht">
+
+An welchen Strassen gibt es mindestens drei Cafés?
+
+<Fragment slot="loesung">
+
+```sql
+SELECT strasse, COUNT(*) AS anzahl
+FROM cafe
+GROUP BY strasse
+HAVING COUNT(*) >= 3;
+-- Marktgasse | 3
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T4" titel="Kreuzprodukt" level="leicht">
+
+Wie viele Zeilen hat `cafe CROSS JOIN besucher`? Wie schreibt man es ohne `CROSS JOIN`? Wozu kann das nützlich sein?
+
+<Check client:load frage="\text{Zeilen} =" loesung={[30]} />
+
+<Fragment slot="loesung">
+
+```sql
+SELECT COUNT(*) FROM cafe CROSS JOIN besucher;   -- 30
+SELECT COUNT(*) FROM cafe, besucher;             -- dasselbe
+```
+
+$5 \cdot 6 = 30$: jede Kombination. Nützlich, um **alle möglichen Paare** zu erzeugen (z. B. Einladungsliste jeder Person für jedes Café, Spielplan, Kalender × Mitarbeitende) und danach mit `EXCEPT` die vorhandenen abzuziehen.
+
+</Fragment>
+</Aufgabe>
+
+## Joins und Gruppen
+
+<Aufgabe nr="T5" titel="Besuche pro Woche, auch 0" level="mittel">
+
+Liste aller Besucher mit name, vorname und der Summe ihrer wöchentlichen Café-Besuche. Wer nie Gast ist, soll mit 0 erscheinen.
+
+<Fragment slot="loesung">
+
+```sql
+SELECT b.name, b.vorname, COALESCE(SUM(g.frequenz), 0) AS besuche
+FROM besucher b
+  LEFT JOIN gast g ON b.name = g.bname AND b.vorname = g.bvorname
+GROUP BY b.name, b.vorname
+ORDER BY besuche DESC, b.name;
+```
+
+| name | vorname | besuche |
+| --- | --- | --- |
+| Keller | Philipp | 6 |
+| Huber | Lea | 4 |
+| Meier | Anna | 4 |
+| Brunner | Tim | 2 |
+| Meier | Paul | 2 |
+| Frei | Sophie | **0** |
+
+Ohne `LEFT JOIN` fehlt Sophie Frei, ohne `COALESCE` stünde NULL statt 0. Join über **beide** PK-Spalten!
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T6" titel="Chocolatiers" level="mittel">
+
+Liste der Chocolatiers mit der Anzahl Sorten und der Anzahl **verschiedener** Schokoladentypen.
+
+<Fragment slot="loesung">
+
+```sql
+SELECT chocolatier, COUNT(*) AS sorten, COUNT(DISTINCT typ) AS typen
+FROM schokolade
+GROUP BY chocolatier
+ORDER BY chocolatier;
+-- Kakao & Co | 2 | 2
+-- Schoggi AG | 2 | 2
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T7" titel="Einstimmig bewertet" level="mittel">
+
+Welche Sorten wurden von allen mit derselben Note bewertet?
+
+<Fragment slot="hinweis">
+
+„Alle gleich“ heisst: kleinste Note = grösste Note.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+```sql
+SELECT sorte
+FROM lieblings_schoggi
+GROUP BY sorte
+HAVING MIN(bewertung) = MAX(bewertung);
+-- Blanc, Chili, Noir 70     (Classic: 4 bis 5)
+```
+
+Achtung: Diese drei haben nur **eine** Bewertung, sind also trivial „einstimmig“. Will man mindestens zwei Stimmen, ergänzt man `AND COUNT(*) >= 2`, dann ist das Ergebnis leer.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T8" titel="Durchschnittliche Bewertung aller Sorten" level="mittel">
+
+Durchschnittsnote pro Sorte (auf 2 Stellen) und Anzahl Bewertungen, auch für Sorten ohne Bewertung, beste zuerst.
+
+<Fragment slot="loesung">
+
+```sql
+SELECT k.sorte, ROUND(AVG(l.bewertung), 2) AS schnitt, COUNT(l.bewertung) AS n
+FROM schokolade k
+  LEFT JOIN lieblings_schoggi l ON k.sorte = l.sorte
+GROUP BY k.sorte
+ORDER BY schnitt DESC;
+-- Noir 70 6.00 1 | Classic 4.67 3 | Chili 4.00 1 | Blanc 3.00 1
+```
+
+`COUNT(l.bewertung)` statt `COUNT(*)`: Eine Sorte ohne Bewertung hätte sonst 1 statt 0 (die aufgefüllte NULL-Zeile wird von `COUNT(*)` mitgezählt).
+
+</Fragment>
+</Aufgabe>
+
+## Subqueries
+
+<Aufgabe nr="T9" titel="Preis im Vergleich zur Strasse" level="schwer">
+
+Liste der Cafés mit Kuchenpreis und dem durchschnittlichen Kuchenpreis **aller Cafés derselben Strasse**.
+
+<Fragment slot="loesung">
+
+```sql
+SELECT c.name, c.kuchen_preis,
+       (SELECT ROUND(AVG(c2.kuchen_preis), 2)
+        FROM cafe c2
+        WHERE c2.strasse = c.strasse) AS schnitt_strasse     -- korrelierte Subquery
+FROM cafe c
+ORDER BY c.name;
+```
+
+| name | kuchen_preis | schnitt_strasse |
+| --- | --- | --- |
+| Bären | 6.00 | 6.00 |
+| Krone | 4.80 | 5.43 |
+| Löwen | 6.50 | 5.43 |
+| Ochsen | 5.00 | 5.43 |
+| Sonne | 7.50 | 7.50 |
+
+Alternative mit Join auf eine gruppierte Subquery: `FROM cafe c JOIN (SELECT strasse, AVG(kuchen_preis) AS s FROM cafe GROUP BY strasse) x ON c.strasse = x.strasse`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T10" titel="Grösster Vorrat pro Café" level="schwer">
+
+Für jedes Café die Sorte(n), von der es am meisten Portionen hat.
+
+<Fragment slot="loesung">
+
+```sql
+SELECT s.cname, s.sorte, s.portionen
+FROM sortiment s
+WHERE s.portionen = (SELECT MAX(s2.portionen)
+                     FROM sortiment s2
+                     WHERE s2.cname = s.cname)
+ORDER BY s.cname;
+-- Bären Noir 70 12 | Krone Classic 20 | Löwen Classic 40 | Ochsen Classic 25 | Sonne Chili 30
+```
+
+`SELECT cname, sorte, MAX(portionen) … GROUP BY cname` ist **falsch**: `sorte` ist weder gruppiert noch aggregiert.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T11" titel="Mehr Cafés als Bewohner" level="schwer">
+
+An welchen Strassen gibt es mehr Cafés als Besucher, die dort wohnen?
+
+<Fragment slot="loesung">
+
+```sql
+SELECT c.strasse
+FROM cafe c
+GROUP BY c.strasse
+HAVING COUNT(*) > (SELECT COUNT(*) FROM besucher b WHERE b.strasse = c.strasse);
+-- Bahnhofstrasse (1 > 0), Marktgasse (3 > 1)
+```
+
+Seestrasse fällt weg (1 Café, 2 Bewohnerinnen).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T12" titel="Vorname mit p, Kuchen 5 bis 7" level="mittel">
+
+Strassen der Besucher, deren Vorname ein „p“ enthält und die in Cafés mit Kuchenpreis zwischen 5 und 7 verkehren.
+
+<Fragment slot="loesung">
+
+```sql
+SELECT DISTINCT b.strasse
+FROM besucher b
+  JOIN gast g ON b.name = g.bname AND b.vorname = g.bvorname
+  JOIN cafe c ON c.name = g.cname
+WHERE b.vorname ILIKE '%p%'
+  AND c.kuchen_preis BETWEEN 5 AND 7;
+-- Bachweg (Paul → Löwen 6.50), Marktgasse (Philipp → Löwen 6.50)
+```
+
+Mit `LIKE '%p%'` fehlt in PostgreSQL **Paul** (grosses P). Philipp → Krone (4.80) zählt nicht, Sophie ist nirgends Gast.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T13" titel="Nie besucht, teurer als alle" level="mittel">
+
+(a) Welche Cafés hat noch nie jemand besucht? (b) Welche Cafés sind teurer als **alle** Cafés der Marktgasse? (c) Anzahl verschiedener Besucher des Löwen.
+
+<Fragment slot="loesung">
+
+```sql
+-- (a) Bären
+SELECT name FROM cafe WHERE name NOT IN (SELECT cname FROM gast);
+
+-- (b) Sonne (7.50 > 6.50)
+SELECT name, kuchen_preis FROM cafe
+WHERE kuchen_preis > ALL (SELECT kuchen_preis FROM cafe WHERE strasse = 'Marktgasse');
+-- gleichwertig: > (SELECT MAX(kuchen_preis) FROM cafe WHERE strasse = 'Marktgasse')
+
+-- (c) 3
+SELECT COUNT(*) FROM (SELECT DISTINCT bname, bvorname FROM gast WHERE cname = 'Löwen') AS x;
+```
+
+(a) funktioniert nur, weil `gast.cname` nie NULL ist (Teil des PK). Sonst wäre `NOT IN` leer, robuster ist `NOT EXISTS` oder ein LEFT JOIN mit `IS NULL`.
+
+</Fragment>
+</Aufgabe>
+
+## CASE, Mengen, Constraints
+
+<Aufgabe nr="T14" titel="Preisklassen" level="leicht">
+
+Teile die Cafés ein: unter 5 „günstig“, bis 6.50 „mittel“, sonst „teuer“.
+
+<Fragment slot="loesung">
+
+```sql
+SELECT name,
+       CASE WHEN kuchen_preis < 5    THEN 'günstig'
+            WHEN kuchen_preis <= 6.5 THEN 'mittel'
+            ELSE 'teuer' END AS klasse
+FROM cafe
+ORDER BY kuchen_preis;
+-- Krone günstig | Ochsen mittel | Bären mittel | Löwen mittel | Sonne teuer
+```
+
+Die Fälle werden **von oben nach unten** geprüft, der erste zutreffende gewinnt.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T15" titel="Strassen vergleichen" level="mittel">
+
+(a) An welchen Strassen wohnen Besucher **und** gibt es Cafés? (b) An welchen Strassen gibt es Cafés, aber keine Besucher? (c) Welche Besucher haben keine Lieblingsschokolade?
+
+<Fragment slot="loesung">
+
+```sql
+SELECT strasse FROM besucher INTERSECT SELECT strasse FROM cafe;   -- Marktgasse, Seestrasse
+SELECT strasse FROM cafe EXCEPT SELECT strasse FROM besucher;      -- Bahnhofstrasse
+
+SELECT b.name, b.vorname
+FROM besucher b
+  LEFT JOIN lieblings_schoggi l ON b.name = l.bname AND b.vorname = l.bvorname
+WHERE l.sorte IS NULL;                                               -- Frei Sophie
+```
+
+`INTERSECT`/`EXCEPT` entfernen Duplikate (Bachweg kommt bei den Besuchern dreimal vor, im Ergebnis nur einmal).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="T16" titel="Was meldet die Datenbank?" level="mittel">
+
+Was passiert bei (a) `INSERT INTO gast VALUES ('Muster', 'Max', 'Löwen', 1);` (b) `INSERT INTO cafe VALUES ('Rössli', 'Dorfstrasse', 0);` (c) `DELETE FROM cafe WHERE name = 'Löwen';` (d) `SELECT * FROM gast WHERE frequenz NOT IN (1, NULL);`?
+
+<Fragment slot="loesung">
+
+(a) **FK-Verletzung**: Max Muster existiert nicht in `besucher`. (b) **CHECK-Verletzung** (`kuchen_preis > 0`). (c) **Verweigert** (Standard NO ACTION): `gast` und `sortiment` verweisen noch auf den Löwen. Mit `ON DELETE CASCADE` würden diese Zeilen mitgelöscht. (d) **Leeres Ergebnis**: `frequenz <> NULL` ist unknown, also nie true.
+
+</Fragment>
+</Aufgabe>

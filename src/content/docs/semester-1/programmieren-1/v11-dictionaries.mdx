@@ -1,0 +1,189 @@
+---
+title: 'V11: Dictionaries, Sets und JSON'
+description: Dictionaries erzeugen, lesen, ändern und löschen, KeyError vermeiden mit in und get, über Schlüssel, Werte und Paare iterieren, Zählen mit get(key, 0), Gruppieren mit Listen als Werte, verschachtelte Daten, Sets und Mengenoperationen, JSON mit dump und load.
+sidebar:
+  order: 9
+  label: 'V11 · Dictionaries'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+## 1. Grundlagen
+
+<Box typ="definition" titel="Dictionary">
+
+Sammlung von **Schlüssel: Wert**-Paaren. Zugriff über den **Schlüssel** (nicht umgekehrt). Schlüssel sind **eindeutig** und **unveränderlich** (str, int, tuple; **keine Liste**), Werte beliebig.
+
+</Box>
+
+```python
+telefon = {"jess": "079-777-8899", "pete": "079-777-9988"}
+telefon["john"] = "079-777-1122"      # neu hinzufügen
+telefon["jess"] = "079-777-1234"      # ändern (gleicher Schlüssel überschreibt)
+del telefon["john"]                   # löschen
+nr = telefon.pop("pete")              # holen und löschen
+"jess" in telefon                     # True (prüft Schlüssel!)
+len(telefon)                          # Anzahl Paare
+```
+
+:::danger[KeyError]
+`telefon["tom"]` mit fehlendem Schlüssel bricht mit **KeyError** ab. Vermeiden mit `if "tom" in telefon:` oder `telefon.get("tom", "unbekannt")`. `get(key)` ohne Default liefert `None`.
+:::
+
+```python
+for name in telefon:                  # Schlüssel (bevorzugt)
+    print(name, telefon[name])
+for nr in telefon.values():           # Werte
+    print(nr)
+for name, nr in telefon.items():      # Paare
+    print(name, nr)
+```
+
+Reihenfolge = Einfügereihenfolge. Sortiert: `for k in sorted(d):`.
+
+## 2. Typische Muster
+
+```python
+# Zählen
+text = "hello world"
+counts = {}
+for c in text:
+    counts[c] = counts.get(c, 0) + 1
+# {'h': 1, 'e': 1, 'l': 3, 'o': 2, ' ': 1, 'w': 1, 'r': 1, 'd': 1}
+
+# Gruppieren: Listen als Werte
+woerter = ["apple", "avocado", "banana", "blueberry", "cherry"]
+gruppen = {}
+for w in woerter:
+    if w[0] not in gruppen:
+        gruppen[w[0]] = []
+    gruppen[w[0]].append(w)
+# {'a': ['apple', 'avocado'], 'b': ['banana', 'blueberry'], 'c': ['cherry']}
+
+# Zwei Dictionaries über den gemeinsamen Schlüssel verbinden (P13, Aufgabe 7)
+def namen_und_preise(namen, preise):
+    result = {}
+    for nr in namen:
+        result[namen[nr]] = preise[nr]
+    return result
+
+# Häufigsten Schlüssel finden
+haeufigster = max(counts, key=counts.get)      # 'l'
+```
+
+**Verschachtelte Daten:**
+
+```python
+students = [
+    {"name": "McGregor", "points": [100, 90, 85]},
+    {"name": "Smith", "points": [70, 80, 90]},
+]
+for s in students:
+    print(s["name"], round(sum(s["points"]) / len(s["points"]), 1))
+# McGregor 91.7
+# Smith 80.0
+students[0]["points"][1]      # 90
+```
+
+## 3. Sets
+
+Sammlung **eindeutiger, ungeordneter** Elemente.
+
+```python
+namen = ["john", "peter", "jess", "peter", "tom", "john"]
+eindeutig = set(namen)          # {'john', 'peter', 'jess', 'tom'} (Reihenfolge beliebig)
+a, b = {1, 2, 3}, {2, 3, 4}
+a | b, a & b, a - b, a ^ b      # {1, 2, 3, 4}  {2, 3}  {1}  {1, 4}
+leer = set()                    # {} ist ein leeres DICT!
+```
+
+## 4. JSON
+
+| JSON | Python |
+| --- | --- |
+| object `{}` | dict |
+| array `[]` | list |
+| string `"…"` | str |
+| number | int / float |
+| `true` / `false` / `null` | `True` / `False` / `None` |
+
+```python
+import json
+with open("telefon.json", "w") as f:
+    json.dump(telefon, f, indent=4)       # in Datei schreiben
+with open("telefon.json", "r") as f:
+    geladen = json.load(f)                # aus Datei lesen → dict
+text = json.dumps(telefon)                # in String
+daten = json.loads('{"a": [1, 2]}')       # aus String
+```
+
+JSON ist strenger als Python: nur **doppelte** Anführungszeichen, Schlüssel immer Strings.
+
+## 5. Welche Datenstruktur?
+
+| Daten | Struktur |
+| --- | --- |
+| viele gleichartige Werte, Reihenfolge wichtig | **Liste** |
+| feste Anzahl Werte mit Bedeutung nach Position | **Tupel** |
+| Werte über einen Namen/Schlüssel nachschlagen, zählen | **Dictionary** |
+| nur „gibt es / gibt es nicht“, Duplikate entfernen | **Set** |
+
+## Aufgaben
+
+<Aufgabe nr="11.1" titel="KeyError? (P13)" level="leicht">
+
+```python
+love = {}
+love["Julian"] = "Chloé"
+print(love["Chloé"])
+```
+
+<Fragment slot="loesung">
+
+**KeyError: 'Chloé'**. „Chloé“ ist ein **Wert**, kein Schlüssel. Die Aussage „stürzt ab“ ist richtig.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="11.2" titel="Wörter zählen" level="mittel">
+
+Schreibe `wortzaehler(text)`, das ein Dictionary Wort → Anzahl liefert (ohne Gross/klein zu unterscheiden), und gib das häufigste Wort aus.
+
+<Fragment slot="loesung">
+
+```python
+def wortzaehler(text):
+    counts = {}
+    for wort in text.lower().split():
+        counts[wort] = counts.get(wort, 0) + 1
+    return counts
+
+c = wortzaehler("Die Katze und die Maus und die Kuh")
+print(c)                       # {'die': 3, 'katze': 1, 'und': 2, 'maus': 1, 'kuh': 1}
+print(max(c, key=c.get))       # die
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="11.3" titel="Voraussetzungen (P13)" level="mittel">
+
+Welche Voraussetzungen müssen gelten, damit `namen_und_preise(namen, preise)` (oben) korrekt funktioniert?
+
+<Fragment slot="loesung">
+
+- Die **Artikelnamen müssen eindeutig** sein: Sie werden zu Schlüsseln, ein doppelter Name überschreibt den ersten Preis.
+- Namen müssen **unveränderlich** (hashbar) sein, z. B. str.
+- Jede Artikelnummer aus `namen` muss auch in `preise` vorkommen, sonst **KeyError**.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `d[k] = v` setzt, `d[k]` liest (KeyError bei fehlendem Schlüssel), `d.get(k, default)`, `k in d`, `del d[k]`, `d.pop(k)`.
+- Iterieren: `for k in d`, `d.values()`, `d.items()`.
+- Zählen `d[k] = d.get(k, 0) + 1`, gruppieren mit Listen als Werte.
+- Set für eindeutige Elemente, `set()` ist leer, `{}` ist ein Dict.
+- JSON ↔ dict/list mit `json.dump/load` (Datei) bzw. `dumps/loads` (String).

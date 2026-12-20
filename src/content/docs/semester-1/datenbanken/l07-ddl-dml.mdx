@@ -1,0 +1,242 @@
+---
+title: 'L7: SQL DDL und DML'
+description: Vom ER-Diagramm zu CREATE TABLE – Datentypen (CHAR, VARCHAR, TEXT, INT, NUMERIC), Domains, Constraints PRIMARY KEY, FOREIGN KEY, UNIQUE, NOT NULL, CHECK und DEFAULT, Attributs- und Table-Constraints, ISA- und ID-Abhängigkeit in SQL, referenzielle Aktionen (CASCADE, SET NULL, RESTRICT, NO ACTION), ALTER TABLE, DROP TABLE, INSERT, UPDATE, DELETE.
+sidebar:
+  order: 6
+  label: 'L7 · DDL & DML'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+**DDL** bearbeitet die **Struktur** (`CREATE`, `ALTER`, `DROP`), **DML** den **Inhalt** (`INSERT`, `UPDATE`, `DELETE`). Beides ist SQL, die Aufteilung ist nur logisch.
+:::
+
+| Operation | DDL (Struktur) | DML (Inhalt) |
+| --- | --- | --- |
+| erzeugen / einfügen | `CREATE` | `INSERT` |
+| ändern | `ALTER` | `UPDATE` |
+| löschen | `DROP` | `DELETE` |
+
+In PostgreSQL gibt es mehrere **Datenbanken** (`CREATE DATABASE`) und darin mehrere **Schemas** (`CREATE SCHEMA`, wie Namespaces). Indexe, Stored Procedures und Trigger sind nicht standardisiert (proprietär).
+
+## 1. Datentypen
+
+| Typ | Bedeutung |
+| --- | --- |
+| `CHAR(n)` | feste Länge, belegt **immer n Zeichen** → nicht mehr empfohlen |
+| `VARCHAR(n)` | variable Länge bis n; zu lang → Fehler *value too long for type character varying(5)* |
+| `TEXT` | variable Länge ohne Grenze (PostgreSQL) |
+| `INT` / `INTEGER`, `SERIAL` | Ganzzahl; `serial` = automatisch hochzählend |
+| `REAL` | Fliesskomma |
+| `NUMERIC(p, s)` / `DECIMAL(p, s)` | Festkomma: p Stellen total, s nach dem Komma (Geld!) |
+| `DATE`, `TIMESTAMP`, `INTERVAL`, `BOOLEAN` | Datum, Zeitpunkt, Zeitdauer, Wahrheitswert |
+
+**Domain** = Constraint auf **Datenbank-Ebene**, einmal definiert, in allen Tabellen nutzbar:
+
+```sql
+CREATE DOMAIN ssn_type AS CHAR(9);
+CREATE DOMAIN us_postal_code AS TEXT
+  CHECK (VALUE ~ '^\d{5}$' OR VALUE ~ '^\d{5}-\d{4}$');
+DROP DOMAIN us_postal_code;
+```
+
+## 2. Vom ER-Diagramm zu CREATE TABLE
+
+Mitarbeiter arbeitet in höchstens einer Firma (m:1):
+
+```sql
+CREATE TABLE mitarbeiter (
+  mitarbeiter_id integer PRIMARY KEY,            -- Attributs-Constraint (in-line)
+  name    varchar(100),
+  vorname varchar(100));
+
+CREATE TABLE firma (
+  firma_id integer,
+  name     varchar(100),
+  ort      varchar,
+  CONSTRAINT pk_firma PRIMARY KEY (firma_id));    -- Table-Constraint (am Ende)
+
+CREATE TABLE arbeitet (                            -- Beziehungstyp = eigene Tabelle
+  mitarbeiter_id integer,
+  firma_id       integer,
+  CONSTRAINT pk_arbeitet PRIMARY KEY (mitarbeiter_id),   -- höchstens 1 Firma
+  CONSTRAINT fk_mitarbeiter FOREIGN KEY (mitarbeiter_id) REFERENCES mitarbeiter (mitarbeiter_id),
+  CONSTRAINT fk_firma       FOREIGN KEY (firma_id)       REFERENCES firma (firma_id));
+```
+
+- Jedes Kästchen eine Tabelle, **für jeden Pfeil ein FOREIGN KEY**.
+- In-line und Table-Constraint sind gleichwertig. Ein Constraint über **mehrere Spalten** muss als Table-Constraint stehen.
+- **Reihenfolge:** Referenzierte Tabellen zuerst anlegen (und Daten zuerst dort einfügen).
+
+### ISA- und ID-Abhängigkeit
+
+```sql
+-- ISA: geerbter Schlüssel ist PK UND FK
+CREATE TABLE geschaeftspartner (
+  g_id serial PRIMARY KEY, plz integer NOT NULL, name varchar NOT NULL, ort varchar NOT NULL);
+CREATE TABLE kunde (
+  g_id integer PRIMARY KEY REFERENCES geschaeftspartner (g_id),
+  bestellt boolean NOT NULL);
+
+-- ID: PK = geerbter FK + zusätzliches Attribut
+CREATE TABLE buch_log (
+  isbn int PRIMARY KEY, autor varchar NOT NULL, titel varchar NOT NULL);
+CREATE TABLE buch_phy (
+  isbn int REFERENCES buch_log (isbn),
+  exemplar integer,
+  ausgeliehen boolean,
+  PRIMARY KEY (isbn, exemplar));
+```
+
+Bei einer **1:1-Beziehung** kommt zum PK ein `UNIQUE` auf den zweiten FK.
+
+## 3. Constraints
+
+| Constraint | Wirkung |
+| --- | --- |
+| `PRIMARY KEY` | eindeutig **und** NOT NULL, nur einer pro Tabelle (zusätzliches NOT NULL überflüssig) |
+| `FOREIGN KEY … REFERENCES` | Verweis, sichert referenzielle Integrität |
+| `UNIQUE` | alle Werte verschieden, **NULL erlaubt**, mehrere pro Tabelle |
+| `NOT NULL` | Wert ist Pflicht |
+| `CHECK (bedingung)` | Werte müssen Bedingung erfüllen; mehrere Spalten → Table-Constraint |
+| `DEFAULT wert` | Standardwert, wenn beim INSERT nichts angegeben ist |
+
+```sql
+CREATE TABLE person (
+  name    varchar NOT NULL CONSTRAINT namechk CHECK (char_length(name) <= 20),
+  vorname varchar(20) DEFAULT 'jim',
+  alter   int CONSTRAINT agechk CHECK (alter > 20));
+
+INSERT INTO person (vorname, alter) VALUES ('Ann', 30);   -- Fehler: name NOT NULL
+INSERT INTO person VALUES ('Muster', 'Max', 18);          -- Fehler: agechk
+INSERT INTO person VALUES ('Muster', 'Max', 25);          -- ok
+```
+
+**Constraints benennen!** Nur benannte lassen sich später einfach ändern oder löschen (`ALTER TABLE t DROP CONSTRAINT agechk;`). Wirksam sind auch unbenannte. NOT NULL kann man in PostgreSQL nicht benennen: `ALTER TABLE t ALTER COLUMN name DROP NOT NULL;`.
+
+**CHECK lohnt sich:** Ohne ihn muss jedes Anwendungsprogramm ungültige Eingaben selbst abfangen (Praxis-Folien: Regeln „upstream“ in die DB verschieben).
+
+## 4. Referenzielle Aktionen
+
+Was passiert mit abhängigen Zeilen, wenn die **referenzierte** Zeile geändert (`ON UPDATE`) oder gelöscht (`ON DELETE`) wird?
+
+| Option | Wirkung |
+| --- | --- |
+| `NO ACTION` | verhindern, Prüfung am **Ende der Transaktion** (**Standard**) |
+| `RESTRICT` | verhindern, Prüfung **sofort** |
+| `CASCADE` | abhängige Zeilen werden **mit geändert bzw. mitgelöscht**, ohne Warnung |
+| `SET NULL` | FK-Spalten auf NULL |
+| `SET DEFAULT` | FK-Spalten auf Standardwert |
+
+```sql
+CONSTRAINT passtzu_fk1 FOREIGN KEY (modell) REFERENCES smartphone
+  ON UPDATE CASCADE      -- S22 → Galaxy S22: auch in PasstZu umbenannt
+  ON DELETE CASCADE;     -- Modell S3 gelöscht: alle PasstZu-Zeilen mit S3 weg
+```
+
+Sinnvoll z. B. Bestellung → Bestellpositionen (keine verwaisten Positionen). Gefährlich: unbeabsichtigter Datenverlust.
+
+## 5. ALTER TABLE und DROP TABLE
+
+```sql
+ALTER TABLE hatgeliefert ADD menge INT NOT NULL CONSTRAINT hatgelmengepos CHECK (menge > 0);
+ALTER TABLE hatgeliefert DROP CONSTRAINT hatgelmengepos;
+ALTER TABLE hatgeliefert ALTER menge SET DEFAULT 1;
+ALTER TABLE zubehoerteil ALTER name SET NOT NULL;
+ALTER TABLE hatgeliefert DROP eannr CASCADE;   -- bricht PK und FK mit
+ALTER TABLE hatgeliefert DROP eannr RESTRICT;  -- verweigert, solange PK/FK/Views es nutzen
+
+DROP TABLE zubehoerteil CASCADE;               -- ganze Tabelle inkl. Struktur
+```
+
+Mehrere Änderungen in einem `ALTER TABLE … ADD a int, ADD b char(20)` sind eine PostgreSQL-Erweiterung.
+
+## 6. DML
+
+```sql
+INSERT INTO salaer VALUES (12, 35000, '2003-05-24');           -- alle Spalten, in Tabellenreihenfolge
+INSERT INTO salaer (pnr, betrag) VALUES (12, 35000);           -- nur einzelne Spalten
+INSERT INTO salaer (pnr, betrag) VALUES (13, 41000), (14, 52000);   -- mehrere Zeilen
+
+UPDATE salaer SET betrag = 36000;                               -- ALLE Zeilen!
+UPDATE salaer SET betrag = 1.05 * betrag WHERE pnr = 12;        -- + − · ÷ erlaubt
+
+DELETE FROM salaer WHERE betrag > 100000;                       -- ganze Zeilen
+DELETE FROM salaer;                                             -- Tabelle leer, Struktur bleibt
+UPDATE salaer SET betrag = NULL WHERE betrag > 100000;          -- einzelnen Wert "löschen"
+```
+
+:::caution[Klassiker]
+`DELETE FROM t` ohne `WHERE` **leert die Tabelle**, `DROP TABLE t` entfernt sie samt Struktur. `DELETE` löscht immer ganze Zeilen, für einen einzelnen Wert nimmt man `UPDATE … SET x = NULL`.
+:::
+
+## Aufgaben
+
+<Aufgabe nr="7.1" titel="Tabellen aus dem ER-Modell" level="mittel">
+
+Schreibe `CREATE TABLE` für: Person(P#, Name), Mitarbeiter ISA Person (AHV# eindeutig), TelNr ID-abhängig von Mitarbeiter (Nr, Typ ∈ `{privat, geschäftlich}`).
+
+<Fragment slot="loesung">
+
+```sql
+CREATE TABLE person (
+  p_nr serial PRIMARY KEY,
+  name varchar(100) NOT NULL);
+
+CREATE TABLE mitarbeiter (
+  p_nr int PRIMARY KEY REFERENCES person (p_nr),
+  ahv  char(16) NOT NULL CONSTRAINT uq_ahv UNIQUE);
+
+CREATE TABLE telnr (
+  p_nr int REFERENCES mitarbeiter (p_nr) ON DELETE CASCADE,
+  nr   varchar(20),
+  typ  varchar(12) NOT NULL CONSTRAINT chk_typ CHECK (typ IN ('privat', 'geschäftlich')),
+  CONSTRAINT pk_telnr PRIMARY KEY (p_nr, nr));
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7.2" titel="CHECK über zwei Spalten" level="mittel">
+
+Tabelle `flug(id, von, nach, abflug, ankunft)`: Von und nach müssen verschieden sein, die Ankunft nach dem Abflug, höchstens 30 Stunden Flugzeit.
+
+<Fragment slot="loesung">
+
+```sql
+CREATE TABLE flug (
+  id      int PRIMARY KEY,
+  von     varchar(3) NOT NULL,
+  nach    varchar(3) NOT NULL,
+  abflug  timestamp NOT NULL,
+  ankunft timestamp NOT NULL,
+  CONSTRAINT chk_orte  CHECK (von <> nach),
+  CONSTRAINT chk_zeit  CHECK (ankunft > abflug),
+  CONSTRAINT chk_dauer CHECK (ankunft - abflug <= INTERVAL '30 hours'));
+```
+
+Mehrere Spalten → Table-Constraints. Einzeln benannt lassen sie sich einzeln löschen (Praxis-Folien Philippe Müller).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7.3" titel="Referenzielle Aktionen" level="leicht">
+
+Welche Option passt? (a) Kunde löschen, seine Bestellungen sollen bleiben, aber keinem Kunden mehr zugeordnet sein. (b) Bestellung löschen, die Positionen sollen mit verschwinden. (c) Produkt darf nicht gelöscht werden, solange es bestellt wurde, Prüfung sofort.
+
+<Fragment slot="loesung">
+
+(a) `ON DELETE SET NULL`, (b) `ON DELETE CASCADE`, (c) `ON DELETE RESTRICT`.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- DDL: `CREATE`/`ALTER`/`DROP`; DML: `INSERT`/`UPDATE`/`DELETE`.
+- `VARCHAR`/`TEXT` statt `CHAR`; `NUMERIC(p,s)` für Geld; Domains für wiederverwendbare Wertebereiche.
+- Jedes Kästchen eine Tabelle, jeder Pfeil ein FK. ISA: PK = FK. ID: PK = FK + Attribut.
+- PK, FK, UNIQUE, NOT NULL, CHECK, DEFAULT; Constraints benennen.
+- `ON DELETE/UPDATE`: NO ACTION (Standard, Ende Transaktion), RESTRICT (sofort), CASCADE, SET NULL, SET DEFAULT.

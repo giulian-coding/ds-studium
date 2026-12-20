@@ -1,0 +1,516 @@
+\documentclass[12pt]{extarticle}
+\newcommand{\maxseiten}{8}  % Standard-Vorgabe: 8 Seiten
+\input{preamble.tex}
+\usetikzlibrary{positioning,shapes.geometric}
+\fancyhead[L]{\color{akzent}\bfseries\small Datenbanken · Cheat Sheet}
+\fancyhead[R]{\color{grau}\small HS 2026 · Lektionen 1--12}
+
+\lstdefinestyle{sql}{language=SQL,basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},
+  keywordstyle=\color{akzent}\bfseries,commentstyle=\color{grau}\itshape,stringstyle=\color{bspc},
+  columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false,
+  frame=none,xleftmargin=2pt,xrightmargin=2pt,aboveskip=2pt,belowskip=2pt,
+  morekeywords={ILIKE,COALESCE,RESTRICT,CASCADE,REFERENCES,SERIAL,TEXT,BOOLEAN,INTERVAL,EXCEPT,INTERSECT,
+    RETURNING,EXPLAIN,ANALYZE,ISOLATION,LEVEL,COMMITTED,SERIALIZABLE,REPEATABLE,BEGIN,COMMIT,ROLLBACK,
+    TRANSACTION,DOMAIN,VIEW,INDEX,DEFAULT,CHECK,UNIQUE,FULL,OUTER,CROSS,NATURAL,ANY,SOME,ALL,EXISTS,CASE,WHEN,THEN,ELSE,END},
+  literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {→}{{$\to$}}1 {≤}{{$\le$}}1 {≥}{{$\ge$}}1 {·}{{$\cdot$}}1}
+\lstset{style=sql}
+
+% ER-Diagramm-Bausteine
+\tikzset{
+  ent/.style={draw=akzent,thick,rectangle,minimum height=5mm,inner sep=2pt,font=\footnotesize\bfseries},
+  rel/.style={draw=akzent,thick,diamond,aspect=2.2,inner sep=1pt,font=\footnotesize},
+  att/.style={draw=grau,ellipse,inner sep=1pt,font=\scriptsize},
+  pf/.style={->,>=stealth,thick},
+  lab/.style={font=\scriptsize\bfseries,fill=white,inner sep=1pt}
+}
+
+\begin{document}\fontsize{13.5pt}{16.4pt}\selectfont
+
+\topbar{Auf einen Blick}\par\vspace{2pt}
+{\renewcommand{\arraystretch}{1.45}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\leavevmode\bfseries\color{akzent}}p{3.6cm}L@{}}
+\toprule
+Abfrage & \R{SELECT} Spalten \R{FROM} Quelle \R{WHERE} Zeilen \R{GROUP BY} \R{HAVING} Gruppen \R{ORDER BY}\\
+Ausführung & \textbf{FROM $\to$ WHERE $\to$ GROUP BY $\to$ HAVING $\to$ SELECT $\to$ ORDER BY}\\
+NULL & Vergleich ergibt \emph{unknown} $\cdot$ nur \R{IS NULL} $\cdot$ \R{NOT IN (\dots,NULL)} = leer $\cdot$ \R{COUNT(a)} zählt kein NULL\\
+Duplikate & SELECT: \textbf{ALL} (Bags) $\cdot$ UNION/INTERSECT/EXCEPT: \textbf{DISTINCT} $\cdot$ \R{DISTINCT} kostet Sortieren\\
+Schlüssel & PK: eindeutig + nie NULL, 1 pro Tabelle $\cdot$ FK $\to$ PK $\cdot$ UNIQUE: NULL ok, mehrere\\
+ER $\to$ Tabelle & jedes Kästchen = Tabelle $\cdot$ jeder Pfeil = FK $\cdot$ ISA: PK = FK $\cdot$ ID: PK = FK + Attribut\\
+PK Beziehung & Seite mit \emph{höchstens 1 Partner} liefert PK $\cdot$ m:m: beide FKs $\cdot$ 1:1: PK + UNIQUE\\
+DDL / DML & \R{CREATE ALTER DROP} (Struktur) $\cdot$ \R{INSERT UPDATE DELETE} (Inhalt)\\
+ACID & Atomarität $\cdot$ Konsistenz $\cdot$ Isolation $\cdot$ Dauerhaftigkeit (Durability)\\
+Probleme & Lost Update $\cdot$ Dirty Read (unbestätigt) $\cdot$ Non-Repeatable (Wert geändert) $\cdot$ Phantom (neue Zeilen)\\
+Index & für Filter, FKs, Joins $\cdot$ nicht bei niedriger Kardinalität $\cdot$ \R{EXPLAIN ANALYZE}\\
+\bottomrule
+\end{tabularx}}
+\vspace{4pt}
+
+\begin{multicols*}{2}
+
+% =====================================================================
+\section{Grundlagen (L1)}
+\Def{DBS} \textbf{DBS = DBMS + DB} (Daten + Metadaten). IS = DBS + Anwendungsprogramme. SQL ist \textbf{deklarativ}: \emph{was}, nicht \emph{wie}.
+
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+strukturiert & feste Struktur, Tabellen $\to$ relationale DB\\
+semi-strukt. & teils irregulär, Markup: HTML, XML, \textbf{JSON} $\to$ Dokument-DB\\
+unstrukturiert & Text, Bild, Video $\to$ Information Retrieval\\
+\bottomrule
+\end{tabularx}
+
+\Def{Persistenz} Daten über die Programmlaufzeit hinaus (nichtflüchtig). Gegenteil: Volatilität (RAM).
+
+\textbf{Probleme mit Dateien (CSV):} \emph{Integrität} (Typen, Widersprüche), \emph{Implementierung} (Suche = alles lesen, neue App, gleichzeitiges Schreiben), \emph{Dauerhaftigkeit} (Absturz, Replikation). Kern: \textbf{logische + physische Datenabhängigkeit}.
+
+\textbf{DBMS-Aufgaben:} Datenmodell, Anfragesprache (DDL/DML), effiziente Anfragen, Transaktionen/Mehrbenutzer, Zugriffskontrolle, Dauerhaftigkeit/Recovery.
+
+% =====================================================================
+\section{Datenmodelle und Architektur (L2)}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+relational & Tabellen, starres Schema, SQL, ACID\\
+Dokument & JSON/BSON, flexibel (MongoDB)\\
+Key-Value & Schlüssel$\to$Wert, Cache (Redis)\\
+Graph & Knoten + Kanten, Beziehungen (Neo4j)\\
+\bottomrule
+\end{tabularx}
+NoSQL = \textbf{Not only SQL}.
+
+\textbf{Dreiebenen-Architektur} (ANSI/SPARC): \emph{extern} (Views einer Anwendung) $\cdot$ \emph{konzeptionell} (Gesamtsicht) $\cdot$ \emph{intern} (Speicherung, Indexe). Metadaten im Data Dictionary.
+
+\Satz{} \textbf{Physische} Datenunabhängigkeit: interne Struktur ändern, Anwendung bleibt. \textbf{Logische}: externe Sicht/Schema ändern, Anwendungen behalten ihre Sicht.
+
+\subsection{Relationales Modell (Codd 1970)}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Relation & Tabelle (Menge von Tupeln)\\
+Tupel & Zeile\\
+Attribut & Spalte: Name + Domäne\\
+Domäne & Wertebereich, atomare Werte\\
+Schema & Tabellenkopf, konstant\\
+Attributwert & Zelle, ändert sich\\
+\bottomrule
+\end{tabularx}
+Nachname ändern = \emph{Attributwert} ändert sich, nicht Schema/Domäne.
+
+SQL-Teile: \textbf{DDL} (CREATE, ALTER, DROP), \textbf{DML} (INSERT, UPDATE, DELETE), \textbf{DQL} (SELECT), \textbf{DCL} (GRANT).
+
+% =====================================================================
+\section{SQL-Grundlagen (L3)}
+Nicht Turing-vollständig, mengenorientiert. \textbf{Bags}: Duplikate bleiben. Tabellennamen klein (\R{"X"} wird case-sensitiv).
+\begin{lstlisting}
+SELECT DISTINCT ort FROM mitarbeiter;
+SELECT m_id, gehalt * 1.10 AS neu FROM mitarbeiter;
+SELECT * FROM r WHERE a = 1 AND c = 1;
+WHERE gehalt BETWEEN 50000 AND 80000  -- inkl. Grenzen
+WHERE ort IN ('Zürich', 'Bern')
+WHERE LOWER(vorname) = 'tim'          -- = ist case-sensitiv
+\end{lstlisting}
+\textbf{LIKE}: \R{\%} beliebig viele, \R{\_} genau eins, \R{ILIKE} ohne Gross/klein. \R{'abc' LIKE '\_b\_'} true, \R{'abc' LIKE 'c'} false, \R{'M\_\_er'} = Meier/Maier/Mayer. Führendes \R{\%} = kein Index.
+\textbf{Regex} \R{\textasciitilde}: \R{.} ein Zeichen, \R{*} beliebig oft, \R{|} oder, \R{\textasciicircum} Anfang. \R{'abcd' \textasciitilde{} '\textasciicircum(b|c)'} false.
+
+\subsection{NULL, dreiwertige Logik}
+\begin{tabular}{@{}l|ccc@{}}
+AND & T & U & F\\\hline
+T & T & U & F\\
+U & U & U & \textbf{F}\\
+F & F & \textbf{F} & F
+\end{tabular}\hfill
+\begin{tabular}{@{}l|ccc@{}}
+OR & T & U & F\\\hline
+T & T & \textbf{T} & T\\
+U & \textbf{T} & U & U\\
+F & T & U & F
+\end{tabular}\hfill
+\begin{minipage}{2.6cm}\footnotesize NOT U = U\\ WHERE lässt nur \textbf{T} durch\end{minipage}
+
+\Achtung \R{= NULL} trifft nie, \R{IS NULL} nehmen. \R{col NOT IN (1, NULL)} ist \textbf{immer leer}.
+
+\subsection{Joins}
+\begin{lstlisting}
+SELECT k.nachname, b.produkt                 -- impliziter Join
+FROM kunden k, bestellungen b WHERE k.id = b.kunden_id;
+SELECT k.nachname, b.produkt                 -- explizit (besser)
+FROM kunden k JOIN bestellungen b ON k.id = b.kunden_id;
+SELECT DISTINCT m1.m_id FROM mitarbeiter m1, mitarbeiter m2
+WHERE m1.gehalt < m2.gehalt;                 -- Self-Join
+\end{lstlisting}
+Ohne Bedingung: \textbf{kartesisches Produkt} ($3\cdot4=12$ Zeilen), \R{CROSS JOIN}. \textbf{Theta} = beliebiger Vergleich, \textbf{Equi} = mit $=$, \textbf{Natural} = alle gleichnamigen Spalten (\textbf{meiden}).
+
+\R{ORDER BY a, b DESC} (DESC nur für b). Ohne ORDER BY keine Reihenfolge. \textbf{AND bindet stärker als OR}: klammern!
+Lexikographisch $\langle\text{Meier, Hans}\rangle$ bis $\langle\text{Schmid, Joseph}\rangle$: \R{(n='Meier' AND v>='Hans') OR (n>'Meier' AND n<'Schmid') OR (n='Schmid' AND v<='Joseph')}.
+
+% =====================================================================
+\section{GROUP BY, Aggregate (L8/9)}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\R{COUNT(*)} & alle Zeilen\\
+\R{COUNT(a)} & Zeilen mit a $\ne$ NULL\\
+\R{COUNT(DISTINCT a)} & verschiedene Werte\\
+\R{SUM AVG MIN MAX} & ignorieren NULL\\
+\bottomrule
+\end{tabularx}
+\begin{lstlisting}
+SELECT kd_nr, SUM(menge * preis) AS umsatz
+FROM bestellposition bp JOIN kaufhistorie k ON bp.best_nr = k.best_nr
+WHERE bp.preis > 0            -- Zeilen VOR Gruppierung
+GROUP BY kd_nr
+HAVING SUM(menge * preis) > 500   -- Gruppen DANACH
+ORDER BY umsatz DESC;
+\end{lstlisting}
+\Achtung Im SELECT nur Gruppierungsspalten + Aggregate. WHERE kann keine Aggregate. Je mehr GROUP-BY-Spalten, desto mehr Gruppen (Alice/Pen, Bob/Mug, Alice/Pen, Bob/Mug, Alice/Mug $\to$ 3).
+
+\R{BETWEEN 'C\%' AND 'E\%'} kennt keine Platzhalter (E-Namen fehlen) $\to$ \R{name >= 'C' AND name < 'F'}.
+
+% =====================================================================
+\section{Subqueries, Mengen, Outer Joins (L9)}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\R{x IN (sub)} & kommt vor; \R{= ANY} $\equiv$ \R{IN}\\
+\R{x > ALL (sub)} & gegen alle $\equiv$ \R{> MAX}\\
+\R{x > ANY/SOME} & gegen mind.\ einen $\equiv$ \R{> MIN}\\
+\R{EXISTS (sub)} & mind.\ eine Zeile\\
+\R{(SELECT\dots) AS x} & Subquery im FROM braucht Alias\\
+\bottomrule
+\end{tabularx}
+\begin{lstlisting}
+-- korreliert: Schnitt derselben Strasse
+SELECT c.name, (SELECT AVG(c2.preis) FROM cafe c2
+                WHERE c2.strasse = c.strasse) FROM cafe c;
+-- Maximum pro Gruppe
+SELECT s.cname, s.sorte FROM sortiment s
+WHERE s.portionen = (SELECT MAX(s2.portionen)
+      FROM sortiment s2 WHERE s2.cname = s.cname);
+\end{lstlisting}
+\textbf{Mengen} (kompatible Spalten): \R{UNION}, \R{INTERSECT}, \R{EXCEPT}; Standard \textbf{DISTINCT}, \R{UNION ALL} behält Duplikate.
+
+\textbf{Outer Join}: \R{LEFT} behält Zeilen links ohne Partner (NULL aufgefüllt), \R{RIGHT} rechts, \R{FULL} beide. Zum Finden von \emph{Nicht-Vorhandenem}.
+\begin{lstlisting}
+SELECT b.name, COALESCE(SUM(g.frequenz), 0) AS besuche
+FROM besucher b LEFT JOIN gast g
+  ON b.name = g.bname AND b.vorname = g.bvorname
+GROUP BY b.name, b.vorname;          -- auch 0 Besuche
+... LEFT JOIN l ON ... WHERE l.x IS NULL   -- Anti-Join
+\end{lstlisting}
+\R{COALESCE(x,0)}: erster Wert $\ne$ NULL. \R{COUNT(l.x)} statt \R{COUNT(*)} nach LEFT JOIN!
+\begin{lstlisting}
+CASE WHEN SUM(f) > 10 THEN 'viel' ELSE 'wenig' END
+\end{lstlisting}
+
+\subsection{Views}
+\R{CREATE VIEW v AS SELECT \dots;} speichert die \textbf{Abfrage}, nicht das Resultat (immer aktuell, jedes Mal neu berechnet). Temp.\ Tabelle = Schnappschuss, schneller. Vorteile: Komplexität verbergen, logische Datenunabhängigkeit, Sicherheit (Rechte auf View). Nachteile: Performance, \textbf{kein ORDER BY}, Wildwuchs.
+
+% =====================================================================
+\section{ER-Design: Bausteine (L4)}
+\textbf{Eine Tabelle für alles} $\to$ Redundanz, \textbf{Update-} (Umzug, Zeile vergessen), \textbf{Insert-} (Kunde ohne Bestellung), \textbf{Delete-Anomalie} (letzte Bestellung weg = Kunde weg).
+
+\begin{tabularx}{\linewidth}{@{}lccc@{}}
+\toprule
+ & PK & UNIQUE & FK\\\midrule
+eindeutig & ja & ja & nein\\
+NULL & nie & ok & ok\\
+pro Tabelle & 1 & viele & viele\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Entwurf:} Anforderungen $\to$ \textbf{konzeptuelles Schema (ER)} $\to$ funktionale Anf.\ $\to$ verifizieren $\to$ relational $\to$ physisch (Indexe).
+
+\begin{center}
+\begin{tikzpicture}[node distance=6mm and 9mm]
+\node[ent] (p) {Person};
+\node[rel,right=of p] (a) {Angestellt};
+\node[ent,right=of a] (f) {Firma};
+\draw[pf] (a) -- node[lab,above]{m} (p);
+\draw[pf] (a) -- node[lab,above]{1} (f);
+\node[att,below=2mm of a] (s) {seit};
+\draw[grau] (a) -- (s);
+\node[att,above=2mm of p] (pn) {\underline{Name}};
+\draw[grau] (p) -- (pn);
+\end{tikzpicture}
+\end{center}
+\vspace{-2pt}
+Lesen: „Eine Person ist in \textbf{höchstens 1} Firma angestellt, eine Firma hat \textbf{m} Personen.“ PK Angestellt = FK von Person. Rechteck = Entitätstyp, Rhombus = Beziehungstyp, Oval = Attribut, unterstrichen = PK.
+
+\begin{tabularx}{\linewidth}{@{}ccL@{}}
+\toprule
+zu E & zu F & PK des Beziehungstyps\\\midrule
+m & 1 & FK von E\\
+1 & m & FK von F\\
+1 & 1 & FK(E) PK + FK(F) \textbf{UNIQUE}\\
+m & m & FK(E) + FK(F)\\
+\bottomrule
+\end{tabularx}
+
+\begin{center}
+\begin{tikzpicture}[node distance=5mm and 7mm]
+\node[ent] (g) {Geschäftspartner};
+\node[ent,below left=6mm and -6mm of g] (k) {Kunde};
+\node[ent,below right=6mm and -6mm of g] (l) {Lieferant};
+\draw[pf] (k) -- node[lab,left]{ISA} (g);
+\draw[pf] (l) -- node[lab,right]{ISA} (g);
+\node[ent,right=12mm of g] (lb) {LogBuch};
+\node[ent,below=6mm of lb] (pb) {PhysBuch};
+\draw[pf] (pb) -- node[lab,right]{ID} (lb);
+\end{tikzpicture}
+\end{center}
+\begin{tabularx}{\linewidth}{@{}lLL@{}}
+\toprule
+ & ISA (Spezialisierung) & ID (Hierarchie)\\\midrule
+PK & geerbter PK = FK & FK + \textbf{zusätzl.} Attr.\\
+pro Oberentität & höchstens 1 & beliebig viele\\
+Beispiel & Kunde ISA Partner & \{ISBN, Ex\#\}\\
+\bottomrule
+\end{tabularx}
+\textbf{Zusammengesetzter Entitätstyp}: Rechteck um Rhombus, damit an einer Beziehung ein (ID-abhängiger) Typ hängen kann: Vereinbarung \{M\#, P\#\} $\to$ Details \{M\#, P\#, D\#\}.
+
+% =====================================================================
+\section{ER modellieren: Rezept (L5/6)}
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item Substantive $\to$ Entitätstypen. \textbf{Produkt $\ne$ Exemplar}.
+\item Attribute + PK (\textbf{künstlich}, Namen sind nicht eindeutig).
+\item \textbf{Geburtsdatum statt Alter} (langlebig).
+\item Gemeinsame Attribute $\to$ \textbf{Generalisierung} (Person; Kunde, Mitarbeiter ISA).
+\item \textbf{Mehrwertige} Attribute $\to$ \textbf{ID-abhängig}: TelNr \{P\#, Nr\}, Salär \{P\#, GültigAb\}. Keine NULLs nötig.
+\item Verben $\to$ Beziehungen; \textbf{prüfen, was der PK erzwingt}.
+\item Mehrfache Vorgänge an einer Beziehung $\to$ zusammengesetzt + ID.
+\item PK/FK/UNIQUE anreichern, jedes Kästchen = Tabelle.
+\end{enumerate}
+
+\textbf{Falle m:m}: Kauft(Kunde, Teil) mit PK \{EAN\#, P\#\} $\Rightarrow$ jedes Teil \textbf{nur einmal} kaufbar. Richtig: \textbf{Bestellung} (KaufHistorie, PK Best\#) + \textbf{BestellPosition} ID-abh.\ \{Best\#, Pos\#\} $\to$ Teil (m:1).
+
+\textbf{Lieferant}: BezugsNachweis (Sortiment, Katalogpreis) + \emph{liefert} zusammengesetzt mit ID-abh.\ Lieferungen (sonst nur 1 Lieferung).
+\textbf{Mehrwertig $\ne$ konsistent}: Modell als Attribut beim Zubehör prüft nicht, ob Smartphone existiert $\to$ \textbf{PasstZu} (m:m).
+\textbf{Selbstbeziehung} Hierarchie: FKs \textbf{Vorgesetzt\#}, \textbf{Untergeb\#} (gleicher PK, zwei Namen), PK \{Untergeb\#\}.
+\textbf{Teillieferung}: Lieferung ID-abh.\ von Bestellung, Enthält m:1 (ganze Position); m:m + \textbf{Menge} für Teilmengen.
+
+\subsection{Sechs Regeln (korrektes ER-Diagramm)}
+Aus dem leeren Diagramm durch: \textbf{1} unabh.\ Entitätstyp $\cdot$ \textbf{2} Beziehungstyp zu $n\ge1$ Kästchen (Selbstbez.\ ok) $\cdot$ \textbf{3} Attribut (eindeutig im Kästchen) $\cdot$ \textbf{4} Rhombus $\to$ zusammengesetzt $\cdot$ \textbf{5} ID-abhängig $\cdot$ \textbf{6} ISA-abhängig.
+\textbf{Kanonische Abbildung}: jedes Kästchen $\to$ Relation, Domänen wählen, PK/FK/UNIQUE übernehmen. Für jeden Pfeil ein FK.
+
+\subsection{Normalformen}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+1NF & jeder Wert atomar\\
+2NF & + voll funktional abhängig von jedem Schlüsselkandidaten\\
+3NF & + keine transitive Abhängigkeit\\
+BCNF & jede Determinante ist Schlüsselkandidat\\
+\bottomrule
+\end{tabularx}
+Besser \textbf{vermeiden durch Designmethodik} als nachträglich normalisieren. Korrektes ER $\approx$ BCNF, aber keine Garantie („keine Intelligenz“).
+
+% =====================================================================
+\section{DDL (L7)}
+\begin{lstlisting}
+CREATE TABLE firma (
+  firma_id integer,
+  name varchar(100) NOT NULL,
+  CONSTRAINT pk_firma PRIMARY KEY (firma_id));
+CREATE TABLE arbeitet (           -- m:1
+  m_id integer, firma_id integer,
+  CONSTRAINT pk_arb PRIMARY KEY (m_id),
+  CONSTRAINT fk_m FOREIGN KEY (m_id) REFERENCES mitarbeiter(m_id),
+  CONSTRAINT fk_f FOREIGN KEY (firma_id) REFERENCES firma(firma_id)
+    ON DELETE CASCADE ON UPDATE CASCADE);
+CREATE TABLE kunde (              -- ISA
+  g_id integer PRIMARY KEY REFERENCES geschaeftspartner(g_id));
+CREATE TABLE buch_phy (           -- ID
+  isbn int REFERENCES buch_log(isbn), exemplar int,
+  PRIMARY KEY (isbn, exemplar));
+CREATE TABLE person (
+  name varchar NOT NULL CONSTRAINT namechk CHECK (char_length(name) <= 20),
+  vorname varchar(20) DEFAULT 'jim',
+  alter int CONSTRAINT agechk CHECK (alter > 20));
+CREATE DOMAIN plz AS TEXT CHECK (VALUE ~ '^\d{4}$');
+\end{lstlisting}
+\textbf{Typen:} \R{CHAR(n)} immer n (nicht empfohlen), \R{VARCHAR(n)} (zu lang = Fehler), \R{TEXT}, \R{INT}, \R{SERIAL}, \R{NUMERIC(p,s)} (Geld), \R{DATE}, \R{TIMESTAMP}, \R{INTERVAL}, \R{BOOLEAN}.
+In-line = Table-Constraint; mehrere Spalten $\to$ Table-Constraint. \textbf{Benennen}, sonst schwer änderbar.
+
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\R{NO ACTION} & verhindern, Prüfung am Transaktionsende (\textbf{Standard})\\
+\R{RESTRICT} & verhindern, \textbf{sofort}\\
+\R{CASCADE} & mitändern / mitlöschen, ohne Warnung\\
+\R{SET NULL} / \R{SET DEFAULT} & FK auf NULL / Default\\
+\bottomrule
+\end{tabularx}
+\begin{lstlisting}
+ALTER TABLE t ADD menge INT NOT NULL CONSTRAINT pos CHECK (menge > 0);
+ALTER TABLE t DROP CONSTRAINT pos;
+ALTER TABLE t ALTER menge SET DEFAULT 1;
+ALTER TABLE t ALTER name DROP NOT NULL;
+ALTER TABLE t DROP spalte CASCADE;   -- RESTRICT verweigert
+DROP TABLE t CASCADE;                -- inkl. Struktur
+\end{lstlisting}
+
+\section{DML (L7)}
+\begin{lstlisting}
+INSERT INTO salaer VALUES (12, 35000, '2003-05-24');
+INSERT INTO salaer (pnr, betrag) VALUES (12, 35000), (13, 41000);
+UPDATE salaer SET betrag = 1.05 * betrag WHERE pnr = 12;
+DELETE FROM salaer WHERE betrag > 100000;
+UPDATE salaer SET betrag = NULL WHERE ...;  -- Wert "löschen"
+\end{lstlisting}
+\Achtung \R{UPDATE}/\R{DELETE} ohne WHERE trifft \textbf{alle} Zeilen; \R{DELETE FROM t} leert, \R{DROP TABLE t} entfernt Struktur. Referenzierte Zeilen zuerst einfügen.
+
+% =====================================================================
+\section{Indexe (L10)}
+Vorgehen: korrekt formulieren $\to$ schnell genug? $\to$ analysieren + \textbf{indexieren} $\to$ zuletzt Hardware.
+RAM = Arbeitsfläche (schnell, volatil), Disk = Archiv ($10^3$--$10^6$ langsamer, persistent). Gelesen wird in \textbf{Seiten} (\textasciitilde 8\,KB) in den Buffer Cache.
+
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Heap & unsortiert: Einfügen schnell, Suche = \textbf{Tablescan}\\
+Hash & Punktsuche schnell, \textbf{keine Bereiche}/Sortierung\\
+ISAM & sortiert + Indexdatei: Lesen gut, Schreiben teuer\\
+B*-Baum & balanc.\ Mehrwegbaum: optimal für Lesen\\
+Sekundärindex & weiteres Merkmal, Schreiben teurer\\
+\bottomrule
+\end{tabularx}
+\textbf{Geclustert} = physisch sortiert. \textbf{Primärindex} = geclustert nach PK, \textbf{höchstens einer}. Sekundär = ungeclustert. \textbf{Dünn} nur bei geclustert. Abdeckend, partiell, mehrspaltig. PostgreSQL = Heap, \R{CLUSTER} nur einmalig; PK/UNIQUE automatisch indexiert.
+\begin{lstlisting}
+CREATE INDEX idx_r ON rental (customer_id, rental_date);
+EXPLAIN ANALYZE SELECT ...;  -- Seq Scan -> Index Scan
+\end{lstlisting}
+\R{EXPLAIN} = Plan, \R{EXPLAIN ANALYZE} = ausgeführt. \textbf{Index für}: häufige Filter, FKs, Join-Attribute (mehrere $\to$ zusammengesetzt). \textbf{Nicht}: niedrige Kardinalität (Ja/Nein). Überindexierung bremst.
+
+% =====================================================================
+\section{Transaktionen (L11)}
+Unit of Work: ganz oder gar nicht.
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\textbf{A}tomarität & COMMIT oder ROLLBACK\\
+\textbf{C}onsistency & Integritätsbedingungen gelten\\
+\textbf{I}solation & keine gegenseitige Störung\\
+\textbf{D}urability & bleibt nach Absturz (Recovery)\\
+\bottomrule
+\end{tabularx}
+Nebenläufigkeit = überlappend (auch 1 Kern), Parallelität = gleichzeitig.
+
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Lost Update & Update überschrieben (nie akzeptabel)\\
+Dirty Read & \textbf{unbestätigten} Wert gelesen, dann ROLLBACK\\
+Non-Repeatable & Wert \textbf{geändert} + COMMIT zwischen 2 Lesungen\\
+Phantom & \textbf{neue Zeilen} beim 2.\ Zählen\\
+\bottomrule
+\end{tabularx}
+
+{\small\begin{tabular}{@{}lcccc@{}}
+\toprule
+Ebene & Dirty & NonRep & Phant. & Lost\\\midrule
+READ UNCOMM. & m$^1$ & m & m & m$^1$\\
+READ COMMITTED & -- & m & m & --\\
+REPEATABLE READ & -- & -- & m$^1$ & --\\
+SERIALIZABLE & -- & -- & -- & --\\
+\bottomrule
+\end{tabular}}
+
+{\footnotesize m = möglich, -- = verhindert, $^1$ nicht in PostgreSQL (RU = RC).} Höher = mehr Sperren = langsamer.
+\begin{lstlisting}
+BEGIN TRANSACTION;
+UPDATE konto SET saldo = saldo - 100 WHERE id = 'Bob';
+UPDATE konto SET saldo = saldo + 100 WHERE id = 'Alice';
+COMMIT TRANSACTION;          -- oder ROLLBACK
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
+\end{lstlisting}
+Ohne BEGIN: jeder Befehl eigene Transaktion. PostgreSQL: \textbf{Transactional DDL} (ROLLBACK entfernt neue Spalte; Oracle committet). \textbf{Before-Images}: alter Zustand für ROLLBACK; \textbf{After-Images}: Log für Recovery. Nach COMMIT kein ROLLBACK, nur Backup + Logs.
+
+% =====================================================================
+\section{Web-App und Praxis (L12)}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Präsentation & UI, Eingaben (HTML/JS, React)\\
+Applikation & Logik, Validierung, Auth, \textbf{Hash-Vergleich}\\
+Daten & Speichern, Constraints, Transaktionen\\
+\bottomrule
+\end{tabularx}
+\textbf{Nur die Applikationsschicht spricht mit der DB.} Vorteile: Wartbarkeit, Skalierbarkeit, Sicherheit, Wiederverwendbarkeit. $\ne$ Dreiebenen-Architektur!
+\textbf{Streamlit}: Web-App in Python = Präsentation + Logik, DB bleibt eigene Schicht.
+\textbf{Praxis:} Regeln \emph{upstream} (CHECK in der DB). Berechnete Werte speichern: schnell lesen, aber per CHECK konsistent halten. FK über mehrere DBs nicht möglich. \R{COPY t FROM 'f.csv' WITH (FORMAT CSV, HEADER)} hängt an. Excel-UPDATE: WHERE mit \textbf{allen PK-Spalten}.
+
+% =====================================================================
+\section{Musteraufgaben}
+\subsection{A: ER aus Text}
+\emph{Bibliothek: Mitglieder leihen Medien (mehrmals möglich), Medien gehören zu mehreren Kategorien.}
+\begin{lstlisting}
+Mitglied(MitgliedNr, Vorname, Nachname, aktiv)
+Medium(MediumNr, Titel, Art, Jahr, Bestand)
+Kategorie(KatNr, Bezeichnung, Ausleihdauer)
+Ausleihe(AusleiheNr, Datum, FaelligAm, Rueckgabe)
+Taetigt(AusleiheNr -> Ausleihe, MitgliedNr)   PK {AusleiheNr}
+Betrifft(AusleiheNr -> Ausleihe, MediumNr)    PK {AusleiheNr}
+GehoertZu(MediumNr, KatNr)                    PK {MediumNr, KatNr}
+\end{lstlisting}
+\Achtung m:m Mitglied--Medium mit PK \{MitgliedNr, MediumNr\} verbietet zweite Ausleihe!
+
+\subsection{B: SQL-Muster}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+„pro X“ & \R{GROUP BY x}\\
+„nur Gruppen mit \dots“ & \R{HAVING agg \dots}\\
+„auch die ohne“ & \R{LEFT JOIN} + \R{COALESCE}\\
+„keine / nie“ & \R{LEFT JOIN \dots IS NULL}, \R{NOT EXISTS}\\
+„grösster pro Gruppe“ & korrelierte Subquery mit MAX\\
+„mehr als alle“ & \R{> ALL (\dots)} bzw.\ \R{> (SELECT MAX)}\\
+„in A und B“ & \R{INTERSECT} oder \R{IN}\\
+„verschiedene“ & \R{COUNT(DISTINCT \dots)}\\
+„alle gleich bewertet“ & \R{HAVING MIN(x) = MAX(x)}\\
+\bottomrule
+\end{tabularx}
+
+
+\subsection{C: Übungen mit Kurzlösung}
+Tabellen: \R{cafe(name, strasse, preis)}, \R{besucher(name, vorname, strasse)}, \R{gast(bname, bvorname, cname, frequenz)}.
+\begin{enumerate}\setlength{\itemsep}{1pt}
+\item Strassen mit mindestens 3 Cafés.\\
+\R{SELECT strasse FROM cafe GROUP BY strasse HAVING COUNT(*) >= 3;}
+\item Cafés, die nie besucht wurden.\\
+\R{SELECT name FROM cafe WHERE name NOT IN (SELECT cname FROM gast);} (ok, da \R{cname} Teil des PK, nie NULL)
+\item Anzahl verschiedener Gäste pro Café, auch 0.\\
+\R{SELECT c.name, COUNT(g.cname) FROM cafe c LEFT JOIN gast g ON c.name = g.cname GROUP BY c.name;}
+\item Teuerstes Café pro Strasse.\\
+\R{SELECT * FROM cafe c WHERE preis = (SELECT MAX(preis) FROM cafe c2 WHERE c2.strasse = c.strasse);}
+\item Strassen mit mehr Cafés als Bewohnern.\\
+\R{SELECT strasse FROM cafe c GROUP BY strasse HAVING COUNT(*) > (SELECT COUNT(*) FROM besucher b WHERE b.strasse = c.strasse);}
+\item Kunde 1:1 Kundenkarte: Constraints im Beziehungstyp?\\
+PK \{KundeNr\} und UNIQUE \{KartenNr\} (oder umgekehrt).
+\item T1 liest 500, T2 ändert auf 300 + COMMIT, T1 liest 300?\\
+Non-Repeatable Read; verhindert ab REPEATABLE READ.
+\item Mitarbeiter mit mehreren Ausbildungen (Titel, Jahr)?\\
+ID-abhängig: Ausbildung \{M\#, AusbNr\}, nicht ISA (sonst höchstens eine).
+\item Welche Indexe für \R{bestellung(nr PK, kunde FK, datum, bezahlt bool)}?\\
+\R{kunde} (FK/Join), \R{datum} (Bereiche); nicht \R{bezahlt} (niedrige Kardinalität); \R{nr} hat schon einen.
+\item Was liefert \R{SELECT COUNT(*), COUNT(gebtag)} bei 6 Zeilen, 1 NULL?\\
+\R{6 | 5}.
+\end{enumerate}
+
+\subsection{D: Begriffe, die oft verwechselt werden}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash\bfseries}p{3.4cm}L@{}}
+\toprule
+Dreiebenen- vs.\ Drei-Schichten & extern/konzept./intern vs.\ Präsentation/Applikation/Daten\\
+View vs.\ temp.\ Tabelle & Abfrage (aktuell) vs.\ Ergebnis (Schnappschuss)\\
+RESTRICT vs.\ NO ACTION & sofort vs.\ Ende der Transaktion\\
+DELETE vs.\ DROP & Inhalt vs.\ Tabelle samt Struktur\\
+Primärindex vs.\ PK & physische Sortierung vs.\ Eindeutigkeit\\
+Entitätstyp vs.\ Entität & Klasse/Tabelle vs.\ Objekt/Zeile\\
+Attribut vs.\ Attributwert & Spalte vs.\ Zelleninhalt\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Typische Fehler}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \R{= NULL} statt \R{IS NULL}; \R{NOT IN} mit NULL.
+\item Nicht gruppierte Spalte im SELECT; Aggregat im WHERE.
+\item Join nur über einen Teil eines zusammengesetzten PK.
+\item \R{COUNT(*)} nach LEFT JOIN zählt NULL-Zeile mit.
+\item AND/OR ohne Klammern; \R{LIKE} in PostgreSQL case-sensitiv.
+\item ISA vs.\ ID verwechseln; m:m wo Wiederholung möglich sein muss.
+\item Alter statt Geburtsdatum; mehrwertige Attribute.
+\item 1:1 ohne zusätzliches UNIQUE.
+\item DBS = DBMS + DB (nicht + Anwendungen).
+\item Dirty (unbestätigt) vs.\ Non-Repeatable (bestätigt geändert) vs.\ Phantom (neu).
+\end{itemize}
+
+\end{multicols*}
+\end{document}

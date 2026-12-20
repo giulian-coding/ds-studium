@@ -3,7 +3,7 @@
 # Aufruf: npm run cheatsheets   (oder: bash cheatsheets/build.sh)
 #
 # Das Seitenlimit steht pro Modul in der .tex-Datei: \newcommand{\maxseiten}{N}
-#   Mathe-Module (z. B. Analysis 1): 8 Seiten · ExpD: 10 Seiten (5 A4-Blätter)
+#   Mathe-Module (Analysis 1, LinAlg 1) und Datenbanken: 8 Seiten · ExpD: 10 Seiten (5 A4-Blätter) · PROG1: 2 Seiten (1 A4-Blatt)
 # Das Skript warnt, wenn ein PDF das Limit über- oder unterschreitet.
 #
 # Benötigt: xelatex, pdfinfo, Noto Sans + Noto Sans Mono (statische TTFs in /usr/share/fonts/google-noto/)

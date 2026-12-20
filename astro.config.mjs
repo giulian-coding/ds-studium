@@ -51,6 +51,25 @@ export default defineConfig({
 								{ label: '📄 Cheat Sheet (PDF)', slug: 'semester-1/expd/cheat-sheet' },
 							],
 						},
+						{
+							label: 'Datenbanken',
+							items: [
+								{ autogenerate: { directory: 'semester-1/datenbanken' } },
+								{ label: '📄 Cheat Sheet (PDF)', slug: 'semester-1/datenbanken/cheat-sheet' },
+							],
+						},
+						{
+							label: 'Programmieren 1',
+							items: [
+								{ autogenerate: { directory: 'semester-1/programmieren-1' } },
+								{
+									label: '🎯 Prüfungsvorbereitung',
+									collapsed: false,
+									items: [{ autogenerate: { directory: 'semester-1/programmieren-1-pruefung' } }],
+								},
+								{ label: '📄 Cheat Sheet (PDF)', slug: 'semester-1/programmieren-1/cheat-sheet' },
+							],
+						},
 					],
 				},
 			],

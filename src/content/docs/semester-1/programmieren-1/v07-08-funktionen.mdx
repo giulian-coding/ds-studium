@@ -1,0 +1,210 @@
+---
+title: 'V07–08: Funktionen'
+description: Funktionsdefinition und Aufruf, Parameter und Argumente, return vs. print, None, lokale und globale Variablen, Übergabe von veränderlichen Objekten, Code in Funktionen auslagern, Default-Parameter und die Falle mit veränderlichen Defaults, Schlüsselwort-Argumente, Seiteneffekte, Rekursion mit Abbruchfall.
+sidebar:
+  order: 6
+  label: 'V07–08 · Funktionen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+## 1. Definition und Aufruf
+
+```python
+def flaeche(breite, hoehe):           # Kopf: def, Name, Parameter, Doppelpunkt
+    """Gibt die Rechteckfläche zurück."""   # Docstring
+    return breite * hoehe             # Rückgabewert
+
+a = flaeche(3, 4)                     # Aufruf mit Argumenten → a == 12
+print(flaeche(2, 5))                  # 10
+```
+
+- Die Funktion muss **vor** dem Aufruf definiert sein.
+- `return` **beendet** die Funktion sofort und gibt den Wert zurück. Mehrere Werte: `return mittel, varianz` (ein Tupel).
+- **Ohne `return`** (oder nur `return`) liefert die Funktion **`None`**.
+
+:::danger[return ≠ print]
+```python
+def doppelt(x):
+    print(x * 2)          # zeigt etwas an, gibt aber None zurück
+
+y = doppelt(4)            # Ausgabe: 8
+print(y + 1)              # TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'
+```
+Eine Funktion, deren Ergebnis weiterverwendet wird, braucht **return**.
+:::
+
+## 2. Lokal und global
+
+```python
+x = 10                 # global
+def f():
+    x = 5              # lokal: ein neuer Name nur in f
+    return x
+print(f(), x)          # 5 10
+
+def g(zahl):
+    zahl = zahl + 50   # ändert nur den lokalen Parameter
+zahl = 10
+g(zahl)
+print("Zahl=", zahl)   # Zahl= 10  (Mixed Pickles P06!)
+```
+
+- Parameter und in der Funktion zugewiesene Namen sind **lokal**: Sie existieren nur während des Aufrufs.
+- Eine Funktion **liest** globale Namen, wenn es keinen lokalen gibt. Zuweisen an eine globale Variable geht nur mit `global x`, **vermeiden**: mit der Funktion über **Parameter und return** sprechen.
+
+## 3. Veränderliche Objekte als Argument
+
+```python
+def anhaengen(liste):
+    liste.append(99)      # ändert das übergebene Objekt → Seiteneffekt
+
+zahlen = [1, 2]
+anhaengen(zahlen)
+print(zahlen)             # [1, 2, 99]
+```
+
+Ein Parameter zeigt auf **dasselbe Objekt** wie das Argument. Neue Zuweisung (`liste = [...]`) ändert draussen nichts, eine **Methode** (`append`, `pop`, `liste[0] = …`) schon.
+
+**Seiteneffekt** = alles, was ein Aufruf ausser dem Rückgabewert bewirkt und von aussen sichtbar ist: Ausgabe, Datei schreiben, übergebene Liste ändern, globale Variable ändern.
+
+## 4. Default-Parameter und Schlüsselwort-Argumente
+
+```python
+def erhoehe(liste, faktor=2, methode="mult"):
+    ...
+erhoehe(werte)                       # faktor=2, methode="mult"
+erhoehe(werte, 3)                    # faktor=3
+erhoehe(werte, methode="add")        # Schlüsselwort-Argument, faktor bleibt 2
+```
+
+Parameter mit Default stehen **hinten**.
+
+:::caution[Veränderlicher Default]
+Defaults werden **einmal** beim `def` ausgewertet:
+```python
+def problem(liste=[]):
+    liste.append(1)
+    return liste
+problem()      # [1]
+problem()      # [1, 1]   ← dieselbe Liste!
+```
+Richtig: `def ok(liste=None):` und darin `if liste is None: liste = []`.
+:::
+
+## 5. Rekursion
+
+Eine Funktion ruft **sich selbst** auf. Sie braucht einen **Abbruchfall** (Basisfall), sonst `RecursionError`.
+
+```python
+def fakultaet(n):
+    if n == 0:                       # Abbruchfall
+        return 1
+    return n * fakultaet(n - 1)      # rekursiver Fall, Problem wird kleiner
+
+fakultaet(4)
+# = 4 * fakultaet(3)
+# = 4 * 3 * fakultaet(2)
+# = 4 * 3 * 2 * fakultaet(1)
+# = 4 * 3 * 2 * 1 * fakultaet(0)
+# = 4 * 3 * 2 * 1 * 1 = 24
+```
+
+Iterativ geht es auch (Schleife mit Akkumulator). Rekursion passt, wenn das Problem eine kleinere Kopie von sich selbst enthält (Matrjoschka).
+
+## 6. Code in eine Funktion auslagern
+
+1. Lösung zuerst „flach“ ausprobieren.
+2. Wiederholten oder abgeschlossenen Teil erkennen.
+3. Sprechender Funktionsname, Eingaben → **Parameter**, Ergebnis → **return**.
+4. Beim Aufruf das Ergebnis **auffangen**: `resultat = funktion(...)`.
+
+## Aufgaben
+
+<Aufgabe nr="7.1" titel="Ausgabe bestimmen" level="mittel">
+
+```python
+def f(a, b=3):
+    a = a * b
+    return a + 1
+
+x = 2
+y = f(x)
+z = f(x, b=x)
+print(x, y, z)
+```
+
+<Fragment slot="loesung">
+
+`2 7 5`: `f(2)` → `2*3+1 = 7`; `f(2, b=2)` → `2*2+1 = 5`; `x` bleibt 2 (int unveränderlich, `a` ist lokal).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7.2" titel="Rekursion verfolgen" level="mittel">
+
+```python
+def s(n):
+    if n <= 0:
+        return 0
+    return n % 10 + s(n // 10)
+```
+
+Was liefert `s(4711)`? Was berechnet die Funktion?
+
+<Check client:load frage="s(4711) =" loesung={[13]} />
+
+<Fragment slot="loesung">
+
+`1 + s(471)` = `1 + 1 + s(47)` = `1 + 1 + 7 + s(4)` = `1 + 1 + 7 + 4 + s(0)` = **13**: die **Quersumme**. Abbruchfall `n <= 0`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7.3" titel="Nächste Primzahl (P06)" level="mittel">
+
+Gegeben ist `ist_primzahl(p)` (liefert bool). Schreibe `naechst_groessere_primzahl(m)`: Ist `m` prim, liefert sie `m`, sonst die nächst grössere Primzahl.
+
+<Fragment slot="loesung">
+
+```python
+def naechst_groessere_primzahl(m):
+    p = m
+    while not ist_primzahl(p):
+        p += 1
+    return p
+# 7 → 7, 8 → 11, 24 → 29, 90 → 97
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7.4" titel="Seiteneffekt?" level="leicht">
+
+```python
+def verdopple(liste):
+    for i in range(len(liste)):
+        liste[i] *= 2
+    return liste
+
+a = [1, 2]
+b = verdopple(a)
+print(a, b, a is b)
+```
+
+<Fragment slot="loesung">
+
+`[2, 4] [2, 4] True`: Die Funktion ändert die übergebene Liste (Seiteneffekt) und gibt **dasselbe** Objekt zurück.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `def name(parameter):` … `return wert`; ohne return → `None`.
+- return gibt zurück, print zeigt an.
+- Parameter und Zuweisungen in der Funktion sind lokal; Methoden auf übergebenen Listen wirken nach aussen.
+- Default-Parameter hinten, nie veränderliche Defaults; Schlüsselwort-Argumente `f(x, b=2)`.
+- Rekursion: Abbruchfall + kleineres Teilproblem.

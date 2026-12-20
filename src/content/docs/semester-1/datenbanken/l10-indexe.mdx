@@ -1,0 +1,139 @@
+---
+title: 'L10: Indexe'
+description: Vorgehen bei langsamen Abfragen, Primär- und Sekundärspeicher, Seiten und Buffer Cache, Datenorganisation Heap, Hash, ISAM und B*-Baum, Sekundärindex, geclustert vs. ungeclustert, Primär- vs. Sekundärindex, dicht/dünn, abdeckend, partiell, CREATE INDEX, EXPLAIN und EXPLAIN ANALYZE, wann sich ein Index lohnt.
+sidebar:
+  order: 8
+  label: 'L10 · Indexe'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+Eine Abfrage ist korrekt, aber zu langsam. Statt schnellerer Hardware hilft meist ein **Index**. Dafür muss man verstehen, wie die Daten physisch liegen.
+:::
+
+## 1. Vorgehen bei einer langsamen Abfrage
+
+1. Query **korrekt** formulieren.
+2. Schnell genug? Fertig.
+3. Sonst: **analysieren** (`EXPLAIN ANALYZE`), Query anpassen, **indexieren** (physischer Entwurf).
+4. Immer noch zu langsam: Partitionierung, Optimizer Hints, Teilresultate persistieren, **zuletzt** Hardware.
+
+Relevante Attribute: Sortierattribute (`ORDER BY`), **Join-Attribute** und **selektive Filter** (lassen wenige Zeilen übrig).
+
+## 2. Speicher und Seiten
+
+| | Primärspeicher (RAM, Cache) | Sekundärspeicher (HDD, SSD) |
+| --- | --- | --- |
+| Tempo | sehr schnell | Faktor $10^3$ bis $10^6$ langsamer |
+| Kosten | teuer | günstig |
+| Persistenz | **volatil** | **persistent** |
+| Rolle | Arbeitsfläche | Archiv |
+
+- Tabellen liegen in Dateien aus festen Blöcken, den **Seiten** (≈ 8 KB), jede mit mehreren Zeilen.
+- Die DB liest und schreibt **immer seitenweise** in den **Buffer Cache** (RAM). Filter, Joins, Sortieren passieren im RAM.
+- **Ziel: möglichst wenige Seiten vom Sekundärspeicher lesen.**
+
+## 3. Datenorganisationsformen
+
+Bild aus der Vorlesung: Zeichnungen eines Malwettbewerbs liegen auf Tischen (= Seiten) mit je 3 Plätzen.
+
+| Form | Prinzip | gut | schlecht |
+| --- | --- | --- | --- |
+| **Heap** | unsortiert hintereinander | Einfügen extrem schnell | Suchen = **Tablescan** (alles durchsuchen) |
+| **Hash** | Hashfunktion → Bereich, darin unsortiert | Einfügen einfach, **Punktsuche** sehr schnell | **keine Bereichssuche** (von–bis), keine sortierte Ausgabe |
+| **ISAM** | Daten **sortiert** + Indexdatei (erster Schlüssel pro Seite) | Lesen effizient | Einfügen/Löschen aufwändig (Sortierung + Index nachführen) |
+| **B\*-Baum** | Index über den Index → **balancierter Mehrwegbaum**, Blätter auf gleicher Ebene, Knoten enthalten nur Verweise | optimal für **überwiegend lesenden** Zugriff, keine übergrossen Indexdateien | Einfügen/Löschen relativ aufwändig |
+| **Sekundärindex** | zusätzlicher Index (z. B. B\*-Baum) für ein **weiteres Merkmal** | Lesen über dieses Merkmal, Primärindex bleibt | Schreiben noch komplizierter (mehrere Indexe) |
+
+**Es gibt keine für alle Zwecke optimale Datenorganisation**: immer Abwägung Lesen vs. Schreiben.
+
+## 4. Indexarten
+
+Ein Index ist eine **vollständig redundante** Datenstruktur, die DQL beschleunigt (manchmal auch DML).
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **geclustert** | Daten physisch nach dem Indexkriterium sortiert |
+| **ungeclustert** | nicht physisch sortiert |
+| **Primärindex** | geclusterter Index nach dem PK; **höchstens einer**, weil man physisch nur nach einem Kriterium sortieren kann |
+| **Sekundärindex** | weitere, ungeclusterte Indexe |
+| **dicht** (dense) | ein Eintrag pro Tupel |
+| **dünn** | nicht für jedes Tupel ein Eintrag; **nur bei geclustertem Index** möglich (von einem groben Eintrag sequentiell weitersuchen) |
+| **abdeckend** | enthält zusätzlich weitere Attributwerte (Abfrage ohne Tabellenzugriff) |
+| **partiell** | deckt nur einen Teil der Tupel ab (z. B. Bestellungen des letzten Jahres) |
+| **Mehr-Attribut** | über mehrere Spalten |
+
+**PostgreSQL** speichert als **Heap**, hat also keinen echten Clustered Index. `CLUSTER employees USING employees_ind;` sortiert **einmalig**, neue Tupel werden nicht geordnet eingefügt. Für **PK und UNIQUE** legt PostgreSQL automatisch einen Index an.
+
+## 5. Ausführungspläne
+
+Der **Optimierer** entscheidet über Reihenfolge und Verfahren: den **Ausführungsplan**.
+
+- `EXPLAIN` zeigt den **geplanten** Ablauf.
+- `EXPLAIN ANALYZE` **führt die Abfrage aus** und zeigt, was tatsächlich passiert ist (Zeiten, Zeilen).
+
+```sql
+EXPLAIN ANALYZE
+SELECT rental_id, rental_date, inventory_id, customer_id
+FROM rental
+WHERE customer_id = 284 AND rental_date = DATE '2024-02-25';
+-- ohne Index: Parallel Seq Scan, Rows Removed by Filter: 3338681, ~500 ms
+
+CREATE INDEX idx_rental_customer_date ON rental (customer_id, rental_date);
+-- mit Index: Index Scan, ~0.15 ms (≈ 3000× schneller), Index anlegen ~4 s
+```
+
+## 6. Wann lohnt sich ein Index?
+
+<Box typ="satz" titel="Faustregeln">
+
+1. Attribute, die **oft abgefragt** (gefiltert) werden.
+2. **Fremdschlüssel**, besonders wenn über PK-FK-Paare gejoint wird.
+3. **Join-Attribute**; mehrere Join-Attribute → **zusammengesetzter** Index.
+4. **Nicht** bei **niedriger Kardinalität** (Geschlecht, Ja/Nein): Jeder Eintrag zeigt auf rund die Hälfte der Zeilen, kaum Ersparnis.
+
+</Box>
+
+**Überindexierung** kostet Schreibzeit und Speicher und kann den Optimizer verwirren, Abfragen werden sogar langsamer.
+
+## Aufgaben
+
+<Aufgabe nr="10.1" titel="Welche Organisation?" level="leicht">
+
+(a) Logdatei mit sehr vielen Einfügungen und seltenen Auswertungen. (b) Exakte Suche nach Kundennummer, nie Bereiche. (c) Viele Bereichsabfragen nach Datum, wenig Schreiben.
+
+<Fragment slot="loesung">
+
+(a) **Heap**, (b) **Hash**, (c) **B\*-Baum** (bzw. ISAM).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="10.2" titel="Index ja oder nein?" level="mittel">
+
+Tabelle `bestellung(best_nr PK, kunde_nr FK, datum, bezahlt boolean, status)`. Häufig: `WHERE kunde_nr = ?`, `JOIN kunde ON …`, `WHERE datum BETWEEN …`. Welche Indexe legst du an?
+
+<Fragment slot="loesung">
+
+- `best_nr`: hat schon einen (PK → automatisch).
+- `kunde_nr`: **ja** (FK, Join und Filter).
+- `datum`: **ja** (Bereichsabfragen, B-Baum).
+- `bezahlt`: **nein** (niedrige Kardinalität).
+
+```sql
+CREATE INDEX idx_bestellung_kunde ON bestellung (kunde_nr);
+CREATE INDEX idx_bestellung_datum ON bestellung (datum);
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Erst korrekt, dann `EXPLAIN ANALYZE`, dann Index, Hardware zuletzt.
+- RAM = Arbeitsfläche, Disk = Archiv; gelesen wird seitenweise.
+- Heap (schnell einfügen, Tablescan), Hash (Punktsuche, keine Bereiche), ISAM/B\*-Baum (schnell lesen, aufwändig schreiben).
+- Primärindex geclustert, höchstens einer; Sekundärindexe ungeclustert; dünn nur bei geclustert.
+- Index für häufige Filter, FKs, Join-Attribute; nicht bei niedriger Kardinalität.

@@ -1,0 +1,190 @@
+---
+title: 'V14: Python-Muster und häufige Fehler'
+description: Die sechs Muster der Vorlesung – Akkumulator (auch mit Bedingung und als Zähler), Endlosschleife mit break vs. bedingte Schleife, direkte vs. indirekte Iteration, Code in eine Funktion auslagern, 2D-Liste durchlaufen, Strings zerlegen und bauen – sowie häufige Fehlerquellen und die allgemeine Lösungsstrategie.
+sidebar:
+  order: 11
+  label: 'V14 · Muster'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::tip[Warum Muster?]
+Fast jede Prüfungsaufgabe „Code von Hand“ ist eine Kombination dieser sechs Muster. Wer sie erkennt, muss nicht jedes Mal neu erfinden.
+:::
+
+## Muster 1: Akkumulator
+
+```python
+total = 0                       # leer starten: 0, "", [], {}
+for alter in [19, 23, 36, 31]:
+    total += alter
+print(total / 4)                # 27.25
+```
+
+| Variante | Start | Schritt |
+| --- | --- | --- |
+| Summe | `0` | `total += x` |
+| Zähler | `0` | `if bed: n += 1` |
+| Bestes Element | `best = folge[0]` | `if x > best: best = x` |
+| Filter | `[]` | `if bed: neu.append(x)` (**nicht** aus der durchlaufenen Liste löschen!) |
+| String bauen | `""` | `s += str(x)` |
+| Zählen pro Schlüssel | `{}` | `d[k] = d.get(k, 0) + 1` |
+
+## Muster 2: Endlosschleife mit break oder bedingte Schleife
+
+```python
+while True:                          # eine klar sichtbare Abbruchstelle
+    s = input("Zahl >= 0: ")
+    if s.isdigit():
+        break
+
+s = ""                               # Alternative: Bedingung im Kopf, Dummy-Startwert
+while not s.isdigit():
+    s = input("Zahl >= 0: ")
+```
+
+`while True` passt für Menüs, Spiele, Eingabeschleifen mit **einem** `break`. Mehrere `break`s → schwer lesbar (Spaghetti-Code).
+
+## Muster 3: direkte oder indirekte Iteration
+
+```python
+for x in liste:                      # direkt: nur die Elemente
+    print(x)
+for i in range(len(liste)):          # indirekt: Index nötig (Position, Nachbarn, ändern)
+    if i > 0 and liste[i] > liste[i - 1]:
+        print("Anstieg bei", i)
+for i, x in enumerate(liste):        # beides
+    print(i, x)
+```
+
+## Muster 4: Code in eine Funktion auslagern
+
+Erst flach ausprobieren, dann Eingaben zu **Parametern**, Ergebnis zu **return**, sprechender Name, Ergebnis beim Aufruf auffangen.
+
+## Muster 5: 2D-Liste durchlaufen
+
+```python
+for zeile in matrix:
+    for zelle in zeile:
+        ...
+for y in range(len(matrix)):          # erster Index = Zeile (y), zweiter = Spalte (x)
+    for x in range(len(matrix[y])):
+        ... matrix[y][x] ...
+```
+
+## Muster 6: Strings zerlegen und bauen
+
+- Teilstrings mit Slicing: letzte n Zeichen weg `s[:-n]` (Achtung: für n = 0 leer!).
+- Methoden: `upper()`, `lower()`, `strip()`, `split()`, `replace()`, `isdigit()`, `join()`.
+- Bauen mit `+` (Zahlen vorher `str()`) oder f-String `f"Antwort: {a}"`.
+- Erst den String fertig bauen, dann ausgeben, zurückgeben oder schreiben.
+
+## Häufige Fehlerquellen
+
+| Fehler | Beispiel |
+| --- | --- |
+| Index vs. Slice | `m = [[1, 2], [3, 4], [5, 6]]`: `m[2][1]` ist `6`, `m[1:2]` ist `[[3, 4]]` |
+| Typ beim Verketten | `"Text".isdigit()[0]` → TypeError: 'bool' is not subscriptable |
+| Typwechsel durch Operator | `==` liefert bool; `3 * "ab"` liefert str |
+| geteilte Referenz | `b = a` und dann `b.append(…)` ändert `a` |
+| Methode ohne Zuweisung | `name.upper()` allein ändert nichts; `liste = liste.sort()` → None |
+| Off-by-one | `range(1, n)` ohne n; `len(s)` ist kein gültiger Index |
+| print statt return | Ergebnis ist `None` |
+| input nicht umgewandelt | `input()` liefert str |
+| Liste beim Durchlaufen ändern | Elemente werden übersprungen → neue Liste bauen |
+
+## Allgemeine Strategie
+
+1. **Datenstruktur** wählen: Lässt sich das Problem in einer Liste, einem String, Dictionary speichern?
+2. **Verarbeitung** planen: Meistens eine `for`-Schleife über diese Struktur, oft mit Akkumulator.
+3. Pseudocode → Code → mit einem kleinen Beispiel **von Hand testen** (Wertetabelle).
+
+## Aufgaben
+
+<Aufgabe nr="14.1" titel="Bester Badetag (P06)" level="mittel">
+
+Eine Liste enthält die Temperaturen Montag bis Sonntag. Schreibe eine Funktion, die den Tag mit der höchsten Temperatur als Text (`"Mo"`, `"Di"`, …) zurückgibt; bei Gleichstand den **ersten**.
+
+<Fragment slot="loesung">
+
+```python
+def bester_badetag(temperaturen):
+    tage = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
+    max_i = 0
+    for i in range(len(temperaturen)):
+        if temperaturen[i] > temperaturen[max_i]:     # > statt >=: erster bei Gleichstand
+            max_i = i
+    return tage[max_i]
+
+print(bester_badetag([21, 25, 23, 25, 19, 24, 22]))   # Di
+```
+
+Muster: bestes Element mit **indirekter** Iteration (Index nötig).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="14.2" titel="2D-Liste binarisieren (P13)" level="mittel">
+
+`squeeze(b)` gibt eine 2D-Liste mit Werten 0–255 so aus, dass Werte über 127 als `1` und sonst als `0` erscheinen, jede Zeile ohne Leerzeichen.
+
+<Fragment slot="loesung">
+
+```python
+def squeeze(b):
+    for zeile in b:
+        text = ""
+        for wert in zeile:
+            if wert > 127:
+                text += "1"
+            else:
+                text += "0"
+        print(text)
+
+squeeze([[100, 100, 100, 100], [0, 200, 255, 0], [127, 128, 129, 0], [0, 0, 0, 0]])
+# 0000
+# 0110
+# 0110
+# 0000
+```
+
+Muster 5 (2D-Liste) + Muster 1 (String-Akkumulator pro Zeile).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="14.3" titel="Filter ohne Löschen" level="leicht">
+
+Warum ist das falsch, und wie richtig?
+
+```python
+zahlen = [1, 2, 2, 3, 4]
+for z in zahlen:
+    if z % 2 == 0:
+        zahlen.remove(z)
+print(zahlen)
+```
+
+<Fragment slot="loesung">
+
+Beim Entfernen rutschen die Elemente nach, die Schleife überspringt eins: Ausgabe `[1, 2, 3]`, die zweite 2 bleibt. Richtig: neue Liste bauen.
+
+```python
+ungerade = []
+for z in zahlen:
+    if z % 2 != 0:
+        ungerade.append(z)
+print(ungerade)        # [1, 3]
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Akkumulator (Summe, Zähler, Bestes, Filter, String, Dict-Zähler).
+- `while True` + ein `break` oder Bedingung im Kopf.
+- Direkt iterieren, wenn nur Elemente nötig; Index → `range(len())` / `enumerate`.
+- Funktion auslagern: Parameter rein, return raus.
+- 2D: `m[zeile][spalte]`; Strings: slicen, Methoden, f-Strings.

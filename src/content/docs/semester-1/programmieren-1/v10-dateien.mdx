@@ -1,0 +1,141 @@
+---
+title: 'V10: Dateien lesen und schreiben'
+description: open mit den Modi r, w, a, Lesen mit read, readline, readlines und for, with-Block, Zeilen mit strip und split zerlegen, Schreiben mit write, absolute und relative Pfade, os.path, Ausnahmen mit try, except, else, finally.
+sidebar:
+  order: 8
+  label: 'V10 · Dateien'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+## 1. Ablauf: öffnen, lesen/schreiben, schliessen
+
+| Modus | Bedeutung | Datei fehlt |
+| --- | --- | --- |
+| `"r"` | lesen (Standard) | **FileNotFoundError** |
+| `"w"` | schreiben, **überschreibt** den Inhalt | wird angelegt |
+| `"a"` | anhängen | wird angelegt |
+| `"r+"` | lesen und schreiben | FileNotFoundError |
+
+<Box typ="satz" titel="Immer mit with">
+
+```python
+with open("noten.txt", "r", encoding="utf-8") as f:
+    for line in f:                       # Zeile für Zeile, inkl. "\n"
+        line = line.strip()              # Zeilenumbruch und Leerzeichen weg
+        name, note = line.split(";")     # "Anna;5.5" → ["Anna", "5.5"]
+        print(name, float(note))
+# hier ist die Datei automatisch geschlossen
+```
+
+</Box>
+
+| Lesen | liefert |
+| --- | --- |
+| `f.read()` | ganzen Inhalt als **einen** String |
+| `f.readline()` | eine Zeile (`''` am Dateiende) |
+| `f.readlines()` | Liste aller Zeilen, **mit** `'\n'` |
+| `for line in f:` | Zeile für Zeile (bevorzugt) |
+
+Gelesen wird immer **Text** (str): Zahlen mit `int()`/`float()` umwandeln.
+
+```python
+with open("ergebnis.txt", "w") as f:
+    f.write("Summe: " + str(42) + "\n")   # write nimmt nur str, kein automatisches \n
+    print("auch so", file=f)               # print in eine Datei
+```
+
+## 2. Pfade
+
+- **Absolut:** ab Laufwerk/Wurzel: `C:\Users\anna\daten.txt`, `/Users/anna/daten.txt`.
+- **Relativ:** ab dem **aktuellen Arbeitsverzeichnis**: `daten.txt`, `daten/noten.txt`, `../noten.txt` (eine Ebene höher).
+- In Strings `"/"` oder Raw-Strings `r"C:\new"` verwenden: `"C:\new"` enthält sonst einen Zeilenumbruch `\n`.
+
+```python
+import os
+os.getcwd()                                   # aktuelles Verzeichnis
+os.path.join(os.getcwd(), "daten.dat")        # Pfad zusammensetzen
+os.path.abspath("../noten.txt")               # relativ → absolut
+os.listdir(".")                               # Dateien im Ordner
+os.path.exists("noten.txt")                   # gibt es die Datei?
+```
+
+`open("daten.dat")` und `open(os.path.join(os.getcwd(), "daten.dat"))` öffnen **dieselbe** Datei (Mixed Pickles P13: Richtig).
+
+## 3. Ausnahmen behandeln
+
+```python
+try:
+    f = open("restaurants.txt", "r")          # nur die Zeile, die scheitern kann
+except FileNotFoundError as detail:
+    print("Kann die Datei nicht öffnen:", detail)
+else:                                         # nur wenn kein Fehler
+    with f:
+        restaurants = [line.strip() for line in f]
+finally:                                      # immer
+    print("fertig")
+```
+
+Weitere Ausnahmen: `ValueError` (Umwandlung), `ZeroDivisionError`, `KeyError`, `IndexError`, `TypeError`. Mehrere `except`-Zweige sind möglich. Den `try`-Block **klein** halten.
+
+```python
+# Eingabe robust einlesen
+while True:
+    try:
+        zahl = int(input("Zahl: "))
+        break
+    except ValueError:
+        print("Bitte eine ganze Zahl eingeben.")
+```
+
+## Aufgaben
+
+<Aufgabe nr="10.1" titel="Notendurchschnitt aus Datei" level="mittel">
+
+Die Datei `noten.txt` enthält Zeilen wie `Anna;5.5`. Lies sie ein, gib den Durchschnitt aus und schreibe alle Namen mit Note unter 4 in `nachpruefung.txt`. Fehlt die Datei, soll eine verständliche Meldung erscheinen.
+
+<Fragment slot="loesung">
+
+```python
+try:
+    with open("noten.txt", "r", encoding="utf-8") as f:
+        zeilen = f.readlines()
+except FileNotFoundError:
+    print("noten.txt nicht gefunden.")
+else:
+    summe = 0
+    ungenuegend = []
+    for zeile in zeilen:
+        name, note = zeile.strip().split(";")
+        note = float(note)
+        summe += note
+        if note < 4:
+            ungenuegend.append(name)
+    print("Durchschnitt:", round(summe / len(zeilen), 2))
+    with open("nachpruefung.txt", "w", encoding="utf-8") as f:
+        for name in ungenuegend:
+            f.write(name + "\n")
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="10.2" titel="Modi" level="leicht">
+
+Eine Datei enthält `abc`. Was steht nach (a) `open(p, "w").write("x")`, (b) `open(p, "a").write("x")` darin? Was passiert bei `open("gibtsnicht.txt")`?
+
+<Fragment slot="loesung">
+
+(a) `x` (überschrieben), (b) `abcx` (angehängt). Ohne Modus wird `"r"` verwendet → `FileNotFoundError`.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `with open(pfad, modus) as f:` schliesst automatisch; `"w"` überschreibt, `"a"` hängt an.
+- `for line in f:` + `line.strip().split(";")`; gelesen wird Text.
+- `write` braucht str und schreibt kein `\n` von selbst.
+- Pfade relativ zum Arbeitsverzeichnis; `os.path.join`.
+- `try` / `except Fehlertyp` / `else` / `finally`; nur die riskante Zeile in den try-Block.

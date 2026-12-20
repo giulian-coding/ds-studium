@@ -1,0 +1,144 @@
+---
+title: 'V09: Tupel und Listen'
+description: Listen erzeugen, lesen, ändern, Listenmethoden (append, insert, remove, pop, sort, index, count), sort vs. sorted, Slicing, geteilte Referenzen und Kopien, Listen von Listen, Tupel als unveränderliche Folgen, Entpacken, Tupel als Rückgabewert, Liste oder Tupel.
+sidebar:
+  order: 7
+  label: 'V09 · Tupel & Listen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+## 1. Listen
+
+```python
+z = [5, 3, 8]
+z[0] = 7                 # ändern → [7, 3, 8]
+z.append(1)              # hinten anhängen → [7, 3, 8, 1]
+z.insert(0, 9)           # an Position 0 einfügen → [9, 7, 3, 8, 1]
+z.remove(3)              # ersten Wert 3 entfernen → [9, 7, 8, 1]
+x = z.pop()              # letztes entfernen und zurückgeben: x = 1 → [9, 7, 8]
+z.pop(0)                 # Element an Index 0 entfernen → [7, 8]
+z.extend([4, 4])         # mehrere anhängen → [7, 8, 4, 4]
+z.index(8), z.count(4)   # 1, 2
+del z[0]                 # → [8, 4, 4]
+z + [1], z * 2           # neue Listen
+list("abc"), list(range(3))   # ['a', 'b', 'c'], [0, 1, 2]
+```
+
+| | `liste.sort()` | `sorted(liste)` |
+| --- | --- | --- |
+| ändert die Liste | **ja** | nein |
+| Rückgabe | **`None`** | neue sortierte Liste |
+
+:::caution[Klassiker]
+`z = z.sort()` macht `z` zu **`None`**. Ebenso `z = z.append(5)`. Methoden, die die Liste ändern, geben `None` zurück.
+:::
+
+Absteigend: `sorted(z, reverse=True)`. Umdrehen: `z.reverse()` bzw. `z[::-1]`.
+
+**Slicing** wie bei Strings: `z[1:3]`, `z[:-1]`, `z[::-1]`. Bei Listen erzeugt ein Slice eine **neue** Liste.
+
+## 2. Geteilte Referenzen
+
+<Box typ="satz" titel="b = a kopiert nicht">
+
+```python
+a = [1, 2, 3]
+b = a            # zweiter Name für DASSELBE Objekt
+b.append(4)
+print(a)         # [1, 2, 3, 4]
+c = a[:]         # Kopie (auch: list(a), a.copy())
+c.append(5)
+print(a)         # [1, 2, 3, 4]   ← unverändert
+```
+
+`a is b` prüft, ob es dasselbe Objekt ist; `a == b`, ob die Inhalte gleich sind.
+
+</Box>
+
+Bei **Listen von Listen** kopiert `a[:]` nur die äussere Liste; die inneren werden geteilt („flache Kopie“). `[[0] * 3] * 2` erzeugt **zweimal dieselbe** innere Liste; besser `[[0] * 3 for _ in range(2)]`.
+
+Bei Strings und Tupeln ist das kein Problem: Sie sind unveränderlich.
+
+## 3. Tupel
+
+```python
+p = (3, 4)              # Klammern, Komma macht das Tupel: t = (5,) ist ein 1-Tupel
+p[0]                    # 3
+p[0] = 1                # TypeError: 'tuple' object does not support item assignment
+x, y = p                # Entpacken
+a, b = b, a             # Tauschen (rechts entsteht ein Tupel)
+
+def min_max(werte):
+    return min(werte), max(werte)    # gibt ein Tupel zurück
+lo, hi = min_max([4, 1, 9])          # lo = 1, hi = 9
+```
+
+| Liste | Tupel |
+| --- | --- |
+| veränderlich | unveränderlich |
+| gleichartige Elemente, Anzahl variiert (Messwerte) | feste Struktur, Bedeutung nach Position (Koordinate, Datum, Rückgabe mehrerer Werte) |
+| kein Dict-Schlüssel | als Dict-Schlüssel möglich |
+
+## Aufgaben
+
+<Aufgabe nr="9.1" titel="Werte verfolgen" level="mittel">
+
+```python
+a = [3, 1, 2]
+b = a
+c = sorted(a)
+a.append(0)
+b = b + [9]
+print(a, b, c)
+```
+
+<Fragment slot="loesung">
+
+`[3, 1, 2, 0] [3, 1, 2, 0, 9] [1, 2, 3]`. `b = a` teilt zuerst die Liste, `a.append(0)` wirkt auf beide. `b + [9]` erzeugt eine **neue** Liste, danach zeigt `b` dorthin.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="9.2" titel="Typ (P13)" level="leicht">
+
+`farben = [('rot', 'gelb', 'blau')]`. Was gibt `print(type(farben[0]))` aus? Und `len(farben)`?
+
+<Fragment slot="loesung">
+
+`<class 'tuple'>` (die Liste enthält **ein** Tupel), `len(farben)` ist `1`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="9.3" titel="Durchschnitt und nächster Index (P06)" level="mittel">
+
+Schreibe `get_durchschnitt(liste)` und `get_nearest_index(liste)`, das den Index des Elements liefert, das am nächsten beim Durchschnitt liegt (Tipp: `abs`).
+
+<Fragment slot="loesung">
+
+```python
+def get_durchschnitt(liste):
+    return sum(liste) / len(liste)
+
+def get_nearest_index(liste):
+    avg = get_durchschnitt(liste)
+    best = 0
+    for i in range(len(liste)):
+        if abs(liste[i] - avg) < abs(liste[best] - avg):
+            best = i
+    return best
+
+# [12.5, 80.25, 40.0, 3.75] → Durchschnitt 34.125, Index 2
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `append`, `insert`, `remove`, `pop`, `extend`, `index`, `count`, `sort`, `reverse`; ändernde Methoden geben `None` zurück.
+- `sort()` ändert, `sorted()` gibt eine neue Liste.
+- `b = a` teilt das Objekt; Kopie mit `a[:]`, `list(a)`, `a.copy()`.
+- Tupel: unveränderlich, entpacken `x, y = p`, mehrere Rückgabewerte.

@@ -1,0 +1,214 @@
+---
+title: 'L5–6: ER-Modell entwerfen – Vorgehen, Regeln, Normalisierung'
+description: Schritt für Schritt vom Prosa-Text zum ER-Diagramm am Handyzubehör-Shop – Entitätstypen und Primärschlüssel, Geburtsdatum statt Alter, Generalisierung mit ISA, mehrwertige Attribute als ID-abhängige Typen, die falsche m:m-Beziehung, Bestellung und Bestellposition, Lieferbeziehung, Selbstbeziehung, Teillieferungen, die sechs Regeln für korrekte ER-Diagramme, Anreicherung mit Schlüsseln, kanonische Abbildung und Normalformen.
+sidebar:
+  order: 5
+  label: 'L5–6 · ER modellieren'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::tip[Prüfungsaufgabe Nr. 1]
+„In der Prüfung wird sehr wahrscheinlich eine solche Problemstellung drankommen“ (Lektion 5). Lies diese Seite mit **Papier und Stift** und zeichne die Schritte selbst mit.
+:::
+
+## 1. Rezept: vom Text zum ER-Diagramm
+
+1. **Substantive** im Text markieren → Kandidaten für **Entitätstypen**. Ist es ein *Produkt* oder ein *Exemplar*? Ein Ding oder ein Vorgang?
+2. Pro Entitätstyp **Attribute** auflisten und einen **Primärschlüssel** wählen (künstlich, wenn kein fachliches Attribut garantiert eindeutig ist; Namen sind fast nie eindeutig).
+3. **Langlebig statt abgeleitet** speichern: Geburtsdatum statt Alter.
+4. **Gemeinsame Attribute** mehrerer Entitätstypen → **Generalisierung** (Oberklasse, ISA).
+5. **Mehrwertige** Attribute (mehrere Telefonnummern, Salärgeschichte) → **ID-abhängiger** Entitätstyp.
+6. **Verben** → Beziehungstypen; Kardinalitäten 1/m festlegen und **prüfen, was der PK erzwingt**.
+7. Hängt an einer Beziehung noch etwas (mehrere Lieferungen, Details) → **zusammengesetzter** Entitätstyp + ID-abhängiger Typ.
+8. Mit **PK, FK, UNIQUE** anreichern, dann jedes Kästchen = eine Tabelle.
+
+## 2. Das Beispiel: Handyzubehör-Shop
+
+### Entitätstypen
+
+| Entitätstyp | Attribute | PK | Begründung |
+| --- | --- | --- | --- |
+| **Zubehörteil** | EAN#, Hersteller, Name, Modell, ErscheinDatum, Preis, AnzahlLager | **EAN#** | ein *Produkt* (eine Art USB-C-Kabel), kein Exemplar; Name nicht garantiert eindeutig |
+| **Lieferant** | Lief#, Firmenname, Strasse, Ort, PLZ, Tel, E-Mail, Konto | **Lief#** (künstlich) | Lieferant ist immer eine Firma |
+| **Kunde** | Kd#, Name, Vorname, ~~Alter~~ **GebDatum**, Strasse, Ort, PLZ, E-Mail, PIN | **Kd#** | Alter müsste jährlich nachgeführt werden, ist jederzeit berechenbar |
+| **Mitarbeiter** | M#, Name, Vorname, Adresse, E-Mail, Tel, AHV#, Konto, Salär, Eintritt, GebDatum | **M#** | |
+
+### Generalisierung: Person
+
+Kunde und Mitarbeiter teilen Name, Vorname, GebDatum, Strasse, Ort, PLZ, E-Mail. → neuer Entitätstyp **Person** (P#, gemeinsame Attribute). Kunde und Mitarbeiter werden **ISA-abhängig**: Sie erben **P#** als FK **und** PK und behalten nur ihre eigenen Attribute (Kunde: PIN; Mitarbeiter: AHV#, Konto, Eintritt).
+
+### Mehrwertige Attribute auflösen
+
+Mitarbeiter sollen **mehrere Telefonnummern** (mit Typ privat/geschäftlich) und eine **Salärgeschichte** haben. Ein Attribut darf aber nur **einen** Wert haben. → **ID-abhängige** Entitätstypen:
+
+| Typ | PK | Warum |
+| --- | --- | --- |
+| **TelNr**(P#, Nr, Typ) | `{P#, Nr}` | mehrere pro Mitarbeiter |
+| **Salär**(P#, GültigAb, Betrag) | `{P#, GültigAb}` | Geschichte = mehrere pro Mitarbeiter |
+
+Vorteil: Ein Mitarbeiter ohne Telefon braucht **keine NULL-Werte**. Eine Telefonnummer existiert nicht ohne Mitarbeiter (existenzabhängig).
+
+### Kunde kauft Zubehörteil: die Falle
+
+:::danger[Die naheliegende Lösung ist falsch]
+Beziehungstyp **Kauft** (m:m) zwischen Kunde und Zubehörteil → PK `{EAN#, P#}`. Jede Kombination gibt es nur **einmal**: **Wer ein USB-C-Kabel einmal gekauft hat, kann es nie wieder kaufen.**
+:::
+
+**Korrekt:** zwei neue Entitätstypen.
+
+```
+ Kunde ◀──1── ◇KaufHistorie◇ ──m──▶ ... ──1──▶ Bestellung(Best#, Datum)
+                                                    ▲ ID
+                                        BestellPosition(Best#, Pos#, Menge, Preis)
+                                                    │ m
+                                       ◇BestPosEnthält◇ ──1──▶ Zubehörteil
+```
+
+- **Bestellung** (Warenkorb, PK Best#). Beziehung **KaufHistorie**: jede Bestellung gehört genau einem Kunden → PK von KaufHistorie = `{Best#}`.
+- **BestellPosition** ist **ID-abhängig** von Bestellung: PK `{Best#, Pos#}`. Eine Position ohne Bestellung ist unbestimmt.
+- **BestPosEnthält**: pro Position höchstens ein Zubehörteil, ein Zubehörteil in vielen Positionen.
+
+Beziehungstypen nimmt man, wenn **keine existentielle Abhängigkeit** besteht; sonst ISA oder ID.
+
+### Lieferant liefert Zubehörteil
+
+Zwei verschiedene Aussagen → zwei Beziehungstypen:
+
+- **BezugsNachweis**: welcher Lieferant welches Teil **im Sortiment** hat (mit Katalogpreis).
+- **liefert** wird zum **zusammengesetzten Entitätstyp** (Rechteck um den Rhombus), an dem die einzelnen **Lieferungen ID-abhängig** hängen. Sonst könnte ein Teil nur ein einziges Mal geliefert werden (gleiche Falle wie bei Kauft). Der Preis kommt in beiden vor: Geliefert werden kann zu einem anderen als dem Katalogpreis.
+
+### Erweiterungen (Lektion 6)
+
+| Anforderung | falsch | richtig |
+| --- | --- | --- |
+| Zu welchen Smartphones passt ein Teil? | mehrwertiges Attribut `Modell` beim Zubehörteil: nichts garantiert, dass das Modell existiert | Entitätstyp **Smartphone** + Beziehung **PasstZu** (m:m), dazu **Besitzt** (Kunde–Smartphone, m:m) |
+| Vorgesetzte und Untergebene | | **Selbstbeziehung** Hierarchie an Mitarbeiter, FKs **Vorgesetzt#** und **Untergeb#** (gleicher PK, deshalb zwei Namen). Jeder hat höchstens einen Chef → PK `{Untergeb#}` |
+| Teillieferungen | `LieferDatum` an Bestellung (nur eine Lieferung) | **Lieferung** ID-abhängig von Bestellung, Beziehung **Enthält** zu BestellPosition, **m:1**: jede Position vollständig in einer Lieferung |
+| Teilmengen einer Position liefern | | **Enthält m:m** mit Attribut **Menge** |
+| Zahlungsdetails | | ID-abhängig von Bestellung (beliebig viele) |
+
+Die Modellierung hängt **von der fachlichen Anforderung** ab. Ohne sie gibt es kein „richtig“.
+
+## 3. Korrekte ER-Diagramme: die sechs Regeln
+
+Ein ER-Diagramm ist **korrekt**, wenn es aus dem **leeren Diagramm** durch eine Folge dieser Metaoperationen entsteht (Markowitz 1987, vereinfacht nach Buff 1989):
+
+| Regel | Voraussetzung | Ergebnis |
+| --- | --- | --- |
+| 1 · **unabhängiger Entitätstyp** | eindeutiger Name | neues Rechteck |
+| 2 · **Beziehungstyp** | $n \ge 1$ vorhandene Rechtecke oder umrahmte Rhomben (**eines genügt** → Selbstbeziehung) | Rhombus mit 1/m-Pfeilen |
+| 3 · **Attribut** | Rechteck, Rhombus oder umrahmter Rhombus | Oval mit im Kästchen eindeutigem Namen |
+| 4 · **Beziehungstyp → zusammengesetzter Entitätstyp** | ein Rhombus | Rechteck um den Rhombus |
+| 5 · **ID-abhängiger Entitätstyp** | Rechteck oder umrahmter Rhombus | neues Rechteck, Pfeil mit **ID** |
+| 6 · **ISA-abhängiger Entitätstyp** | Rechteck oder umrahmter Rhombus | neues Rechteck, Pfeil mit **ISA** |
+
+Folgerung: Ein Beziehungstyp kann **nicht** direkt an einem anderen Beziehungstyp hängen, erst nach Regel 4.
+
+## 4. Anreicherung mit Schlüsseln
+
+<Box typ="satz" titel="Welcher PK für welches Kästchen?">
+
+| Kästchen | FK | PK |
+| --- | --- | --- |
+| unabhängiger Entitätstyp | keiner | frei gewählt (z. B. EAN#) |
+| Beziehungstyp | geerbte PKs der verbundenen Typen (den Pfeilen folgen) | nach **Kardinalität** ([L4](/semester-1/datenbanken/l04-er-grundlagen/#5-beziehungstyp-und-kardinalitäten)); bei 1:1 zusätzlich **UNIQUE** |
+| ISA-abhängig | geerbter PK | **= FK** |
+| ID-abhängig | geerbter PK | FK **+ zusätzliches Attribut** |
+
+**Für jeden Pfeil genau ein Fremdschlüssel.**
+
+</Box>
+
+**Kanonische Abbildung:** Jedes Kästchen (Entitäts- *und* Beziehungstyp) wird eine Relation; Domänen wählen; PK, FK und UNIQUE übernehmen. Umgesetzt in SQL auf [L7](/semester-1/datenbanken/l07-ddl-dml/).
+
+```
+Person(P#, Name, Vorname, GebDatum, Strasse, PLZ, Ort, Email)
+Mitarbeiter(P# → Person, AHV#, Eintritt)                         -- ISA
+TelNr(P# → Mitarbeiter, Nr, Typ)                                  -- ID, PK {P#, Nr}
+Hierarchie(Untergeb# → Mitarbeiter, Vorgesetzt# → Mitarbeiter)    -- PK {Untergeb#}
+```
+
+## 5. Exkurs: Normalformen
+
+| Normalform | Bedingung |
+| --- | --- |
+| **1NF** | jeder Attributwert ist **atomar** |
+| **2NF** | 1NF + jedes Nicht-Schlüsselattribut **voll funktional** abhängig von jedem Schlüsselkandidaten (nicht nur von einem Teil) |
+| **3NF** | 2NF + keine **transitive** Abhängigkeit eines Nicht-Schlüsselattributs |
+| **BCNF** | jede **Determinante** ist ein Schlüsselkandidat |
+
+Problemtabelle `Mitarbeiter | Abteilung | Abteilungsleiter …`: Redundanz, Inkonsistenz (Berger vs. Burger), Mitarbeiter ohne Abteilung? Abteilungsinfo weg, wenn Huber geht?
+
+**Zwei Wege:** (1) **Vermeidung durch Designmethodik** (besser) oder (2) nachträgliche Zerlegung nach Normalisierungstheorie (Ziel BCNF). Korrekt: **Mitarbeiter** und **Abteilung** als unabhängige Entitätstypen mit Beziehungen **arbeitetFür** und **leitet** (jeder leitet höchstens eine Abteilung).
+
+Korrekte ER-Diagramme führen in der Praxis zu BCNF, sind aber **keine Garantie**: Wer Abteilung und Mitarbeiter in einen Typ mischt, erhält trotz Regeln ein schlechtes Design. „Die Methode enthält keine Intelligenz.“
+
+## Aufgaben
+
+<Aufgabe nr="5.1" titel="Bibliothek" level="schwer">
+
+Eine Bibliothek verwaltet **Mitglieder** (Nummer, Vorname, Nachname, aktiv ja/nein) und **Medien** (Nummer, Titel, Medienart, Erscheinungsjahr, Gesamtbestand). Jedes Medium gehört zu **einer oder mehreren Kategorien** (Bezeichnung, Ausleihdauer in Tagen). Mitglieder **leihen** Medien aus, dasselbe Medium kann ein Mitglied mehrmals ausleihen; festgehalten werden Ausleihdatum, fällig am und Rückgabedatum. Zeichne das ER-Diagramm und gib die Relationen mit Schlüsseln an.
+
+<Fragment slot="hinweis">
+
+Falle wie bei *Kauft*: Eine m:m-Beziehung Mitglied–Medium mit PK `{MitgliedNr, MediumNr}` würde mehrfaches Ausleihen verbieten.
+
+</Fragment>
+
+<Fragment slot="loesung">
+
+- Unabhängig: **Mitglied**(MitgliedNr, Vorname, Nachname, aktiv), **Medium**(MediumNr, Titel, Medienart, Jahr, Gesamtbestand), **Kategorie**(KatNr, Bezeichnung, Ausleihdauer).
+- **Ausleihe** als eigener Entitätstyp (AusleiheNr, Ausleihdatum, FaelligAm, Rueckgabedatum) mit zwei Beziehungen: *tätigt* (Mitglied 1 – m Ausleihe) und *betrifft* (Ausleihe m – 1 Medium). Jede Ausleihe hat genau ein Mitglied und ein Medium → PK der beiden Beziehungstypen jeweils `{AusleiheNr}`.
+- **GehörtZu** (Medium m – m Kategorie) → PK `{MediumNr, KatNr}`.
+
+```
+Mitglied(MitgliedNr, Vorname, Nachname, aktiv)
+Medium(MediumNr, Titel, Medienart, Jahr, Gesamtbestand)
+Kategorie(KatNr, Bezeichnung, Ausleihdauer)
+Ausleihe(AusleiheNr, Ausleihdatum, FaelligAm, Rueckgabedatum)
+Taetigt(AusleiheNr → Ausleihe, MitgliedNr → Mitglied)    PK {AusleiheNr}
+Betrifft(AusleiheNr → Ausleihe, MediumNr → Medium)       PK {AusleiheNr}
+GehoertZu(MediumNr → Medium, KatNr → Kategorie)          PK {MediumNr, KatNr}
+```
+
+Alternativ ist Ausleihe als **zusammengesetzter Entitätstyp** auf einer Beziehung Mitglied–Medium mit ID-abhängigen Ausleihen denkbar (wie *liefert*). Rückgabedatum ist bei offenen Ausleihen NULL; wer NULL ganz vermeiden will, modelliert die **Rückgabe** als eigenen, ID-abhängigen Typ von Ausleihe.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.2" titel="Kursanmeldung" level="mittel">
+
+Eine Hochschule hat **Personen** (Name, Adresse, Geburtsdatum). Personen können **Dozierende** (Kürzel, Büro) und/oder **Studierende** (Matrikelnummer, Studiengang) sein. **Kurse** haben eine Kursnummer, einen Titel und **genau eine** verantwortliche Dozierende. Studierende belegen beliebig viele Kurse und erhalten pro Kurs **eine** Note. Pro Kurs gibt es **mehrere Termine** (Datum, Raum). Welche Konstrukte brauchst du?
+
+<Fragment slot="loesung">
+
+- **Person** unabhängig (P#); **Dozent** und **Student** **ISA**-abhängig (PK = P#; Kürzel bzw. Matrikelnummer zusätzlich **UNIQUE**).
+- **Kurs** unabhängig (KursNr).
+- **verantwortet** Kurs m – 1 Dozent → PK `{KursNr}`.
+- **belegt** Student m – m Kurs mit Attribut Note → PK `{P#, KursNr}` (eine Note pro Kurs passt, weil man denselben Kurs nur einmal belegt; Wiederholungen bräuchten ein Semester im PK).
+- **Termin** **ID**-abhängig von Kurs, PK `{KursNr, Datum}` (oder `{KursNr, TerminNr}`).
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5.3" titel="Was erzwingt der Schlüssel?" level="mittel">
+
+Beziehung *bewertet* zwischen Kunde und Produkt mit Attributen Sterne und Datum, PK `{KundeNr, ProduktNr}`. Was bedeutet das fachlich? Wie änderst du das Modell, wenn ein Kunde ein Produkt mehrmals bewerten darf?
+
+<Fragment slot="loesung">
+
+Jeder Kunde kann jedes Produkt **nur einmal** bewerten. Für mehrere Bewertungen: *bewertet* zum zusammengesetzten Entitätstyp machen und **Bewertung** ID-abhängig anhängen, PK `{KundeNr, ProduktNr, BewNr}` (oder Datum), oder Bewertung als eigenen Entitätstyp mit künstlichem Schlüssel und zwei Beziehungen modellieren.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Produkt ≠ Exemplar; künstliche Schlüssel; Geburtsdatum statt Alter.
+- Gemeinsame Attribute → Generalisierung (ISA). Mehrwertige Attribute → ID-abhängig. Mehrwertiges Attribut sichert keine Konsistenz → expliziter Beziehungstyp.
+- **Immer prüfen, was der PK erzwingt**: m:m Kunde–Produkt verbietet Wiederholungskäufe → Bestellung + BestellPosition.
+- Selbstbeziehung: zwei FKs mit sprechenden Namen.
+- Sechs Regeln → korrektes Diagramm → PK/FK/UNIQUE → jedes Kästchen eine Tabelle.
+- 1NF atomar, 2NF voll abhängig, 3NF nicht transitiv, BCNF jede Determinante ist Schlüssel.

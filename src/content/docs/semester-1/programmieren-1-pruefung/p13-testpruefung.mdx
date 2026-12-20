@@ -1,0 +1,188 @@
+---
+title: 'P13 Test-Prüfung: Lösungen'
+description: Vollständige Lösungen der PROG1-Test-Prüfung P13 – draw_square, alle Nummerncodes, 2D-Liste mit squeeze, Rotationen mit ord und Modulo, Würfelstatistik verstehen und vereinfachen, Materialkataloge mit Dictionaries verbinden.
+sidebar:
+  order: 2
+  label: 'P13 Test-Prüfung'
+---
+
+import Aufgabe from '@components/Aufgabe.astro';
+
+80 Punkte, 90 Minuten. Aufgabe 1 (Mixed Pickles, 8 P.) steht auf der Seite [Mixed Pickles](/semester-1/programmieren-1-pruefung/mixed-pickles/). Alle Lösungen wurden mit Python ausgeführt. Es sind **unsere** Lösungen, keine offiziellen.
+
+<Aufgabe nr="2" titel="Zeichenketten: draw_square [12]" level="mittel">
+
+Schreibe eine Funktion `draw_square(n)`, die ein hohles Quadrat aus `*` mit Seitenlänge `n` ausgibt.
+
+<Fragment slot="loesung">
+
+```python
+def draw_square(n):
+    print("*" * n)                         # obere Kante
+    for i in range(n - 2):                 # n − 2 mittlere Zeilen
+        print("*" + " " * (n - 2) + "*")
+    print("*" * n)                         # untere Kante
+
+draw_square(5)
+# *****
+# *   *
+# *   *
+# *   *
+# *****
+```
+
+Punkte holen mit: Funktionskopf mit Parameter, oberste/unterste Zeile, Schleife mit `n - 2` Durchgängen, richtige Anzahl Leerzeichen. (Für `n = 1` würde zweimal `*` ausgegeben; das verlangt die Aufgabe nicht.)
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3" titel="Zahlencode [12]" level="mittel">
+
+Vierstelliger Code: erste Ziffer 1; zweite und vierte Ziffer gleich und keine 1. Alle möglichen Codes ausgeben.
+
+<Fragment slot="loesung">
+
+```python
+for z2 in range(10):
+    if z2 != 1:
+        for z3 in range(10):
+            print("1" + str(z2) + str(z3) + str(z2))
+# 1000, 1010, 1020, …, 1434, …, 1696, …, 1999
+```
+
+**90 Codes** (9 Möglichkeiten für die zweite = vierte Ziffer, 10 für die dritte). 1234 fehlt (2 ≠ 4), 1111 fehlt (zweite Ziffer 1).
+
+Alternative, näher an der Aufgabe formuliert:
+
+```python
+for code in range(1000, 2000):
+    s = str(code)
+    if s[1] == s[3] and s[1] != "1":
+        print(s)
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4" titel="Zweidimensionale Liste: squeeze [12]" level="mittel">
+
+Werte > 127 als `1`, sonst `0` ausgeben, eine Zeile pro Unterliste.
+
+<Fragment slot="loesung">
+
+```python
+def squeeze(b):
+    for zeile in b:
+        text = ""
+        for wert in zeile:
+            if wert > 127:
+                text += "1"
+            else:
+                text += "0"
+        print(text)
+
+b = [[100, 100, 100, 100], [0, 200, 255, 0], [127, 128, 129, 0], [0, 0, 0, 0]]
+squeeze(b)
+# 0000
+# 0110
+# 0110
+# 0000
+```
+
+Alternativ pro Wert `print(..., end="")` und nach jeder Zeile `print()`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="5" titel="Rotationen [12]" level="schwer">
+
+```python
+user_input = input("Bitte geben Sie einen Text ein: ")
+rotate = int(input("Bitte geben Sie eine Rotationszahl ein: "))
+result = ""
+for c in user_input:
+    if ord(c) % rotate == 0:
+        result += "*"
+    else:
+        result += c
+print(result)
+```
+
+(a) Ausgabe für `HALLO` und 2? (b) Eingabe für `***`? (c) Welche Eingabe lässt es abstürzen? (d) Eingabe für `ABC`? (e) Mit `for c in user_input[::-1]`: Eingabe für `ABC`?
+
+<Fragment slot="loesung">
+
+Ein Zeichen wird zu `*`, wenn sein Code durch `rotate` teilbar ist.
+
+**(a)** H = 72 (gerade) → `*`, A = 65 → `A`, L = 76 → `*`, L → `*`, O = 79 → `O`. Ausgabe: **`*A**O`**.
+
+**(b)** Drei Zeichen, deren Codes durch die Rotationszahl teilbar sind, z. B. Text `BDF` mit 2 (66, 68, 70), oder ein beliebiger 3-Zeichen-Text mit Rotationszahl **1**.
+
+**(c)** Rotationszahl **0** → `ZeroDivisionError` (Modulo durch 0). Oder eine Rotationszahl, die keine ganze Zahl ist, z. B. `2.5` oder `abc` → `ValueError` bei `int(...)`.
+
+**(d)** Text `ABC` mit einer Zahl, die 65, 66, 67 alle **nicht** teilt, z. B. **4** (Reste 1, 2, 3) oder 100.
+
+**(e)** Die Schleife läuft rückwärts, also Text **`CBA`** mit z. B. 4.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="6" titel="Codeverständnis: Würfel [12]" level="mittel">
+
+```python
+1.  import random
+2.  def wuerfeln():
+3.      wuerfel_liste = []
+4.      for i in range (10):
+5.          wuerfel_liste.append(random.randint(1,6))
+6.      return wuerfel_liste
+7.  def wuerfe_pro_augenzahl(liste):
+8.      wuerfe = [0,0,0,0,0,0]
+9.      for index in range(len(wuerfe)):
+10.         for augenzahl in liste:
+11.             if augenzahl-1 == index:
+12.                 wuerfe[index] += 1
+13.     return wuerfe
+```
+
+(a) Beispiel-Rückgabe von `wuerfeln()`. (b) Ausgabe von `print(wuerfe_pro_augenzahl([5,4,3,5,5,2,1]))`. (c) Zeilen 9–12 mit nur einer Schleife. (d) Welche Zeilen für 20-seitige Würfel ändern?
+
+<Fragment slot="loesung">
+
+**(a)** Eine Liste mit **10** Zahlen von 1 bis 6, z. B. `[3, 6, 1, 1, 4, 2, 5, 6, 2, 3]`.
+
+**(b)** `[1, 1, 1, 1, 3, 0]`: Index 0 zählt die Einsen, …, Index 4 die drei Fünfen, keine Sechs.
+
+**(c)**
+```python
+    for augenzahl in liste:
+        wuerfe[augenzahl - 1] += 1
+```
+
+**(d)** Zeile **5** (`random.randint(1, 20)`) und Zeile **8** (`wuerfe = [0] * 20`). Zeile 9 passt sich über `len(wuerfe)` selbst an.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="7" titel="Materialkataloge [12]" level="mittel">
+
+Gegeben sind Dictionaries Artikelnummer → Name und Artikelnummer → Preis. (a) Schreibe `namen_und_preise(namen, preise)`, das ein Dictionary Name → Preis liefert. (b) Welche Voraussetzungen müssen für die Artikelnamen gelten?
+
+<Fragment slot="loesung">
+
+**(a)**
+```python
+def namen_und_preise(namen, preise):
+    result = {}
+    for nr in namen:                    # über die Schlüssel (Artikelnummern)
+        result[namen[nr]] = preise[nr]
+    return result
+
+namen_und_preise(artikel_namen_kat1, artikel_preise_kat1)
+# {'Stahl-M5': 50, 'Stahl-M6': 60, 'Stahl-M8': 80, 'Stahl-M10': 100, 'Stahl-M12': 120}
+```
+
+**(b)** Die Namen werden zu **Schlüsseln**: Sie müssen **eindeutig** sein (sonst überschreibt ein doppelter Name den Preis) und **unveränderlich/hashbar** (str ist ok). Ausserdem muss es zu jeder Artikelnummer in `namen` einen Preis geben, sonst **KeyError**.
+
+</Fragment>
+</Aufgabe>

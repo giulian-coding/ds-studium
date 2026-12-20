@@ -1,0 +1,253 @@
+\documentclass[10pt]{extarticle}
+\newcommand{\maxseiten}{2}  % PROG1: 1 A4-Blatt mit eigenen Notizen = Vorder- und Rückseite
+\input{preamble.tex}
+\fancyhead[L]{\color{akzent}\bfseries\small Programmieren 1 (Python) · Cheat Sheet}
+\fancyhead[R]{\color{grau}\small HS 2026 · V01--V14 · 1 A4-Blatt}
+
+\newcommand{\codesize}{\fontsize{8.83pt}{9.89pt}\selectfont}
+\lstdefinestyle{py}{language=Python,basicstyle=\ttfamily\codesize,backgroundcolor=\color{codebg},
+  keywordstyle=\color{akzent}\bfseries,commentstyle=\color{grau}\itshape,stringstyle=\color{bspc},
+  columns=fullflexible,keepspaces=true,breaklines=true,showstringspaces=false,
+  frame=none,xleftmargin=1pt,xrightmargin=1pt,aboveskip=1pt,belowskip=1pt,
+  morekeywords={True,False,None,with,as,elif,in,is,not,and,or,lambda,yield,nonlocal},
+  literate={ä}{{\"a}}1 {ö}{{\"o}}1 {ü}{{\"u}}1 {Ä}{{\"A}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1 {→}{{$\to$}}1 {é}{{\'e}}1}
+\lstset{style=py}
+\setlength{\columnsep}{3.5mm}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{2pt}
+
+\begin{document}\fontsize{9.6pt}{11.33pt}\selectfont
+\begin{multicols*}{2}
+
+% =====================================================================
+\section{Operatoren und Rangfolge}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\R{/} & immer float: \R{6/3} $\to$ \R{2.0}\\
+\R{//} & rundet \textbf{ab}: \R{7//2}=3, \R{-7//2}=\textbf{-4}\\
+\R{\%} & Rest: \R{17\%5}=2, \R{-7\%3}=2 (immer $\ge0$ bei $b>0$)\\
+\R{**} & hoch, \textbf{rechts}-assoziativ: \R{2**3**2}=512\\
+\bottomrule
+\end{tabularx}
+\textbf{Rang:} \R{()} > \R{**} > Vorzeichen (\R{-2**2}=\R{-4}) > \R{* / // \%} > \R{+ -} > Vergleiche > \R{not} > \R{and} > \R{or}.
+Probe \R{a == (a//b)*b + a\%b}. Gerade: \R{n\%2==0}, letzte Ziffer \R{n\%10}, Sek.\ $\to$ Min.: \R{(s//60, s\%60)}.
+\Achtung \R{0.1+0.2==0.3} False $\to$ \R{abs(a-b)<1e-9}. \R{round(2.5)}=2, \R{round(3.5)}=4 (zur geraden).
+
+\section{Typen und Umwandlung}
+\R{int} \R{float} \R{bool} \R{str} (+ list, tuple, dict, set, None). Typ gehört zum \emph{Wert}: \R{type(x)}.
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\R{int("42")} & 42 \quad \R{int(3.9)} 3 (abschneiden)\\
+\R{int("3.5")} & \textbf{ValueError}; \R{float("3,5")} auch\\
+\R{str(4)+"2"} & \R{'42'} \quad \R{"3"+4} TypeError\\
+\R{"4"*2} & \R{'44'} \quad \R{"ab"*3} \R{'ababab'}\\
+\R{bool(x)} & False nur: \R{0 0.0 "" [] \{\} None}; \R{bool("False")} True!\\
+\end{tabularx}
+\R{input()} liefert \textbf{immer str} $\to$ \R{n = int(input("Zahl: "))}.
+
+\section{print, Zuweisung, Namen}
+\begin{lstlisting}
+print("a", 1, sep="-", end="")   # a-1 (kein Umbruch)
+print(f"{x} kg, {pi:.2f}")       # f-String, 2 Stellen
+a, b = b, a     # tauschen (rechts zuerst ganz auswerten)
+x += 1          # x = x + 1
+\end{lstlisting}
+Konsole \R{>>>} zeigt Werte, Datei nur mit \R{print}. Namen: Buchst./Ziffern/\_, nicht mit Ziffer, kein \R{-}, kein Schlüsselwort; case-sensitiv; \R{snake\_case}, Konstanten \R{GROSS}. \R{print = 5} erlaubt, aber überschreibt print.
+\textbf{Fehler von unten lesen:} SyntaxError, IndentationError, NameError, TypeError, ValueError, ZeroDivisionError, IndexError, KeyError, FileNotFoundError, AttributeError.
+
+\section{Strings (unveränderlich)}
+\begin{lstlisting}
+s = "Python"   # P0 y1 t2 h3 o4 n5 / -6..-1
+s[0] 'P'  s[-1] 'n'  s[1:4] 'yth'  s[:2] 'Py'
+s[2:] 'thon'  s[::-1] 'nohtyP'  s[::2] 'Pto'
+s[6] IndexError, s[5:99] 'n' (Slices nachsichtig)
+\end{lstlisting}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}L@{}}
+\R{len "x" in s} & Länge, enthalten\\
+\R{split(",") join} & \R{"a,b".split(",")}$\to$\R{['a','b']}, \R{"-".join(l)}\\
+\R{strip lower upper} & liefern \textbf{neuen} String: \R{s = s.upper()}\\
+\R{replace find count} & \R{"banana".find("n")}=2, \R{.count("a")}=3\\
+\R{isdigit isalpha} & \R{"42".isdigit()} True\\
+\R{ord chr} & \R{ord("A")}=65, \R{ord("a")}=97, \R{chr(66)}='B'\\
+\end{tabularx}
+Vergleich nach Code: \R{"Zebra" < "apfel"} True (Gross < klein, Umlaute nach z).
+
+\section{Verzweigungen}
+\begin{lstlisting}
+if note >= 5.5:        # Doppelpunkt + Einrückung
+    print("sehr gut")
+elif note >= 4:        # nur 1 Zweig läuft: der erste wahre
+    print("bestanden")
+else:
+    print("ungenügend")
+w = "kalt" if t < 10 else "mild"
+if 0 <= x < 10: ...    # verkettet
+if fertig: ...         # statt == True
+\end{lstlisting}
+\Achtung \R{if f == "rot" or "blau":} \textbf{immer wahr} $\to$ \R{f in ("rot","blau")}. Kurzschluss: \R{x != 0 and 10/x > 1}. \R{"" or "anonym"} $\to$ \R{'anonym'}.
+Schaltjahr: \R{j\%4==0 and (j\%100!=0 or j\%400==0)} (1900 nein, 2000 ja).
+
+\section{Schleifen}
+\R{range(start, stop, step)} \textbf{ohne stop}: \R{range(1,10,3)}$\to$1 4 7, \R{range(10,0,-2)}$\to$10 8 6 4 2, \R{range(5,1)}$\to$ \textbf{leer}.
+\begin{lstlisting}
+for x in liste: ...               # direkt
+for i in range(len(liste)): ...   # Index
+for i, x in enumerate(liste): ... # beides
+while bedingung: ...   # muss falsch werden!
+while True:            # Eingabe bis gültig
+    t = input("Zahl: ")
+    if t.isdigit():
+        break          # continue: nächste Runde
+\end{lstlisting}
+Verschachtelt: innerer Block läuft äussere $\times$ innere Mal. \R{print(..., end="")} + \R{print()} für Zeilen.
+\textbf{Verfolgen:} \R{b=0; while b<10: b+=b+1} $\to$ 1, 3, 7, \textbf{15}.
+
+\section{Funktionen}
+\begin{lstlisting}
+def flaeche(b, h=1):           # Default hinten
+    """Docstring"""
+    return b * h               # beendet sofort
+def min_max(l):
+    return min(l), max(l)      # Tupel
+lo, hi = min_max([4, 1, 9])
+flaeche(3, h=2)                # Schlüsselwort-Arg.
+\end{lstlisting}
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Ohne \R{return} $\to$ \textbf{None}. \R{print} $\ne$ \R{return}!
+\item Parameter/Zuweisungen in der Funktion sind \textbf{lokal}; \R{zahl = zahl+50} ändert draussen nichts.
+\item Methoden auf übergebener Liste (\R{append}, \R{l[i]=}) wirken nach aussen = \textbf{Seiteneffekt}.
+\item Nie \R{def f(l=[])}: Default einmal erzeugt $\to$ \R{l=None}.
+\item Rekursion: \textbf{Abbruchfall} + kleineres Problem.
+\end{itemize}
+\begin{lstlisting}
+def fak(n):
+    if n == 0:
+        return 1
+    return n * fak(n - 1)      # fak(4) = 24
+\end{lstlisting}
+
+% =====================================================================
+\section{Listen und Tupel}
+\begin{lstlisting}
+z = [5, 3, 8]
+z.append(1); z.insert(0, 9); z.remove(3)  # 1. Wert 3
+x = z.pop()      # letztes raus; z.pop(0) Index 0
+z.extend([4]); z.index(8); z.count(4); del z[0]
+z.sort()         # ändert, gibt None!
+neu = sorted(z, reverse=True)   # neue Liste
+sum(z) max(z) min(z) len(z) 3 in z  z[::-1]
+\end{lstlisting}
+\Achtung \R{z = z.sort()} $\to$ None. \R{b = a} \textbf{teilt} das Objekt; Kopie: \R{a[:]}, \R{list(a)}, \R{a.copy()}. \R{a is b} gleiches Objekt, \R{==} gleicher Inhalt. \R{b = b + [9]} erzeugt neue Liste. Liste nicht beim Durchlaufen löschen $\to$ neue Liste bauen.
+\textbf{2D:} \R{m[zeile][spalte]}; \R{m[2][1]} Element, \R{m[1:2]} Liste von Listen. \R{[[0]*3 for \_ in range(2)]} (nicht \R{[[0]*3]*2}).
+\textbf{Tupel} \R{(3,4)}, \R{(5,)}: unveränderlich (\R{t[0]=1} TypeError), entpacken \R{x, y = t}, als Dict-Schlüssel ok.
+
+\section{Dictionaries und Sets}
+\begin{lstlisting}
+d = {"jess": "079..", "pete": "078.."}
+d["john"] = "076.."   # neu / ändern
+del d["john"]; v = d.pop("pete")
+"jess" in d           # prüft SCHLÜSSEL
+d["tom"]              # KeyError!
+d.get("tom", "?")     # Default, ohne: None
+for k in d: ...       # Schlüssel
+for v in d.values(): ...
+for k, v in d.items(): ...
+cnt[w] = cnt.get(w, 0) + 1       # zählen
+if k not in g: g[k] = []         # gruppieren
+g[k].append(x)
+max(cnt, key=cnt.get)            # häufigster
+\end{lstlisting}
+Schlüssel eindeutig + unveränderlich (keine Liste).
+\textbf{Set:} \R{set(liste)} entfernt Duplikate; \R{| \& - \^{}}; leer: \R{set()} (\R{\{\}} ist Dict!).
+\textbf{JSON:} \R{json.dump(obj, f, indent=4)}, \R{json.load(f)}, \R{dumps/loads} für Strings; true/false/null $\leftrightarrow$ True/False/None, nur \R{"..."}.
+
+\section{Dateien}
+\begin{lstlisting}
+with open("n.txt", "r", encoding="utf-8") as f:
+    for line in f:
+        name, note = line.strip().split(";")
+        note = float(note)        # gelesen = str!
+with open("out.txt", "w") as f:   # "a" anhängen
+    f.write("Summe: " + str(s) + "\n")
+\end{lstlisting}
+\R{"r"} (Standard, fehlt $\to$ FileNotFoundError), \R{"w"} \textbf{überschreibt}, \R{"a"} anhängen. \R{read()} alles, \R{readline()} eine (\R{''} am Ende), \R{readlines()} Liste mit \R{\textbackslash n}. Pfade relativ zu \R{os.getcwd()}; \R{os.path.join}, \R{r"C:\textbackslash x"}.
+\begin{lstlisting}
+try:
+    zahl = int(input("Zahl: "))
+except ValueError as e:
+    print("Keine Zahl:", e)
+else: ...      # kein Fehler
+finally: ...   # immer
+\end{lstlisting}
+
+\section{Module}
+\R{import math}, \R{import math as m}, \R{from random import randint} (dann ohne Präfix). \R{dir(m)}, \R{help(f)}.
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+math & \R{sqrt pi sin floor ceil exp log}\\
+random & \R{randint(1,6)} \textbf{inkl.} 6, \R{choice(l)}, \R{random()}, \R{shuffle(l)}\\
+datetime & \R{date.today()}, \R{(d2-d1).days}\\
+os, sys & \R{getcwd listdir path.join}, \R{sys.exit()}\\
+\end{tabularx}
+\textbf{Eigenes Modul:} Datei \R{tools.py}, \R{import tools}; Testcode unter \R{if \_\_name\_\_ == "\_\_main\_\_":}. Extern: \R{python -m pip install paket}.
+\textbf{NumPy} \R{np.array(l)}, elementweise \R{x*2}, \R{x.mean() .sum() .max() .argmax()}, \R{np.median}, \R{np.diff}, \R{np.linspace}. \textbf{Matplotlib} \R{plt.figure(); plt.plot(x,y); plt.title/xlabel/ylabel; plt.show()}. \textbf{pandas} \R{pd.read\_excel(...)}.
+
+\textbf{Regex} (\R{import re}, Raw-String \R{r"..."}): \R{.} beliebig, \R{\textbackslash d} Ziffer, \R{\textbackslash w} Wortzeichen, \R{\textbackslash s} Leerraum, \R{[A-Z]}, \R{* + ?}, \R{\{3\}}, \R{\textasciicircum{} \$}, \R{(a|b)}.
+\R{re.search(p,t)} erster Treffer/None, \R{.group()}; \R{findall} Liste; \R{sub(p,neu,t)}; \R{fullmatch} ganzer String. \R{r"\textasciicircum[A-Z]\{2\} \textbackslash d+\$"} $\to$ \R{"ZH 987"}.
+
+\section{Muster (V14)}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Summe/Zähler & \R{t=0}; \R{t+=x} / \R{if b: n+=1}\\
+Bestes & \R{best=l[0]}; \R{if x>best: best=x} (nicht mit 0!)\\
+Filter & \R{neu=[]}; \R{if b: neu.append(x)}\\
+String bauen & \R{s=""}; \R{s+=str(x)}; Komma: \R{if i<n: s+=","}\\
+Dict zählen & \R{d[k]=d.get(k,0)+1}\\
+Eingabe & \R{while True} + 1 \R{break} oder Bed.\ im Kopf\\
+Index nötig & \R{range(len(l))} / \R{enumerate}\\
+2D & \R{for zeile in m: for z in zeile}\\
+Funktion & Eingaben$\to$Parameter, Ergebnis$\to$return\\
+\bottomrule
+\end{tabularx}
+
+\section{Prüfung: Fallen und Lösungen}
+\textbf{Format:} 90 min, 80 P., 1 P.\ $\approx$ 1 min. R/F: +1/$-$1/0 $\to$ nur sichere ankreuzen. Werte verfolgen: Tabelle nach \emph{jeder} Zeile.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \R{print(3+2*4)} 11 $\cdot$ \R{x[-1]+sum((98,99,100))} 397 $\cdot$ \R{x\%3+3} $\in\{3,4,5\}$
+\item \R{type([('a','b')][0])} tuple $\cdot$ \R{range(5,1)} leer $\cdot$ \R{d["Wert"]} KeyError
+\item \R{x-y/y-x} mit 7,3 $\to$ \R{-1.0} $\cdot$ \R{not len(a)\%2>0} = \R{not (… > 0)}
+\item \R{int(d*10**s+0.5)/10.0**s} = runden auf s Stellen $\cdot$ grösstes Vielfaches $\le k$: \R{k - k\%n}
+\item \R{ord(c)\%r==0} mit r=0 $\to$ ZeroDivisionError
+\item PEP8: \R{berechne\_geschwindigkeit} statt \R{Berechne\_\dots}
+\end{itemize}
+\begin{lstlisting}
+def draw_square(n):            # P13
+    print("*" * n)
+    for i in range(n - 2):
+        print("*" + " " * (n - 2) + "*")
+    print("*" * n)
+for z2 in range(10):           # Codes 1 a b a, a != 1
+    if z2 != 1:
+        for z3 in range(10):
+            print("1"+str(z2)+str(z3)+str(z2))   # 90
+def bester_tag(t):             # P06, erster bei Gleichstand
+    tage = ["Mo","Di","Mi","Do","Fr","Sa","So"]
+    i_max = 0
+    for i in range(len(t)):
+        if t[i] > t[i_max]:
+            i_max = i
+    return tage[i_max]
+def naechste_prim(m):          # P06
+    while not ist_primzahl(m):
+        m += 1
+    return m
+wuerfe = [0] * 6               # zählen per Index
+for a in liste:
+    wuerfe[a - 1] += 1
+def namen_und_preise(namen, preise):   # P13
+    res = {}
+    for nr in namen:
+        res[namen[nr]] = preise[nr]    # Namen eindeutig!
+    return res
+\end{lstlisting}
+
+\end{multicols*}
+\end{document}

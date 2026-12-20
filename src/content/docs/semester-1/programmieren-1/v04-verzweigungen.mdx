@@ -1,0 +1,154 @@
+---
+title: 'V04: Verzweigungen'
+description: if, elif und else, Einrückung, Vergleichs- und logische Operatoren, verkettete Vergleiche, Kurzschlussauswertung, typische Fallen (or "blau", Schaltjahr, == True), bedingter Ausdruck, Pseudocode und Flussdiagramm.
+sidebar:
+  order: 4
+  label: 'V04 · Verzweigungen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+## 1. if, elif, else
+
+```python
+note = float(input("Note: "))
+if note >= 5.5:
+    print("sehr gut")
+elif note >= 4.0:          # wird nur geprüft, wenn die erste Bedingung False war
+    print("bestanden")
+else:
+    print("nicht bestanden")
+print("fertig")            # nicht eingerückt: läuft immer
+```
+
+- Nach der Bedingung ein **Doppelpunkt**, der Block ist **eingerückt** (4 Leerzeichen).
+- Es läuft **höchstens ein** Zweig einer `if/elif/else`-Kette: der **erste**, dessen Bedingung wahr ist.
+- **Reihenfolge der Bedingungen zählt:** von streng nach locker. Stünde `note >= 4.0` zuerst, käme „sehr gut“ nie vor.
+- Mehrere einzelne `if` hintereinander werden **alle** geprüft.
+
+## 2. Bedingungen formulieren
+
+```python
+0 <= x < 10                  # verketteter Vergleich: 0 <= x and x < 10
+alter >= 18 and alter < 65
+not (x > 5)                  # dasselbe wie x <= 5
+if fertig:                   # statt if fertig == True:
+if not liste:                # Liste leer?
+```
+
+Rangfolge: Vergleiche vor `not` vor `and` vor `or`. Im Zweifel klammern.
+
+**Kurzschlussauswertung:** `and` hört beim ersten falschen Teil auf, `or` beim ersten wahren. Darum ist `x != 0 and 10 / x > 1` sicher.
+
+`and`/`or` liefern einen der **Operanden**, nicht unbedingt `True`/`False`: `"" or "anonym"` ergibt `'anonym'`, `0 and 5` ergibt `0`.
+
+:::danger[Die or-Falle]
+```python
+if farbe == "rot" or "blau":     # IMMER wahr!
+```
+Python liest `(farbe == "rot") or ("blau")`, und `"blau"` ist ein nicht leerer Text, also wahr. Richtig:
+```python
+if farbe == "rot" or farbe == "blau":
+if farbe in ("rot", "blau"):
+```
+:::
+
+## 3. Beispiel: Schaltjahr
+
+Ein Jahr ist Schaltjahr, wenn es durch 4 teilbar ist, **ausser** durch 100, **ausser** durch 400.
+
+```python
+jahr = int(input("Jahr: "))
+if jahr % 400 == 0:
+    print("Schaltjahr")
+elif jahr % 100 == 0:
+    print("kein Schaltjahr")       # 1900
+elif jahr % 4 == 0:
+    print("Schaltjahr")            # 2024
+else:
+    print("kein Schaltjahr")
+
+# in einem Ausdruck:
+schalt = jahr % 4 == 0 and (jahr % 100 != 0 or jahr % 400 == 0)
+```
+
+Typischer Fehler: zuerst `jahr % 4 == 0` prüfen, dann meldet 1900 „Schaltjahr“.
+
+## 4. Bedingter Ausdruck
+
+```python
+wetter = "kalt" if t < 10 else "mild"
+```
+
+Wert1 **if** Bedingung **else** Wert2: ein Ausdruck, kein Block.
+
+## 5. Algorithmisches Denken
+
+Erst die Lösung als **Pseudocode** oder **Flussdiagramm** skizzieren (Raute = Entscheidung, Rechteck = Aktion), dann übersetzen. Frage: Braucht die Aufgabe eine Verzweigung? Gibt es Fälle, die unterschiedlich behandelt werden?
+
+## Aufgaben
+
+<Aufgabe nr="4.1" titel="Welcher Zweig?" level="leicht">
+
+```python
+x = 15
+if x > 10:
+    print("A")
+if x > 12:
+    print("B")
+elif x > 5:
+    print("C")
+else:
+    print("D")
+```
+
+<Fragment slot="loesung">
+
+`A` und `B`. Das erste `if` ist eine eigene Anweisung; dann startet eine neue Kette, in der `x > 12` zutrifft. `C` wird nicht mehr geprüft.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.2" titel="Ausdrücke" level="mittel">
+
+Was ergeben (a) `not 3 > 2 and 1 == 1`, (b) `3 < 5 < 4`, (c) `"" or 0 or "x"`, (d) `True + True`, (e) `5 > 3 == True`?
+
+<Fragment slot="loesung">
+
+(a) `False` (`not True` = False, `False and …`), (b) `False` (`3 < 5 and 5 < 4`), (c) `'x'`, (d) `2` (bool ist ein int), (e) `False`: verkettet als `5 > 3 and 3 == True`, und `3 == True` ist False.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="4.3" titel="BMI-Einteilung" level="mittel">
+
+Gewicht (kg) und Grösse (m) einlesen, BMI = Gewicht / Grösse² berechnen, auf 1 Stelle runden und einteilen: unter 18.5 Untergewicht, unter 25 Normalgewicht, unter 30 Übergewicht, sonst Adipositas.
+
+<Fragment slot="loesung">
+
+```python
+gewicht = float(input("Gewicht in kg: "))
+groesse = float(input("Grösse in m: "))
+bmi = gewicht / groesse ** 2
+if bmi < 18.5:
+    kategorie = "Untergewicht"
+elif bmi < 25:
+    kategorie = "Normalgewicht"
+elif bmi < 30:
+    kategorie = "Übergewicht"
+else:
+    kategorie = "Adipositas"
+print("BMI", round(bmi, 1), "→", kategorie)   # 70 / 1.75 → BMI 22.9 → Normalgewicht
+```
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `if … elif … else`: erster wahrer Zweig gewinnt, Reihenfolge von streng nach locker.
+- Einrückung bestimmt, was zum Block gehört.
+- `x == "a" or x == "b"` bzw. `x in (...)`, nie `x == "a" or "b"`.
+- Verkettete Vergleiche `0 <= x < 10`; `if fertig:` statt `== True`.
+- Bedingter Ausdruck: `a if bedingung else b`.

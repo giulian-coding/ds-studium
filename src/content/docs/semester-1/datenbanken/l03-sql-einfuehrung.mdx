@@ -1,0 +1,238 @@
+---
+title: 'L3: SQL-Einführung'
+description: SQL als deklarative Mengensprache, Bags und DISTINCT, Projektion und Selektion, Umbenennung, Vergleichsoperatoren, BETWEEN, LIKE/ILIKE, reguläre Ausdrücke mit ~, NULL und dreiwertige Logik, kartesisches Produkt, impliziter Join, Theta-, Equi-, Natural- und Self-Join, ORDER BY und lexikographische Bereichsabfragen.
+sidebar:
+  order: 3
+  label: 'L3 · SQL-Einführung'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Die drei Grundklauseln, die Tücken mit Duplikaten und `NULL`, und wie man zwei Tabellen über einen **Join** verknüpft. Alle Ausgaben auf dieser Seite wurden in einer echten Datenbank ausgeführt.
+:::
+
+## 1. Was ist SQL?
+
+- **Nicht Turing-vollständig** (SQL-92): keine Allzweck-Programmiersprache, wird meist aus anderen Sprachen aufgerufen.
+- Stark im Umgang mit **Mengen**: verarbeitet ganze Mengen auf einmal statt „one record at a time“ wie eine `for`-Schleife.
+- **Deklarativ**: *was* ich will, nicht *wie*.
+- Geschichte: IBM System R → SEQUEL → **SQL**; Standard seit SQL-86. Schlüsselwörter sind nicht case-sensitiv. Tabellennamen am besten **klein** schreiben: In Anführungszeichen (`"Kunde"`) werden sie case-sensitiv.
+
+<Box typ="bemerkung" titel="Tabellen statt Relationen, Bags statt Mengen">
+
+In SQL spricht man von **Tabellen**, nicht Relationen. Streng genommen ist SQL **keine Mengensprache**, sondern arbeitet mit **Bags (Multisets)**: **Duplikate sind erlaubt** und werden nicht automatisch entfernt.
+
+</Box>
+
+## 2. SELECT, FROM, WHERE
+
+```sql
+SELECT ort, vorname FROM mitarbeiter;    -- Projektion (Spaltenauswahl)
+SELECT * FROM mitarbeiter;               -- alle Spalten
+SELECT ort FROM mitarbeiter;             -- 5 Zeilen, Zürich und Winterthur je zweimal
+SELECT DISTINCT ort FROM mitarbeiter;    -- 3 Zeilen
+SELECT m_id, gehalt * 1.10 AS neues_gehalt FROM mitarbeiter;   -- Generalized Projection + Umbenennung
+```
+
+- `SELECT` = `SELECT ALL` (Duplikate bleiben). **Warum nicht immer `DISTINCT`?** Zum Entfernen muss das Ergebnis sortiert werden, das kostet **Performance**.
+- Auch bei mehreren Spalten gibt es Duplikate (zwei Zeilen „Winterthur, Emma“).
+- Ohne `WHERE` ist die Bedingung immer wahr: alle Zeilen.
+
+| Operator | Bedeutung |
+| --- | --- |
+| `=`, `<>` bzw. `!=` | gleich, ungleich |
+| `<`, `<=`, `>`, `>=` | Vergleich |
+| `AND`, `OR`, `NOT` | kombinieren (**AND bindet stärker als OR**) |
+| `BETWEEN x AND y` | Intervall, **Grenzen eingeschlossen** |
+| `IN (…)` | in Liste |
+| `IS NULL`, `IS NOT NULL` | fehlender Wert |
+
+:::caution[BETWEEN bei Zeitstempeln]
+`WHERE ts BETWEEN '2018-06-01' AND '2018-06-08'` schliesst beide Grenzen ein. Läuft die Abfrage wöchentlich, zählt man den 8. Juni doppelt. Besser: `ts >= '2018-06-01' AND ts < '2018-06-08'`.
+:::
+
+## 3. Zeichenketten vergleichen
+
+In PostgreSQL ist `=` **case-sensitiv**: `WHERE LOWER(vorname) = 'tim'`.
+
+| Platzhalter bei `LIKE` | Bedeutung |
+| --- | --- |
+| `%` | beliebig viele Zeichen (auch 0) |
+| `_` | **genau ein** Zeichen |
+| `\` | Escape-Zeichen |
+
+```sql
+'abc' LIKE 'abc'    -- true
+'abc' LIKE 'a%'     -- true
+'abc' LIKE '_b_'    -- true
+'abc' LIKE 'c'      -- false  (LIKE ohne Platzhalter = Gleichheit)
+'ABC' ILIKE 'a%'    -- true   (ILIKE: case-insensitiv, PostgreSQL)
+name LIKE 'M__er'   -- Meier, Maier, Mayer (genau 2 Zeichen dazwischen)
+```
+
+Ein Muster mit führendem `%` (`'%bc'`) ist **teuer**: Ein Index kann nicht genutzt werden.
+
+**Reguläre Ausdrücke** mit der Tilde `~` (POSIX):
+
+```sql
+'abcd' ~ 'bc'        -- true   (irgendwo enthalten)
+'abcd' ~ 'a.c'       -- true   (. = ein beliebiges Zeichen)
+'abcd' ~ 'a.*d'      -- true   (* = beliebig oft das vorherige)
+'abcd' ~ '(b|x)'     -- true   (| = oder)
+'abcd' ~ '^a'        -- true   (^ = Anfang)
+'abcd' ~ '^(b|c)'    -- false  (fängt mit a an)
+```
+
+## 4. NULL und dreiwertige Logik
+
+`NULL` heisst „unbekannt“: Wir wissen nicht, ob der Wert fehlt oder gar nicht existiert. Jeder **Vergleich** mit `NULL` ergibt **unknown**, nie true.
+
+| AND | true | unknown | false |
+| --- | --- | --- | --- |
+| **true** | true | unknown | false |
+| **unknown** | unknown | unknown | **false** |
+| **false** | false | **false** | false |
+
+| OR | true | unknown | false |
+| --- | --- | --- | --- |
+| **true** | true | **true** | true |
+| **unknown** | **true** | unknown | unknown |
+| **false** | true | unknown | false |
+
+`NOT unknown = unknown`. Merkregel: `false AND x = false`, `true OR x = true`, sonst bleibt unknown unknown. `WHERE` lässt nur Zeilen mit **true** durch.
+
+:::danger[Die NULL-Fallen]
+```sql
+WHERE preis = NULL            -- nie ein Treffer! Richtig: WHERE preis IS NULL
+WHERE col NOT IN (1, NULL)    -- IMMER leer (col <> NULL ist unknown)
+```
+Schlussfolgerung der Vorlesung: **NULL-Werte schon im Datenbankdesign vermeiden.**
+:::
+
+## 5. Joins
+
+```
+kunden                                  bestellungen
+KundenID | Vorname | Nachname | Stadt   BestellID | Produkt  | Menge | KundenID
+101      | Anna    | Schmidt  | Berlin  5001      | Laptop   | 1     | 102
+102      | Bernd   | Müller   | Hamburg 5002      | Maus     | 2     | 101
+103      | Clara   | Fischer  | Zürich  5003      | Tastatur | 1     | 102
+                                        5004      | Monitor  | 1     | 103
+```
+
+**Welcher Kunde hat welches Produkt bestellt?** Der Schlüssel ist die `KundenID`, die in beiden Tabellen dieselbe Bedeutung hat.
+
+```sql
+-- Variante 1: kartesisches Produkt + WHERE (impliziter Join, historisch älter)
+SELECT kunden.Nachname, bestellungen.Produkt
+FROM kunden, bestellungen
+WHERE kunden.KundenID = bestellungen.KundenID;
+
+-- Variante 2: expliziter Join mit ON (empfohlen)
+SELECT k.Nachname, b.Produkt
+FROM kunden AS k JOIN bestellungen AS b ON k.KundenID = b.KundenID;
+-- Müller Laptop | Schmidt Maus | Müller Tastatur | Fischer Monitor
+```
+
+- `FROM kunden, bestellungen` **ohne** `WHERE` = **kartesisches Produkt** (`CROSS JOIN`): $3 \cdot 4 = 12$ Zeilen, die meisten sinnlos.
+- Beide Varianten liefern dasselbe. Das DBMS bildet das Kreuzprodukt nicht wirklich, es optimiert.
+
+| Join | Bedingung |
+| --- | --- |
+| **Theta-Join** | beliebige Vergleichsbedingung $\theta \in \{<, \le, =, \ne, \ge, >\}$ |
+| **Equi-Join** | Theta-Join mit `=` |
+| **Natural Join** | Equi-Join über **alle gleichnamigen** Spalten, gemeinsame Spalten erscheinen nur einmal |
+| **Self-Join** | Tabelle mit sich selbst, braucht **Aliase** |
+
+:::caution[NATURAL JOIN]
+Bequem, aber gefährlich: Er verknüpft stillschweigend über gleichnamige Spalten. Kommt eine Spalte `name` in beiden Tabellen dazu, ändert sich das Ergebnis. **Empfehlung der Vorlesung: explizite Joins mit `ON`.**
+:::
+
+```sql
+-- Self-Join: alle Mitarbeiter, die weniger verdienen als irgendein anderer
+SELECT DISTINCT m1.m_id
+FROM mitarbeiter AS m1, mitarbeiter AS m2
+WHERE m1.gehalt < m2.gehalt;
+```
+
+## 6. ORDER BY
+
+Ohne `ORDER BY` ist die Reihenfolge **nicht definiert**: Tupel einer Relation sind ungeordnet, dieselbe Abfrage kann später anders sortiert zurückkommen.
+
+```sql
+SELECT * FROM besucher ORDER BY strasse, name;          -- aufsteigend (ASC)
+SELECT * FROM besucher ORDER BY strasse, name DESC;     -- DESC gilt nur für name!
+```
+
+**Lexikographische Bereichsabfrage** (Telefonbuch: alle zwischen ⟨Meier, Hans⟩ und ⟨Schmid, Joseph⟩):
+
+$$\langle a,b\rangle \le \langle x,y\rangle \iff a < x \ \lor\ (a = x \land b \le y)$$
+
+```sql
+SELECT * FROM besucher
+WHERE ((name = 'Meier'  AND vorname >= 'Hans')
+    OR (name > 'Meier'  AND name < 'Schmid')
+    OR (name = 'Schmid' AND vorname <= 'Joseph'))
+ORDER BY name, vorname;
+```
+
+Die **äusseren Klammern** sind nötig, sobald noch eine weitere `AND`-Bedingung dazukommt, denn **AND bindet stärker als OR**.
+
+## Aufgaben
+
+<Aufgabe nr="3.1" titel="Wie viele Zeilen?" level="leicht">
+
+`kunden` hat 3 Zeilen, `bestellungen` 4. Wie viele Zeilen liefert `SELECT * FROM kunden, bestellungen;`?
+
+<Check client:load frage="\text{Zeilen} =" loesung={[12]} />
+
+<Fragment slot="loesung">
+
+Kartesisches Produkt: $3 \cdot 4 = 12$.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.2" titel="Dreiwertige Logik" level="mittel">
+
+Was ergeben (a) `false AND unknown`, (b) `true AND unknown`, (c) `true OR unknown`, (d) `NOT unknown`? Welche Zeilen liefert `WHERE alter > 30 OR ort = 'Bern'` für eine Person mit `alter = NULL` und `ort = 'Bern'`?
+
+<Fragment slot="loesung">
+
+(a) false, (b) unknown, (c) true, (d) unknown. Die Person erscheint: `unknown OR true = true`.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.3" titel="LIKE-Muster" level="leicht">
+
+Welche Namen passen auf `'_a%'`: Hans, Anna, Mara, Ka, a?
+
+<Fragment slot="loesung">
+
+Zweiter Buchstabe muss `a` sein, danach beliebig: **Hans, Mara, Ka**. Anna (zweiter Buchstabe n) und a (nur ein Zeichen) nicht.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="3.4" titel="Klammern" level="mittel">
+
+Was liefert `WHERE ort = 'Zürich' OR ort = 'Bern' AND gehalt > 80000`? Wie schreibt man „Zürich oder Bern, jeweils mit Gehalt über 80 000“?
+
+<Fragment slot="loesung">
+
+AND bindet stärker: gelesen als `ort = 'Zürich' OR (ort = 'Bern' AND gehalt > 80000)`, also **alle** Zürcher. Richtig: `WHERE (ort = 'Zürich' OR ort = 'Bern') AND gehalt > 80000`, oder `WHERE ort IN ('Zürich', 'Bern') AND gehalt > 80000`.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- `SELECT` (Spalten) `FROM` (Quelle) `WHERE` (Zeilen); SQL arbeitet mit **Bags**, `DISTINCT` entfernt Duplikate (kostet Sortieren).
+- `LIKE`: `%` beliebig viele, `_` genau eins; `ILIKE` case-insensitiv; `~` für Regex.
+- `NULL`: dreiwertige Logik, nur `IS NULL` funktioniert, `NOT IN` mit NULL liefert nichts.
+- Join = kartesisches Produkt + Bedingung; explizit mit `JOIN … ON`; NATURAL JOIN meiden; Self-Join mit Aliasen.
+- `ORDER BY` für definierte Reihenfolge; AND vor OR, Klammern setzen.

@@ -1,0 +1,120 @@
+---
+title: 'L11: Transaktionen'
+description: Transaktion als Unit of Work, ACID (Atomarität, Konsistenz, Isolation, Dauerhaftigkeit), Nebenläufigkeit vs. Parallelität, Lost Update, Dirty Read, Non-Repeatable Read, Phantom Read, Isolationsebenen READ UNCOMMITTED bis SERIALIZABLE, BEGIN, COMMIT, ROLLBACK, Transactional DDL, deferred Constraints, Before- und After-Images.
+sidebar:
+  order: 9
+  label: 'L11 · Transaktionen'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+:::note[Worum geht's?]
+Zwei Benutzer ändern gleichzeitig denselben Datensatz, oder der Strom fällt mitten in einer Überweisung aus. Transaktionen garantieren, dass die Datenbank trotzdem korrekt bleibt.
+:::
+
+## 1. Transaktion und ACID
+
+Eine **Transaktion** ist eine Folge von Operationen, die ein Ziel erreicht: die **Unit of Work**. **Teilausgeführte Transaktionen gibt es nicht.** Überweisung von 100 CHF von Bob an Alice: Guthaben prüfen, bei Bob abziehen, bei Alice gutschreiben, **ganz oder gar nicht**.
+
+<Box typ="definition" titel="ACID">
+
+| | Eigenschaft | Bedeutung |
+| --- | --- | --- |
+| **A** | **Atomarität** | ganz (`COMMIT`) oder gar nicht (`ROLLBACK`) |
+| **C** | **Konsistenz** | von konsistentem zu konsistentem Zustand, alle Integritätsbedingungen gelten |
+| **I** | **Isolation** | gleichzeitige Transaktionen beeinflussen sich nicht unerwünscht |
+| **D** | **Dauerhaftigkeit** | nach COMMIT bleibt das Resultat, auch nach Absturz (Recovery: Rollforward, Rollback) |
+
+</Box>
+
+Zuständig sind der **Transaktionsmanager** (I, C) und der **Recovery Manager** (A, D).
+
+**Nebenläufigkeit** (Concurrency): mehrere Aufgaben **überlappend** über einen Zeitraum, auch mit einem einzigen CPU-Kern (der Barista nimmt die nächste Bestellung an, während der Espresso läuft). **Parallelität**: tatsächlich gleichzeitige Ausführung.
+
+## 2. Die vier Probleme
+
+| Problem | Ablauf | Lösung |
+| --- | --- | --- |
+| **Lost Update** | T1 und T2 lesen denselben Wert, beide schreiben, **T1s Update wird überschrieben** | gelesene Daten bis Transaktionsende nicht von anderen ändern lassen |
+| **Dirty Read** | T2 liest einen **noch nicht bestätigten** Wert von T1, T1 macht ROLLBACK | nur bestätigte Daten lesen |
+| **Non-Repeatable Read** | T1 liest einen Wert zweimal, dazwischen **ändert** T2 ihn und committet | Zustand vom Transaktionsbeginn sehen |
+| **Phantom Read** | T1 zählt zweimal, dazwischen **fügt** T2 Zeilen **ein** und committet | Zustand vom Transaktionsbeginn sehen |
+
+:::tip[Unterscheiden]
+- Wert **nicht bestätigt** (noch kein COMMIT) → **Dirty Read**.
+- Wert einer **bestehenden Zeile** hat sich (bestätigt) geändert → **Non-Repeatable Read**.
+- **Neue Zeilen** tauchen auf → **Phantom Read**.
+:::
+
+Lost Update ist praktisch **nie** akzeptabel, Dirty Read nur mit Bedacht, Non-Repeatable und Phantom Read sind beim Lesen oft tolerierbar.
+
+## 3. Isolationsebenen
+
+```sql
+SET TRANSACTION ISOLATION LEVEL READ COMMITTED;   -- READ UNCOMMITTED | REPEATABLE READ | SERIALIZABLE
+```
+
+| Isolationsebene | Dirty Read | Non-Repeatable Read | Phantom Read | Lost Update |
+| --- | --- | --- | --- | --- |
+| READ UNCOMMITTED | möglich¹ | möglich | möglich | möglich¹ |
+| READ COMMITTED | verhindert | möglich | möglich | verhindert |
+| REPEATABLE READ | verhindert | verhindert | möglich¹ | verhindert |
+| SERIALIZABLE | verhindert | verhindert | verhindert | verhindert |
+
+¹ nicht in PostgreSQL. Dort gilt **READ UNCOMMITTED = READ COMMITTED** (Standard). SQL-92 definiert nur die drei Read-Phänomene, Lost Update ist wegen seiner Wichtigkeit ergänzt.
+
+**Warum nicht immer SERIALIZABLE?** Höhere Isolation = mehr Sperren = Transaktionen behindern sich = **schlechtere Performance**. Man wählt bewusst, was tolerierbar ist.
+
+## 4. Transaktionen in PostgreSQL
+
+```sql
+BEGIN TRANSACTION;
+UPDATE konto SET saldo = saldo - 100 WHERE inhaber = 'Bob';
+UPDATE konto SET saldo = saldo + 100 WHERE inhaber = 'Alice';
+COMMIT TRANSACTION;          -- oder im Fehlerfall: ROLLBACK TRANSACTION;
+```
+
+- Ohne `BEGIN` ist **jeder einzelne Befehl** eine eigene Transaktion (Autocommit). Die Grenzen müssen **bewusst** gesetzt werden.
+- `COMMIT` ohne `BEGIN` gibt in PostgreSQL einen Fehler.
+- **Transactional DDL:** PostgreSQL (und SQL Server) betten `ALTER TABLE` in die Transaktion ein, ein `ROLLBACK` entfernt die neue Spalte wieder. Oracle committet bei DDL die laufende Transaktion.
+- **Constraint-Verletzung:** sofortige Prüfung und Rollback (Standard) oder **deferred** am Transaktionsende (PostgreSQL, Oracle; nicht für NOT NULL und CHECK). Ohne deferred müssen referenzierte Zeilen **zuerst** eingefügt werden.
+
+| Zustand | Was gilt |
+| --- | --- |
+| **offen** | alter Zustand in **Before-Images**; betroffene Sätze gesperrt; andere sehen die Änderungen nicht. **After-Images** im Log für Recovery |
+| **nach COMMIT** | festgeschrieben, Before- und After-Images im Log, **kein ROLLBACK mehr möglich**, Sperren frei |
+| **nach ROLLBACK** | Before-Images wieder eingesetzt, Rollback ebenfalls geloggt, Sperren frei |
+
+Nach einem COMMIT kommt man an einen früheren Zustand nur über **Backup + alle Before-/After-Images** seit dem Backup (Point-in-Time-Recovery).
+
+## Aufgaben
+
+<Aufgabe nr="11.1" titel="Problem benennen" level="leicht">
+
+(a) T1 liest Saldo 500, T2 setzt ihn auf 300 und committet, T1 liest 300. (b) T2 setzt Saldo auf 0 (ohne Commit), T1 liest 0, T2 macht ROLLBACK. (c) T1 und T2 lesen 500, T1 schreibt 600, T2 schreibt 450. (d) T1 zählt 10 Bestellungen, T2 fügt eine ein und committet, T1 zählt 11.
+
+<Fragment slot="loesung">
+
+(a) Non-Repeatable Read, (b) Dirty Read, (c) Lost Update (T1s +100 geht verloren), (d) Phantom Read.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="11.2" titel="Isolationsebene wählen" level="mittel">
+
+Welche Ebene ist mindestens nötig, damit (a) kein Dirty Read, (b) keine Non-Repeatable Reads, (c) gar keine Phänomene auftreten?
+
+<Fragment slot="loesung">
+
+(a) READ COMMITTED, (b) REPEATABLE READ, (c) SERIALIZABLE.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Transaktion = Unit of Work, ACID: Atomarität, Konsistenz, Isolation, Dauerhaftigkeit.
+- Lost Update (überschrieben), Dirty Read (unbestätigt gelesen), Non-Repeatable Read (Wert geändert), Phantom Read (neue Zeilen).
+- READ UNCOMMITTED < READ COMMITTED < REPEATABLE READ < SERIALIZABLE; höher = sicherer, aber langsamer.
+- `BEGIN` … `COMMIT` / `ROLLBACK`; Before-Images für Rollback, After-Images für Recovery.

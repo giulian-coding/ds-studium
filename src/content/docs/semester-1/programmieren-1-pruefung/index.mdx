@@ -1,0 +1,50 @@
+---
+title: 'Prüfung: Format und Strategie'
+description: Aufbau der PROG1-Semesterendprüfung (Papier, 90 Minuten, 80 Punkte), die drei Aufgabentypen Richtig/Falsch, Werte verfolgen und Code von Hand, Zeitplanung, Bewertungsregeln und Tipps für handgeschriebenen Code.
+sidebar:
+  order: 0
+  label: 'Format & Strategie'
+---
+
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+## Rahmen
+
+| | |
+| --- | --- |
+| Form | **auf Papier**, ohne Computer, ohne Unterlagen |
+| Hilfsmittel | **1 A4-Blatt** mit eigenen Notizen ([Cheat Sheet](/semester-1/programmieren-1/cheat-sheet/)); im Anhang der Prüfung stehen ausserdem einige Standardfunktionen (z. B. `range`, `int`, `abs`, `len`, NumPy-Befehle) |
+| Dauer | **90 Minuten**, **80 Punkte**, 1 Punkt ≈ 1 Minute |
+| Aufbau | ca. 6–7 Aufgaben à 8–20 Punkte |
+
+## Die drei Aufgabentypen
+
+| Typ | Beispiel | Tipp |
+| --- | --- | --- |
+| **Mixed Pickles** (Richtig/Falsch) | „`print(3 + 2 * 4)` liefert 20.“ | **+1 / −1 / 0**: Nur ankreuzen, wenn du dir sicher bist. Raten lohnt sich nicht. Negativer Saldo wird auf 0 gesetzt. |
+| **Werte verfolgen / Codeverständnis** | Tabelle nach jeder Zeile, „Was wird ausgegeben?“, „Welche Eingabe führt zu …?“ | Wertetabelle wirklich zeichnen. Rechte Seite zuerst. Bei Schleifen jede Runde eine Zeile. |
+| **Code von Hand** | Funktion `draw_square(n)`, alle Zahlencodes ausgeben, Dictionaries verbinden | Erst Pseudocode, dann Code. Eingabe mit Umwandlung (`int(input(...))`) gibt eigene Punkte. Einrückung deutlich. Sprechende Namen. |
+
+## Zeitplan (90 min)
+
+1. **2 min**: Alles überfliegen, mit der leichtesten Aufgabe beginnen.
+2. Mixed Pickles zügig, unsichere Aussagen leer lassen.
+3. Code-Aufgaben: Punktezahl = Minutenbudget. Hängt eine Aufgabe, Teillösung hinschreiben und weiter.
+4. **5 min** am Ende: Klammern, Doppelpunkte, Einrückung, `return` vs. `print`, `int(input())` prüfen.
+
+## Checkliste für handgeschriebenen Code
+
+- `def name(parameter):` mit Doppelpunkt, Körper eingerückt.
+- Liefert die Funktion etwas zurück (**return**) oder soll sie ausgeben (**print**)? Aufgabe genau lesen.
+- `range(start, stop)`: stop ist **nicht** dabei.
+- Strings mit `+` nur mit Strings (`str(zahl)`), oder `print` mit Kommas.
+- Leeren Akkumulator **vor** der Schleife anlegen.
+- Mit einem kleinen Beispiel von Hand durchspielen.
+
+## Seiten
+
+<CardGrid>
+	<LinkCard title="Mixed Pickles" description="Alle 16 Richtig/Falsch-Aussagen beider Prüfungen plus 16 weitere im gleichen Stil, mit Begründung" href="/semester-1/programmieren-1-pruefung/mixed-pickles/" />
+	<LinkCard title="P13 Test-Prüfung" description="Vollständige Lösungen: Quadrat, Zahlencode, 2D-Liste, Rotationen, Würfel, Materialkataloge" href="/semester-1/programmieren-1-pruefung/p13-testpruefung/" />
+	<LinkCard title="P06 Alte Prüfung" description="Vollständige Lösungen: Badewetter, Datentypen, Liste, String-Erzeugung, Wellenformen, Primzahlen" href="/semester-1/programmieren-1-pruefung/p06-altpruefung/" />
+</CardGrid>

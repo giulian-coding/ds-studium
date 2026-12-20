@@ -1,0 +1,114 @@
+---
+title: 'L12: Web-Anwendung und SQL in der Praxis'
+description: Drei-Schichten-Architektur (Präsentation, Applikation, Daten), Ablauf eines Logins, Vorteile, Streamlit, Anforderungen des Mini-Projekts (bewertetes Praktikum 3) sowie SQL in der Praxis – Code First vs. Database First, Upstream, Datenqualität mit CHECK, berechnete Werte, referenzielle Integrität über mehrere Datenbanken, Konfiguration vs. Datenbank, COPY und Excel-generierte UPDATEs.
+sidebar:
+  order: 10
+  label: 'L12 · Web-App & Praxis'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+
+## 1. Drei-Schichten-Architektur
+
+Steckt alles in einem Block (HTML, Logik, SQL vermischt), macht jede kleine Änderung unerwartet vieles kaputt. Ziel der Schichten: **Anzeigen, Entscheiden, Speichern** trennen.
+
+| Schicht | Aufgabe | Technologien |
+| --- | --- | --- |
+| **Präsentation** (Presentation Tier) | Anzeige, Eingaben entgegennehmen, an Backend weiterleiten (HTTP/REST); **möglichst keine Geschäftslogik** | HTML, CSS, JavaScript, React, Vue |
+| **Applikation** (Business Tier) | **Geschäftslogik**, Validierung, Authentifizierung, Berechtigungen, Fehlerbehandlung, spricht mit der DB | Node.js, Spring, Django, .NET; REST/GraphQL-APIs |
+| **Daten** (Data Tier) | dauerhafte Speicherung, **Konsistenz und Integrität** (FK, Constraints, Transaktionen, Indexe) | PostgreSQL, MySQL; Zugriff via SQL oder ORM |
+
+<Box typ="satz" titel="Goldene Regel">
+
+**Nur die Applikationsschicht spricht mit der Datenbank.** Das Frontend nie direkt: So bleibt die DB im geschützten Netz, und nur das Backend entscheidet, welche Daten nach aussen gelangen.
+
+</Box>
+
+**Login:** Browser schickt `POST /login` → Backend prüft Format → fragt DB nach dem Konto → DB liefert Datensatz (oder keinen) → **Backend vergleicht den Passwort-Hash** (eine Entscheidung, also Applikationsschicht) und erzeugt Session/Token → Frontend zeigt Dashboard oder Fehler.
+
+| Vorteil | Beispiel |
+| --- | --- |
+| **Wartbarkeit** | UI neu gestalten, ohne die DB anzufassen |
+| **Skalierbarkeit** | mehr App-Server starten, ohne DB oder Frontend zu ändern |
+| **Sicherheit** | DB nicht aus dem Internet erreichbar |
+| **Wiederverwendbarkeit** | gleiche Logik- und Datenschicht für Web, Mobile-App, externe API |
+
+:::caution[Verwechslungsgefahr]
+Die **Drei-Schichten-Architektur** (Präsentation, Applikation, Daten) ist etwas anderes als die **Dreiebenen-Architektur** eines DBS (extern, konzeptionell, intern) aus [L2](/semester-1/datenbanken/l01-02-grundlagen/#5-dreiebenen-architektur-ansisparc-1975).
+:::
+
+## 2. Streamlit
+
+Open-Source-Framework für Web-Apps **in reinem Python** (kein HTML/CSS/JS), gestartet mit `streamlit run streamlit_app.py`.
+
+```python
+import streamlit as st
+st.title("Hallo Streamlit")
+name = st.text_input("Wie heisst du?")
+st.write("Hallo,", name)
+```
+
+Streamlit übernimmt **Präsentation und Applikation** zugleich; die Datenbank bleibt eigenes Data Tier (z. B. PostgreSQL via `psycopg2` oder SQLAlchemy). Im Code trotzdem trennen: eigene Funktionen für DB-Zugriff und Logik, Streamlit nur als oberste Schicht.
+
+### Mini-Projekt (bewertetes Praktikum 3, max. 5 Punkte)
+
+- Datenmodell: **≥ 3 Entitätstypen, ≥ 2 Beziehungstypen**, PK, FK **und UNIQUE**, sinnvolle Datentypen und Constraints (NOT NULL, CHECK).
+- SQL: `create_tables.sql` (DDL), `sample_data.sql` (**≥ 10 Datensätze pro Entitätstyp, ≥ 5 pro Beziehungstyp**). Dateinamen nicht ändern, `setup_db.py` nicht modifizieren.
+- App: **Formular** zur Eingabe + **Abfrage mit Datenanzeige** (Liste, Filter, Plot), alles in PostgreSQL.
+- `README.md`: Idee (3–5 Sätze), ER-Modell als Bild mit Erklärung, Beschreibung von Formular und Abfrage; `requirements.txt`.
+
+## 3. SQL in der Praxis (Gastvortrag P. Müller)
+
+**Code First vs. Database First:** DB aus dem Code generieren (schnell, flexibel, für Prototypen/MVP) oder DB bewusst designen und Code darauf aufsetzen (Kontrolle, Stabilität, Performance, Langlebigkeit). **Daten sind wertvoller als Code.**
+
+**Upstream ist besser:** Je näher Regeln (Constraints) und Berechnungen an der Datenquelle liegen, desto konsistenter, schneller und verlässlicher.
+
+**Datenqualität mit Constraints** für eine Flugtabelle: alle Spalten NOT NULL, Abflugort ≠ Ankunftsort, Ankunft nach Abflug, Dauer ≤ 30 h, gespeicherte Flugzeit = Differenz (siehe Aufgabe 7.2 auf [L7](/semester-1/datenbanken/l07-ddl-dml/)).
+
+**Berechnete Werte speichern** (z. B. `time_of_flight`): Pro: nur einmal berechnet, sehr schnelles Lesen und Aggregieren. Contra: Konsistenz muss sichergestellt werden (CHECK!), zusätzlicher Speicher.
+
+**Referenzielle Integrität über mehrere Datenbanken** (z. B. User-Service und Ticket-Marketplace) kann das DBMS **nicht** garantieren. Ansätze: vermeiden, Single Source of Truth, IDs generieren, inkonsistente Zustände auflösen, Cron-Job prüft Konsistenz.
+
+**Wohin gehören Konstanten** (z. B. MWST pro Land)?
+
+| Ort | Pro | Contra |
+| --- | --- | --- |
+| hard coded | einfach | Release für jede Änderung |
+| Config-File / Env-Variable | Mittelweg | Neustart nötig |
+| DB-Tabelle | volle Flexibilität im Betrieb | Implementierungs- und Unterhaltsaufwand |
+
+**Excel als Werkzeug:**
+
+```sql
+COPY besucher TO '/var/lib/postgresql/data/temp.csv' WITH (FORMAT CSV, HEADER);
+COPY besucher FROM '/var/lib/postgresql/data/temp.csv' WITH (FORMAT CSV, HEADER);   -- hängt an!
+```
+
+`COPY FROM` **hängt an** bestehende Daten an. Für Änderungen durch Fachpersonen lässt man Excel die UPDATEs generieren:
+
+```
+="UPDATE besucher SET strasse='"&C2&"' WHERE name='"&A2&"' AND vorname='"&B2&"';"
+```
+
+Die **WHERE-Klausel muss alle PK-Attribute enthalten**; Apostrophe nur bei Text, nicht bei Zahlen.
+
+## Aufgaben
+
+<Aufgabe nr="12.1" titel="Welche Schicht?" level="leicht">
+
+Ordne zu: (a) Passwort-Hash vergleichen, (b) Fremdschlüssel prüfen, (c) Button „Bestellen“ anzeigen, (d) prüfen, ob die E-Mail ein @ enthält, (e) Rabatt berechnen.
+
+<Fragment slot="loesung">
+
+(a) Applikation, (b) Daten, (c) Präsentation, (d) Applikation (Validierung; zusätzlich darf das Frontend vorprüfen, verlassen darf man sich darauf nicht), (e) Applikation.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- Präsentation (anzeigen), Applikation (entscheiden), Daten (speichern); nur das Backend spricht mit der DB.
+- Vorteile: Wartbarkeit, Skalierbarkeit, Sicherheit, Wiederverwendbarkeit.
+- Streamlit = Präsentation + Logik in Python, DB bleibt eigenes Tier.
+- Praxis: Regeln upstream mit Constraints, berechnete Werte per CHECK absichern, `COPY` hängt an.

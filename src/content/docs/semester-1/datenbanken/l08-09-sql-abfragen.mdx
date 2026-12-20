@@ -1,0 +1,266 @@
+---
+title: 'L8–9: SQL-Abfragen vertieft'
+description: Datenquelle im FROM, Umbenennung und Berechnung, Joins über mehrere Tabellen, GROUP BY mit COUNT, SUM, AVG, MIN, MAX, WHERE vs. HAVING, Verarbeitungsreihenfolge, COUNT(*) vs. COUNT(attribut), Subqueries im FROM und WHERE, IN, ALL, ANY/SOME, Mengenoperatoren UNION, INTERSECT, EXCEPT, Left/Right/Full Outer Join, COALESCE, CASE und Views.
+sidebar:
+  order: 7
+  label: 'L8–9 · Abfragen vertieft'
+---
+
+import Box from '@components/Box.astro';
+import Aufgabe from '@components/Aufgabe.astro';
+import Check from '@components/interactive/Check.tsx';
+
+:::note[Worum geht's?]
+Das ist der Kern jeder SQL-Prüfungsaufgabe: Tabellen verknüpfen, **gruppieren**, **Gruppen filtern**, mit **Subqueries** vergleichen und auch das **Nicht-Vorhandene** finden (Outer Join). Zum Üben gibt es das [SQL-Training](/semester-1/datenbanken/sql-training/) mit ausgeführten Lösungen.
+:::
+
+## 1. Die Datenquelle ist das zentrale Element
+
+Was nicht im `FROM` steht, kann weder angezeigt noch gefiltert werden. Erst die Datenquelle zusammenbauen (Joins), dann mit `WHERE` Zeilen und mit `SELECT` Spalten auswählen.
+
+```sql
+-- Wo wohnen die Mitarbeiter?
+SELECT p.name, p.ort
+FROM person p JOIN mitarbeiter m ON p.p_nr = m.p_nr;
+
+-- Gehalt heute und nach 20 % Lohnerhöhung, für alle seit 2020 Eingestellten
+SELECT p.name, s.betrag AS aktuell, s.betrag * 1.2 AS nach_erhoehung
+FROM person p
+  JOIN mitarbeiter m ON p.p_nr = m.p_nr
+  JOIN salaer s      ON s.p_nr = m.p_nr
+WHERE m.eintritt > '2020-01-01';
+```
+
+- Jede Abfrage liefert wieder eine **Tabelle**, deshalb darf eine Abfrage im `FROM` stehen (braucht einen Alias: `(SELECT …) AS x`).
+- `WHERE name BETWEEN 'C%' AND 'E%'` **funktioniert nicht** wie gedacht: BETWEEN kennt keine Platzhalter, `%` ist ein normales Zeichen, das vor allen Buchstaben kommt. Namen mit E fallen heraus. Richtig: `name >= 'C' AND name < 'F'`.
+
+## 2. GROUP BY und Aggregatfunktionen
+
+| Aggregat | Wirkung |
+| --- | --- |
+| `COUNT(*)` | alle Zeilen |
+| `COUNT(attr)` | Zeilen, bei denen `attr` **nicht NULL** ist |
+| `COUNT(DISTINCT attr)` | verschiedene Werte |
+| `SUM`, `AVG`, `MIN`, `MAX` | ignorieren NULL |
+
+```
+verkauf
+Name  | Product | Amount
+Alice | Pen     | 5
+Alice | Pen     | 3
+Alice | Mug     | 7
+Bob   | Mug     | 4
+Bob   | Mug     | 2
+```
+
+```sql
+SELECT product, COUNT(*) FROM verkauf GROUP BY product;              -- Pen 2, Mug 3
+SELECT name, SUM(amount) FROM verkauf GROUP BY name;                 -- Alice 15, Bob 6
+SELECT name, product, SUM(amount) FROM verkauf GROUP BY name, product;
+-- Alice Pen 8 | Alice Mug 7 | Bob Mug 6    (je mehr Spalten, desto feiner)
+```
+
+Ohne `GROUP BY` liefert ein Aggregat **eine Zeile** (eine Zahl, aber trotzdem eine Tabelle).
+
+:::caution[Regel für SELECT bei GROUP BY]
+Im `SELECT` dürfen nur **Gruppierungsspalten** und **Aggregate** stehen. `SELECT name, product, SUM(amount) … GROUP BY name` ist ein Fehler: Welches Produkt soll für Alice angezeigt werden?
+:::
+
+### WHERE vs. HAVING und die Verarbeitungsreihenfolge
+
+<Box typ="satz" titel="Reihenfolge der Verarbeitung">
+
+**FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY**
+
+- `WHERE` filtert **einzelne Zeilen vor** dem Gruppieren, kann **keine** Aggregate verwenden.
+- `HAVING` filtert **ganze Gruppen danach**, darf Aggregate verwenden.
+- Weil `SELECT` erst nach `HAVING` kommt, darf man in `WHERE`/`HAVING` (Standard-SQL) keine Alias-Namen aus dem SELECT verwenden. `ORDER BY` darf es.
+
+</Box>
+
+```sql
+-- Umsatz pro Kunde, nur wenn > 500 CHF
+SELECT k.kd_nr, SUM(bp.menge * bp.preis) AS umsatz
+FROM bestellposition bp JOIN kaufhistorie k ON bp.best_nr = k.best_nr
+GROUP BY k.kd_nr
+HAVING SUM(bp.menge * bp.preis) > 500;
+
+-- Grösster Kundenumsatz: Subquery im FROM
+SELECT MAX(umsatz) AS groesster_umsatz
+FROM (SELECT k.kd_nr, SUM(bp.menge * bp.preis) AS umsatz
+      FROM bestellposition bp JOIN kaufhistorie k ON bp.best_nr = k.best_nr
+      GROUP BY k.kd_nr) AS x;
+```
+
+## 3. Subqueries im WHERE
+
+| Prädikat | wahr, wenn … |
+| --- | --- |
+| `x IN (subquery)` | x kommt im Ergebnis vor |
+| `x NOT IN (subquery)` | x kommt nicht vor (**Achtung NULL** im Ergebnis → leer) |
+| `x > ALL (subquery)` | Bedingung gegen **alle** Werte erfüllt (≙ `x > MAX(…)`) |
+| `x > ANY (subquery)` = `SOME` | gegen **mindestens einen** Wert (≙ `x > MIN(…)`) |
+| `x = ANY (…)` | **dasselbe wie `IN`** |
+| `EXISTS (subquery)` | Subquery liefert mindestens eine Zeile |
+
+```sql
+SELECT name, strasse FROM restaurant
+WHERE name IN (SELECT rname FROM sortiment WHERE bsorte = 'Sorte1' AND anlager > 0);
+
+-- Gäste, die häufiger kommen als ALLE Gäste des Ochsen
+SELECT * FROM gast
+WHERE frequenz > ALL (SELECT frequenz FROM gast WHERE rname = 'Ochsen');
+```
+
+**Korrelierte Subquery:** Die innere Abfrage bezieht sich auf die äussere Zeile, z. B. „Café mit dem Durchschnittspreis **seiner** Strasse“: `(SELECT AVG(c2.preis) FROM cafe c2 WHERE c2.strasse = c.strasse)`.
+
+## 4. Mengenoperatoren
+
+Nur auf **kompatiblen** Ergebnissen (gleiche Spaltenzahl, passende Domänen).
+
+| Operation | SQL |
+| --- | --- |
+| Vereinigung | `UNION` |
+| Durchschnitt | `INTERSECT` |
+| Differenz (in A, nicht in B) | `EXCEPT` |
+
+:::caution[Umgekehrter Standard]
+Bei Mengenoperatoren ist **DISTINCT der Standard** (Duplikate werden entfernt), anders als bei `SELECT`. Duplikate behalten: `UNION ALL`, `INTERSECT ALL`, `EXCEPT ALL`.
+:::
+
+```sql
+SELECT * FROM mitarbeiter_abt1 UNION ALL SELECT * FROM mitarbeiter_abt2;
+SELECT * FROM studenten_kurs_a INTERSECT SELECT * FROM studenten_kurs_b;
+SELECT * FROM besucher1 EXCEPT SELECT * FROM besucher2;
+```
+
+## 5. Outer Joins
+
+Ein normaler (Inner) Join behält nur Zeilen **mit Partner**. Outer Joins behalten zusätzlich die **ohne Partner** und füllen mit `NULL` auf.
+
+| Join | zusätzlich behalten |
+| --- | --- |
+| `LEFT [OUTER] JOIN` | nicht passende Zeilen der **linken** Tabelle |
+| `RIGHT [OUTER] JOIN` | nicht passende Zeilen der **rechten** Tabelle |
+| `FULL [OUTER] JOIN` | beide |
+
+```sql
+-- Alle Besucher mit ihren wöchentlichen Café-Besuchen, auch die, die nie Gast sind (→ 0)
+SELECT b.name, b.vorname, COALESCE(SUM(g.frequenz), 0) AS besuche
+FROM besucher b
+  LEFT JOIN gast g ON b.name = g.bname AND b.vorname = g.bvorname
+GROUP BY b.name, b.vorname;
+
+-- Wer hat KEIN Lieblingsgetränk? (Anti-Join)
+SELECT b.name, b.vorname
+FROM besucher b LEFT JOIN lieblings_schoggi l ON b.name = l.bname AND b.vorname = l.bvorname
+WHERE l.sorte IS NULL;
+```
+
+- `COALESCE(x, 0)` liefert den **ersten Wert, der nicht NULL ist**. Ohne ihn wäre `SUM(...) - NULL` wieder NULL.
+- PostgreSQL braucht beim Outer Join `ON …` oder `NATURAL`.
+- Outer Joins eignen sich, um **nicht vorhandene Information** zu finden. Nachteile: nicht immer effizient, führen NULLs ein.
+
+## 6. CASE
+
+```sql
+SELECT bname, bvorname,
+       CASE WHEN SUM(frequenz) > 10 THEN 'ist ein Trinker'
+            ELSE 'trinkt nicht so viel' END AS typ
+FROM gast
+GROUP BY bname, bvorname;
+```
+
+## 7. Views
+
+```sql
+CREATE VIEW ochsengast AS
+SELECT x.name, x.vorname, x.strasse, x.gebtag, y.frequenz
+FROM besucher x JOIN gast y ON x.name = y.bname AND x.vorname = y.bvorname
+WHERE y.rname = 'Ochsen';
+
+SELECT * FROM ochsengast WHERE vorname = 'Hans';                 -- wie eine Tabelle
+CREATE VIEW m_ochsengast AS SELECT name FROM ochsengast WHERE name LIKE 'M%';   -- View auf View
+```
+
+| | View | temporäre Tabelle (`CREATE TABLE` + `INSERT … SELECT`) |
+| --- | --- | --- |
+| speichert | die **Abfrage** | das **Ergebnis** (Schnappschuss) |
+| Aktualität | immer aktuell | veraltet bei Änderungen |
+| Geschwindigkeit | wird jedes Mal neu berechnet | schneller Zugriff |
+
+**Vorteile:** Komplexität verbergen, **logische Datenunabhängigkeit**, schrittweiser Aufbau, **Sicherheit** (Rechte auf die View statt auf die Tabellen, auch einzelne Spalten). **Nachteile:** Performance, **kein ORDER BY** in der View, Wildwuchs.
+
+## Aufgaben
+
+<Aufgabe nr="8.1" titel="Gruppen zählen" level="leicht">
+
+Tabelle mit den Zeilen Alice/Pen, Bob/Mug, Alice/Pen, Bob/Mug, Alice/Mug. Wie viele Gruppen liefert `GROUP BY name, product`?
+
+<Check client:load frage="\text{Gruppen} =" loesung={[3]} />
+
+<Fragment slot="loesung">
+
+Alice/Pen, Bob/Mug, Alice/Mug: **3** verschiedene Kombinationen.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="8.2" titel="WHERE oder HAVING?" level="mittel">
+
+Gesucht: pro Abteilung die Anzahl Mitarbeitende mit Gehalt über 6000, aber nur Abteilungen mit mindestens 5 solchen Mitarbeitenden. Wohin gehören die beiden Bedingungen?
+
+<Fragment slot="loesung">
+
+```sql
+SELECT abteilung, COUNT(*) AS anzahl
+FROM mitarbeiter
+WHERE gehalt > 6000          -- Zeilenbedingung: vor dem Gruppieren
+GROUP BY abteilung
+HAVING COUNT(*) >= 5;        -- Gruppenbedingung: nach dem Gruppieren
+```
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="8.3" titel="COUNT-Varianten" level="leicht">
+
+`besucher` hat 6 Zeilen, bei einer ist `gebtag` NULL. Was liefert `SELECT COUNT(*), COUNT(gebtag) FROM besucher`?
+
+<Fragment slot="loesung">
+
+`6 | 5` (in der Übungsdatenbank ausgeführt). `COUNT(gebtag)` überspringt NULL.
+
+</Fragment>
+</Aufgabe>
+
+<Aufgabe nr="8.4" titel="Outer Join begründen" level="mittel">
+
+Gesucht sind alle Bestellungen, die noch nicht vollständig geliefert wurden. Warum braucht man `LEFT JOIN` und `COALESCE`?
+
+<Fragment slot="loesung">
+
+```sql
+SELECT b.best_nr,
+       SUM(b.menge) AS bestellt,
+       COALESCE(SUM(e.menge), 0) AS geliefert
+FROM bestellposition b
+  LEFT JOIN enthaelt e ON b.best_nr = e.b_nr AND b.pos_nr = e.p_nr
+GROUP BY b.best_nr
+HAVING SUM(b.menge) > COALESCE(SUM(e.menge), 0);
+```
+
+Positionen ohne Lieferung haben **keinen** Partner in `enthaelt`. Ein Inner Join würde genau die gesuchten Positionen verlieren. Für sie ist `SUM(e.menge)` NULL, und `COALESCE` macht daraus 0, sonst wäre der Vergleich unknown.
+
+</Fragment>
+</Aufgabe>
+
+## Zusammenfassung
+
+- FROM baut die Datenquelle; SELECT = Spalten, WHERE = Zeilen.
+- **FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY**; WHERE vor, HAVING nach dem Gruppieren.
+- `COUNT(*)` alle, `COUNT(a)` ohne NULL, `COUNT(DISTINCT a)` verschiedene.
+- `IN`, `ALL`, `ANY`/`SOME` (`= ANY` ≡ `IN`); Subqueries im FROM brauchen einen Alias.
+- `UNION`/`INTERSECT`/`EXCEPT`: Standard DISTINCT, `ALL` für Duplikate.
+- LEFT/RIGHT/FULL Outer Join + `COALESCE`; `CASE WHEN … THEN … ELSE … END`.
+- View = gespeicherte Abfrage (immer aktuell, kein ORDER BY), temporäre Tabelle = Schnappschuss.
