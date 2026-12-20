@@ -7,6 +7,7 @@ import rehypeKatex from 'rehype-katex';
 import { unified } from '@astrojs/markdown-remark';
 
 export default defineConfig({
+	site: 'https://studies.giulian.me',
 	// Mathe: $...$ inline, $$...$$ als Block – gerendert mit KaTeX
 	markdown: {
 		processor: unified({ remarkPlugins: [remarkMath], rehypePlugins: [rehypeKatex] }),
